@@ -1,0 +1,91 @@
+{
+  "method": "Real Chromium UI, wall-clock play with simulated touch pointer events, planning from cloned checkpoints; no direct state mutation during marathon.",
+  "completedSnapshotScenarios": [
+    {
+      "craft": "glass",
+      "mode": "normal",
+      "endless": true,
+      "reason": "planned turn cap",
+      "score": 389592,
+      "sector": 13,
+      "shots": 48,
+      "hull": 3,
+      "redirects": 48,
+      "bosses": 4,
+      "contracts": 10,
+      "errors": 0,
+      "medianFPS": 60,
+      "p10FPS": 60,
+      "rotations": 5,
+      "elapsedSeconds": 179
+    },
+    {
+      "craft": "volt",
+      "mode": "riot",
+      "reason": "completed",
+      "score": 378547,
+      "sector": 9,
+      "shots": 36,
+      "hull": 3,
+      "redirects": 36,
+      "bosses": 3,
+      "contracts": 9,
+      "errors": 0,
+      "medianFPS": 60,
+      "p10FPS": 60,
+      "rotations": 4,
+      "elapsedSeconds": 123
+    }
+  ],
+  "interruptedScenario": {
+    "craft": "standard",
+    "mode": "daily",
+    "reason": "preview server reloaded when separate QA fixture was deployed; resume checkpoint remained intact",
+    "lastObservedSector": 5,
+    "savedScore": 72983
+  },
+  "latestSourceFixture": {
+    "note": "Test-only 200-turn fixture, not a normal completed run",
+    "viewport": [
+      320,
+      568
+    ],
+    "volleyBalls": 3,
+    "maxActiveBalls": 10,
+    "arenaBefore": [
+      296,
+      338
+    ],
+    "arenaInFlight": [
+      296,
+      338
+    ],
+    "comboAtSample": 102,
+    "sampleScore": 9965925,
+    "medianObservedFPS": 60,
+    "decodedEffects": 17,
+    "decodedMusicLayers": 2
+  },
+  "latestSourceDaily": {
+    "craft": "standard",
+    "mode": "daily",
+    "viewportStart": [
+      390,
+      844
+    ],
+    "reason": "completed",
+    "score": 365751,
+    "sector": 9,
+    "shots": 36,
+    "hull": 5,
+    "redirects": 36,
+    "bosses": 2,
+    "contracts": 8,
+    "errors": 0,
+    "medianFPS": 60,
+    "p10FPS": 60,
+    "rotations": 4,
+    "elapsedSeconds": 134,
+    "notes": "Latest gameplay and fixed-height UI source; only pause-menu label shortened afterward."
+  }
+}

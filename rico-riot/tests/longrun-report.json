@@ -1,0 +1,10 @@
+{
+  "runs": 20,
+  "elapsedMs": 4094,
+  "maxTurn": 200,
+  "maxTargets": 14,
+  "maxBalls": 10,
+  "maxSerializedBytes": 5300,
+  "physicsSteps": 2137285,
+  "maxScore": 5932954
+}

@@ -1,0 +1,12 @@
+{
+  "runs": 2000,
+  "shots": 50746,
+  "steps": 18624924,
+  "maxTargets": 38,
+  "maxBalls": 10,
+  "maxEvents": 637,
+  "exits": 314,
+  "deaths": 1478,
+  "turnCap": 208,
+  "elapsedMs": 48770
+}

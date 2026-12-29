@@ -1,0 +1,135 @@
+{
+  "launch": {
+    "seconds": 0.468,
+    "rms": 0.1067,
+    "peak": 0.7633,
+    "bytes": 3788,
+    "stereoCorrelation": 0.968
+  },
+  "wall": {
+    "seconds": 0.252,
+    "rms": 0.0659,
+    "peak": 0.7035,
+    "bytes": 2060,
+    "stereoCorrelation": 0.972
+  },
+  "hit": {
+    "seconds": 0.288,
+    "rms": 0.0872,
+    "peak": 0.7277,
+    "bytes": 2348,
+    "stereoCorrelation": 0.945
+  },
+  "break": {
+    "seconds": 0.468,
+    "rms": 0.0942,
+    "peak": 0.8516,
+    "bytes": 3788,
+    "stereoCorrelation": 0.969
+  },
+  "blast": {
+    "seconds": 0.648,
+    "rms": 0.14,
+    "peak": 0.7884,
+    "bytes": 5228,
+    "stereoCorrelation": 0.965
+  },
+  "redirect": {
+    "seconds": 0.468,
+    "rms": 0.1291,
+    "peak": 0.8371,
+    "bytes": 3788,
+    "stereoCorrelation": 0.956
+  },
+  "vault": {
+    "seconds": 0.792,
+    "rms": 0.1106,
+    "peak": 0.7371,
+    "bytes": 6380,
+    "stereoCorrelation": 0.97
+  },
+  "damage": {
+    "seconds": 0.612,
+    "rms": 0.1369,
+    "peak": 0.7602,
+    "bytes": 4940,
+    "stereoCorrelation": 0.977
+  },
+  "upgrade": {
+    "seconds": 0.72,
+    "rms": 0.1264,
+    "peak": 0.7392,
+    "bytes": 5804,
+    "stereoCorrelation": 0.971
+  },
+  "jackpot": {
+    "seconds": 0.864,
+    "rms": 0.1345,
+    "peak": 0.8973,
+    "bytes": 6956,
+    "stereoCorrelation": 0.952
+  },
+  "over": {
+    "seconds": 0.756,
+    "rms": 0.2096,
+    "peak": 0.8277,
+    "bytes": 6092,
+    "stereoCorrelation": 0.983
+  },
+  "tap": {
+    "seconds": 0.216,
+    "rms": 0.0608,
+    "peak": 0.508,
+    "bytes": 1772,
+    "stereoCorrelation": 0.953
+  },
+  "shield": {
+    "seconds": 0.576,
+    "rms": 0.1225,
+    "peak": 0.8917,
+    "bytes": 4652,
+    "stereoCorrelation": 0.967
+  },
+  "boss": {
+    "seconds": 0.9,
+    "rms": 0.2237,
+    "peak": 0.7582,
+    "bytes": 7244,
+    "stereoCorrelation": 0.993
+  },
+  "repair": {
+    "seconds": 0.612,
+    "rms": 0.1008,
+    "peak": 0.7276,
+    "bytes": 4940,
+    "stereoCorrelation": 0.971
+  },
+  "contract": {
+    "seconds": 0.864,
+    "rms": 0.1335,
+    "peak": 0.8003,
+    "bytes": 6956,
+    "stereoCorrelation": 0.966
+  },
+  "extract": {
+    "seconds": 1.188,
+    "rms": 0.1839,
+    "peak": 0.8119,
+    "bytes": 9548,
+    "stereoCorrelation": 0.982
+  },
+  "core": {
+    "seconds": 27.756,
+    "rms": 0.1322,
+    "peak": 0.5228,
+    "bytes": 166580,
+    "stereoCorrelation": 0.994
+  },
+  "drive": {
+    "seconds": 27.756,
+    "rms": 0.0278,
+    "peak": 0.1753,
+    "bytes": 166580,
+    "stereoCorrelation": 0.983
+  }
+}
