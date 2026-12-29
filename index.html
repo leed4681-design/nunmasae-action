@@ -282,7 +282,7 @@ const has=n=>items.includes(n),canPlay=()=>mode==='play'&&$('book').hidden;
 const hud=(id,s)=>{let o=$(id);if(o.textContent!==String(s))o.textContent=String(s)},show=(id,v)=>{let el=$(id);if(el.hidden===!!v)el.hidden=!v};
 function resize(){
  W=innerWidth||1;H=innerHeight||1;portrait=H>=W;touch=matchMedia('(pointer:coarse)').matches||W<=850||portrait;
- dpr=min(devicePixelRatio||1,2,sqrt(2030000/(W*H)),quality===1?2:sqrt(quality/(W*H)));
+ dpr=min(devicePixelRatio||1,2);
  can.width=round(W*dpr);can.height=round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
  if(p)camera(1);
 }
