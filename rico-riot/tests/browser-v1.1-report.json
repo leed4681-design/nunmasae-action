@@ -1,0 +1,50 @@
+{
+  "method": "390x844 actual Chromium iframe, actual clicks plus scripted pointer event inputs; ordinary daily campaign used UI only and cloned state planning, fixture tests explicitly marked",
+  "rounds": [
+    {
+      "round": 1,
+      "observed": "prism success and hold release stall fixed"
+    },
+    {
+      "round": 2,
+      "observed": "short tap no redirect, 350ms hold actual redirect, vault, wall reflected mirror after direct blocked"
+    },
+    {
+      "round": 3,
+      "observed": "practice did not write run score, real first shot 4722, mine 550ms long press no shot"
+    },
+    {
+      "round": 4,
+      "observed": "11 guide cards and expansion, fixture upgrade synergy applied"
+    },
+    {
+      "round": 5,
+      "observed": "three boss first tips, repair and surge, direct shield HP 15 unchanged, blocks 1"
+    },
+    {
+      "round": 6,
+      "observed": "320x568 skip, 844x390 layout, reload skip persists"
+    },
+    {
+      "round": 7,
+      "observed": "390x844 real pointer direct mine immediate retry with hull4; real 400ms hold success; real wall marker tap bank1 mirror kill1; real start 0 score; goal reward button visible; 320x568 upgrade readable and scrollable"
+    }
+  ],
+  "dailyCampaign": {
+    "craft": "standard",
+    "mode": "daily",
+    "score": 307215,
+    "sector": 9,
+    "shots": 36,
+    "hull": 5,
+    "redirects": 36,
+    "bosses": 2,
+    "contracts": 8,
+    "errors": 0,
+    "medianFPS": 60,
+    "p10FPS": 59,
+    "rotations": 4,
+    "elapsedSeconds": 128,
+    "notes": "Complete UI replay after learning layer and card/tooltip changes; final wording/accessibility and tutorial failure feedback polishing followed."
+  }
+}

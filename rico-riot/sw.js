@@ -1,6 +1,6 @@
 // Static hosting only. ZIP/file:// never needs a service worker.
-const PREFIX='rico-riot-release:'+self.registration.scope+':';const CACHE=PREFIX+'20261230-v1';
-const FILES=['./','./index.html','./style.css','./game.js','./manifest.webmanifest','./assets/emblem.svg','./assets/icon-192.png','./assets/icon-512.png','./assets/data.js','./assets/icons.js','./assets/engine.js','./assets/storage.js','./assets/visual.js','./assets/soundbank.js','./assets/musicbank.js','./assets/audio.js'];
+const PREFIX='rico-riot-release:'+self.registration.scope+':';const CACHE=PREFIX+'20261230-v1.1.0';
+const FILES=['./','./index.html','./style.css','./game.js','./manifest.webmanifest','./assets/emblem.svg','./assets/icon-192.png','./assets/icon-512.png','./assets/data.js','./assets/icons.js','./assets/engine.js','./assets/storage.js','./assets/visual.js','./assets/learn.js','./assets/soundbank.js','./assets/musicbank.js','./assets/audio.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;let u=new URL(e.request.url);if(!u.href.startsWith(self.registration.scope))return;
