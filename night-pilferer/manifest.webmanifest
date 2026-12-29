@@ -1,0 +1,17 @@
+{
+  "id":"./",
+  "name":"밤의 도굴단",
+  "short_name":"밤의 도굴단",
+  "description":"손끝으로 보물을 훔치는 오리지널 로그라이트",
+  "lang":"ko",
+  "start_url":"./index.html",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"any",
+  "background_color":"#121719",
+  "theme_color":"#171718",
+  "icons":[
+    {"src":"assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
