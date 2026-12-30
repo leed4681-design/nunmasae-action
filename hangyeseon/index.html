@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e0f">
+<title>한계선 〈심장이 내리는 밤〉</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="./assets/art/cover.webp" as="image">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="field" aria-label="전투 지역"></canvas>
+<main id="screen"></main>
+<aside id="hud" hidden></aside>
+<div id="panel" hidden></div>
+<div id="note" role="status"></div>
+<div id="loading"><b>한 계 선</b><span>길을 여는 중</span><progress id="progress" max="1" value="0"></progress></div>
+<noscript>게임을 실행하려면 자바스크립트를 켜 주세요.</noscript>
+<script src="./world.js"></script>
+<script src="./sound.js"></script>
+<script src="./combat.js"></script>
+<script src="./art.js"></script>
+<script src="./interface.js"></script>
+<script src="./main.js"></script>
+</body>
+</html>
