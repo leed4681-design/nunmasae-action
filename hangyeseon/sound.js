@@ -1,22 +1,47 @@
 'use strict';
-// Music and weather play from separate local recordings. Short transients stay in the audio clock.
+// Music and weather play via Web Audio buffers so iOS respects the hardware mute/silent switch.
 const sound=(()=>{
- let ctx,fx,air,enabled=false,boss=false,tracks=[],last={};
+ let ctx,fx,air,enabled=false,boss=false,tracks=[],last={},nodes=[];
+ function setAmbient(){
+  try{if('audioSession' in navigator)navigator.audioSession.type='ambient'}catch{}
+ }
+ setAmbient();
  function unlock(){
-  if(enabled){if(ctx?.state==='suspended')ctx.resume().catch(()=>{});return}
+  setAmbient();
+  if(enabled){if(ctx?.state==='suspended')ctx.resume().catch(()=>{});mix();return}
   enabled=true;
   try{
    ctx=new (window.AudioContext||window.webkitAudioContext)();
    const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
-   fx=ctx.createGain();fx.connect(comp);
+   fx=ctx.createGain();fx.gain.value=opts.sound/100;fx.connect(comp);
    air=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
    let data=air.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
   }catch{ctx=null}
-  tracks=['road','tower','wind'].map(name=>{
-   let a=new Audio('./assets/audio/'+name+'.mp3');a.loop=true;a.volume=0;
-   if(ctx&&location.protocol!=='file:'){const node=ctx.createMediaElementSource(a),g=ctx.createGain();node.connect(g);g.connect(ctx.destination);g.gain.value=0;a.volume=1;a.g=g}
-   a.play().catch(()=>{});return a;
-  });mix()
+  const names=['road','tower','wind'];
+  if(ctx&&location.protocol!=='file:'){
+   tracks=names.map(name=>{
+    const g=ctx.createGain();g.gain.value=0;g.connect(ctx.destination);
+    const entry={name,g,src:null,buf:null,ready:false};
+    fetch('./assets/audio/'+name+'.mp3')
+     .then(r=>r.arrayBuffer())
+     .then(ab=>ctx.decodeAudioData(ab))
+     .then(buf=>{
+      entry.buf=buf;entry.ready=true;
+      if(!document.hidden){
+       const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.connect(g);s.start(0);entry.src=s;
+      }
+      mix();
+     }).catch(()=>{});
+    return entry;
+   });
+  }else{
+   // file:// fallback
+   tracks=names.map(name=>{
+    let a=new Audio('./assets/audio/'+name+'.mp3');a.loop=true;a.volume=0;
+    a.play().catch(()=>{});return {name,el:a};
+   });
+  }
+  mix();
  }
  function mix(){
   if(!enabled)return;
@@ -24,10 +49,27 @@ const sound=(()=>{
   const vol=opts.music/100*(modal?.5:1);
   tracks.forEach((t,i)=>{
    let v=[boss?0:vol,boss?vol*.68:0,opts.sound/100*.55][i];
-   if(t.g)t.g.gain.setTargetAtTime(v,ctx.currentTime,.32);else t.volume=v;
-   if(document.hidden)t.pause();else if(t.paused)t.play().catch(()=>{});
+   if(t.g&&ctx){
+    if(document.hidden){
+     t.g.gain.setTargetAtTime(0,ctx.currentTime,.08);
+    }else{
+     if(t.ready&&!t.src){
+      try{const s=ctx.createBufferSource();s.buffer=t.buf;s.loop=true;s.connect(t.g);s.start(0);t.src=s;}catch{}
+     }
+     t.g.gain.setTargetAtTime(v,ctx.currentTime,.32);
+    }
+   }else if(t.el){
+    t.el.volume=v;
+    if(document.hidden)t.el.pause();else if(t.el.paused)t.el.play().catch(()=>{});
+   }
   })
  }
+ document.addEventListener('visibilitychange',()=>{
+  if(!enabled)return;
+  if(document.hidden){if(ctx?.state==='running')ctx.suspend().catch(()=>{})}
+  else{setAmbient();if(ctx?.state==='suspended')ctx.resume().catch(()=>{})}
+  mix();
+ });
  function tone(hz,to,len,gain,type='sine',delay=0){
   const t=ctx.currentTime+delay,src=ctx.createOscillator(),env=ctx.createGain();
   src.type=type;src.frequency.setValueAtTime(hz,t);src.frequency.exponentialRampToValueAtTime(to,t+len);
