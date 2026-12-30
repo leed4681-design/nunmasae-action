@@ -210,8 +210,8 @@ input[type=range]{width:51%;accent-color:#d2a05b;touch-action:auto}
 .compact .cmd2{bottom:calc(2.45*var(--s));right:calc(.66*var(--s))}
 .compact .cmd3{bottom:calc(3.12*var(--s));right:calc(1.85*var(--s));border-color:#f8c670}
 .compact .cmd4{bottom:2px;right:calc(3.05*var(--s))}
-.compact .cmd5{position:fixed;bottom:calc(var(--bottom) + 12px);right:calc(var(--right) + 3.25*var(--s) + 12px);left:auto}
-.compact .cmd7{position:fixed;bottom:calc(var(--bottom) + 68px);right:calc(var(--right) + 3.45*var(--s) + 8px);left:auto}
+.compact .cmd5{position:fixed;bottom:calc(var(--bottom) + 10px);right:calc(var(--right) + 4.15*var(--s) + 8px);left:auto}
+.compact .cmd7{position:fixed;bottom:calc(var(--bottom) + 66px);right:calc(var(--right) + 4.15*var(--s) + 8px);left:auto}
 .compact .cmd.ready{box-shadow:0 0 12px #ffb02e,0 0 0 2px #f8cf81}
 .compact #hud .vitals{left:var(--left);top:var(--top)}
 .compact .disk{width:48px;height:48px;border-width:1px}
@@ -295,8 +295,8 @@ input[type=range]{width:51%;accent-color:#d2a05b;touch-action:auto}
  .compact .settings p{margin:5px 0}
  .compact #controls{--s:clamp(46px,12.8vh,56px)}
  .compact #stick{bottom:calc(var(--bottom) + 12px);left:calc(var(--left) + 22px);width:118px;height:118px}
- .compact .cmd5{bottom:calc(var(--bottom) + 12px);right:calc(var(--right) + 3.4*var(--s) + 14px);left:auto}
- .compact .cmd7{bottom:calc(var(--bottom) + 68px);right:calc(var(--right) + 3.6*var(--s) + 10px);left:auto}
+ .compact .cmd5{bottom:calc(var(--bottom) + 10px);right:calc(var(--right) + 4.15*var(--s) + 8px);left:auto}
+ .compact .cmd7{bottom:calc(var(--bottom) + 66px);right:calc(var(--right) + 4.15*var(--s) + 8px);left:auto}
  .compact #mapBox{width:83px;height:53px;opacity:.71}
  .compact #combatTxt{top:76%}
 }
@@ -353,8 +353,8 @@ input[type=range]{width:51%;accent-color:#d2a05b;touch-action:auto}
 .portrait .cmd2{bottom:calc(2.86*var(--s));right:calc(.94*var(--s))}
 .portrait .cmd3{bottom:calc(2.12*var(--s));right:4px}
 .portrait .cmd6{right:calc(.2*var(--s));bottom:calc(.28*var(--s))}
-.portrait .cmd5{position:fixed;bottom:calc(var(--bottom) + 168px);right:calc(var(--right) + 8px);left:auto}
-.portrait .cmd7{position:fixed;bottom:calc(var(--bottom) + 230px);right:calc(var(--right) + 8px);left:auto}
+.portrait .cmd5{position:fixed;bottom:calc(var(--bottom) + 14px);right:calc(var(--right) + 186px);left:auto}
+.portrait .cmd7{position:fixed;bottom:calc(var(--bottom) + 72px);right:calc(var(--right) + 186px);left:auto}
 .portrait #stick{bottom:calc(var(--bottom) + 22px);left:calc(var(--left) + 16px);width:124px;height:124px}
 @media(max-height:712px) and (orientation:portrait){
  .portrait .chooseInside{gap:6px}.portrait .desc .lore{display:none}
@@ -468,7 +468,7 @@ body:has(#note.show) #hint{visibility:hidden}
 .compact .campTools{top:calc(var(--top) + 59px);right:calc(var(--right) + 94px);gap:4px}
 .compact .campTools .icon{height:20px;width:20px}
 .compact .campTools button{font-size:12px;min-height:39px;padding:3px 5px}
-.compact .campTools .lightBtn{position:fixed;bottom:calc(var(--bottom) + 132px);right:calc(var(--right) + 190px);left:auto;top:auto;min-height:42px;padding:4px 12px;border-radius:999px;border:1px solid #d1a05a;box-shadow:0 3px 10px #000b;z-index:4;white-space:nowrap}
+.compact .campTools .lightBtn{position:fixed;bottom:calc(var(--bottom) + 124px);right:calc(var(--right) + 208px);left:auto;top:auto;min-height:42px;padding:4px 12px;border-radius:999px;border:1px solid #d1a05a;box-shadow:0 3px 10px #000b;z-index:4;white-space:nowrap}
 .compact #perkHint{top:calc(var(--top) + 80px)}
 .compact #combo{top:calc(var(--top) + 124px)}
 .compact .runeWindow{padding:10px 14px}
@@ -502,7 +502,7 @@ body:has(#note.show) #hint{visibility:hidden}
 }
 .portrait .campTools{flex-direction:column;top:calc(var(--top) + 120px);right:var(--right);width:92px}
 .portrait .campTools button{min-height:41px}
-.portrait .campTools .lightBtn{position:fixed;bottom:calc(var(--bottom) + 286px);right:calc(var(--right) + 10px);left:auto;top:auto;width:auto;min-width:86px;min-height:44px;padding:4px 12px;border-radius:999px;border:1px solid #d1a05a;box-shadow:0 3px 10px #000b;z-index:4;white-space:nowrap}
+.portrait .campTools .lightBtn{position:fixed;bottom:calc(var(--bottom) + 218px);right:calc(var(--right) + 10px);left:auto;top:auto;width:auto;min-width:86px;min-height:44px;padding:4px 12px;border-radius:999px;border:1px solid #d1a05a;box-shadow:0 3px 10px #000b;z-index:4;white-space:nowrap}
 .portrait #state{font-size:10px}
 .portrait #quest,.portrait #bossHud{top:calc(var(--top) + 79px)}
 .portrait #banner{top:31%}
