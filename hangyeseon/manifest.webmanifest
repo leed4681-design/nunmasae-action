@@ -1,0 +1,12 @@
+{
+  "name": "한계선 〈심장이 내리는 밤〉",
+  "short_name": "한계선",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0e0f",
+  "theme_color": "#0c0e0f",
+  "icons": [
+    { "src": "./assets/art/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/art/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
