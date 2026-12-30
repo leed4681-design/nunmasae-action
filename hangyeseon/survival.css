@@ -1,0 +1,265 @@
+/* 심연 서바이벌 · 세 번째 밤 */
+.titleSub{gap:7px}
+.titleSub button{font-size:clamp(12px,1.08vw,17px);letter-spacing:.01em}
+.paths{display:flex;gap:12px;align-items:stretch}
+.paths .deep{font:700 17px var(--serif);padding-inline:22px;background:linear-gradient(125deg,#1d2432,#221b28);border-color:#827195;color:#e2caec}
+.portrait .paths{width:100%;gap:8px}
+.portrait .paths .deep{font-size:14px;padding:0 10px;min-width:34%}
+.portrait .paths .primary{padding:0 14px;min-width:0;letter-spacing:.04em}
+@media(orientation:landscape) and (max-height:525px){
+ .paths .deep{font-size:14px;min-height:38px;padding:0 13px}
+ .titleSub button{font-size:11px}
+}
+.survival .hudShade{background:linear-gradient(#000c,transparent 20%,transparent 80%,#0304079c)}
+.hourglass{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top) + 3px);min-width:260px;background:linear-gradient(90deg,transparent,#050506d1 18%,#050506cd 84%,transparent);padding:3px 22px 8px;border:0;box-shadow:none;text-align:center;text-shadow:0 1px 6px #000}
+.clockTitle{font:700 15px var(--serif);letter-spacing:.18em;color:#ffdfae}
+.timeRow{display:flex;justify-content:center;align-items:center;gap:13px;line-height:1.3}
+.timeRow b{font:700 30px Georgia,serif;letter-spacing:.05em;color:#ffefce;font-variant-numeric:tabular-nums}
+.timeRow span{font-size:14px;color:#ffd18c}
+.timeRow span:before{content:"";width:1px;height:.85em;margin-right:14px;background:#ad8059aa;display:inline-block}
+#stages{display:flex;gap:4px;margin:5px 0}
+#stages i{flex:1;height:3px;display:block;background:#685740}
+#stages u{display:block;height:100%;background:#ffcf88;box-shadow:0 0 6px #edbc65}
+#until:empty{visibility:hidden}#until{color:#e5d8bd;font-size:13px;min-height:19px}
+.survival #bossHud{top:calc(var(--top) + 87px);width:min(33%,420px);min-width:0}
+.survival #bossTitle{font-size:16px;color:#ffdb9f;letter-spacing:.04em}
+.survival #banner{top:21%;font-size:22px}
+.survival #intro{top:26%}
+.survival #combo{top:calc(var(--top) + 191px);left:calc(var(--left) + 8px);font-size:17px}
+.market{position:absolute;top:calc(var(--top) + 188px);right:calc(var(--right) + 14px);width:148px;height:42px;text-align:center;background:linear-gradient(90deg,#161515dc,#34271ddc);color:#efd2a3;font-size:14px}
+.market .icon{width:28px;height:28px;margin-right:5px}
+.spellTray{position:absolute;left:calc(var(--left) + 12px);top:calc(var(--top) + 129px);display:flex;align-items:center;gap:6px;min-height:38px;background:#0c0e11ac;border:1px solid #b3915e56;padding:4px 10px 4px 4px}
+.slate{width:38px;height:38px;position:relative;border:1px solid #968360;display:grid;place-items:center}
+.slate.empty{border:1px dashed #a4875394;color:#be9764;background:#08070599}
+.awake{border-color:#ffda8f;box-shadow:0 0 8px #ffaf55a8}
+.slate small{position:absolute;right:-2px;bottom:-4px;color:#fde1ae;background:#140c08ec;padding:0 3px;font:700 12px/15px var(--gothic)}
+.spellTray span{font-size:12px;color:#d4bd96;margin:0 3px}
+.survival #controls{gap:24px}
+.survival #controls .cmd{margin:0;order:0}
+.survival #controls .cmd8{border-radius:50%;padding:3px}
+.survival:not(.compact) #controls .cmd8{width:calc(var(--size)*.9);height:calc(var(--size)*.9)}
+.survival #controls .cmd3{border:2px solid #edbe77;background:#42110c;box-shadow:0 0 16px #f7914266}
+.survival .cmd8 em,.survival .cmd8 .icon{border-radius:50%}
+.survival #controls .cmd3 .runeMarks{display:none}
+.survival .xp{height:7px;background:#072331;border-color:#4f8896}
+.survival .xp i{background:linear-gradient(#bbf7ff,#2b9bc0);box-shadow:0 0 8px #8cd5e683}
+.survival .vitals .lv span{color:#b9ecf3}
+.survival.compact #controls{--s:clamp(50px,min(14.7vw,15.1vh),66px);width:calc(2.92*var(--s));height:calc(3.15*var(--s));right:calc(var(--right) + 6px);bottom:calc(var(--bottom) + 14px)}
+.survival.compact #controls .cmd4{--d:1.36;--px:.75;--py:.74}
+.survival.compact #controls .cmd3{--d:1.20;--px:.68;--py:2.2}
+.survival.compact #controls .cmd5{--d:.97;--px:2.11;--py:.84}
+.survival.compact #controls .cmd8{--d:.97;--px:2.01;--py:2.13}
+.survival.compact #controls .cmd span{font-size:12px;bottom:0}
+.survival.compact #controls .cmd4 span{font-size:14px}
+.survival.compact #controls .cmd3 .icon{border-radius:50%}
+.survival.compact .xp{height:5px}
+.survival.compact .hourglass{min-width:190px;padding:2px 11px 4px;top:var(--top)}
+.survival.compact .clockTitle{font-size:12px;letter-spacing:.08em}
+.survival.compact .timeRow{gap:10px}
+.survival.compact .timeRow b{font-size:21px}
+.survival.compact .timeRow span{font-size:12px}
+.survival.compact #until{font-size:11px;min-height:16px}
+.survival.compact #stages{margin:3px 0}
+.survival.compact #stages i{height:2px}
+.survival.compact .market{min-height:36px;height:36px;width:99px;font-size:12px;padding:0 2px;right:var(--right);top:calc(var(--top) + 129px)}
+.survival.compact .market .icon{width:21px;height:21px;margin-right:1px}
+.survival.compact .spellTray{left:var(--left);top:calc(var(--top) + 90px);padding:3px 5px;gap:4px}
+.survival.compact .slate{width:29px;height:29px}
+.survival.compact .slate small{font-size:10px;line-height:12px}
+.survival.compact .spellTray span{font-size:11px;letter-spacing:0}
+.survival.compact #combo{left:var(--left);top:calc(var(--top) + 134px);font-size:13px}
+.survival.compact #bossHud{top:calc(var(--top) + 50px);width:240px;padding:2px 12px 3px}
+.survival.compact #bossTitle{font-size:13px}
+.survival.compact #banner{top:30%;font-size:15px;letter-spacing:.07em}
+.survival.compact #intro{top:27%}
+.survival.compact.portrait .hourglass{top:calc(var(--top) + 94px);left:var(--left);transform:none;padding:0 9px;width:53%;text-align:left;min-width:0;background:linear-gradient(90deg,#08080898,transparent)}
+.survival.portrait .timeRow{justify-content:flex-start}
+.survival.portrait .timeRow b{font-size:23px}
+.survival.portrait #bossHud{top:calc(var(--top) + 148px);left:var(--left);width:57%;padding-left:9px;background:linear-gradient(90deg,#080808dd,#08080800)}
+.survival.portrait .spellTray{top:auto;bottom:calc(var(--bottom) + 165px);left:calc(var(--left) + 3px)}
+.survival.portrait #combo{top:calc(var(--top) + 195px)}
+.survival.portrait #banner,.survival.portrait #intro{top:29%}
+.survival.portrait #hint,.survival.portrait #note{bottom:calc(var(--bottom) + 223px)}
+@media(max-height:525px) and (orientation:landscape){
+ .survival.compact .market{top:calc(var(--top) + 56px);right:calc(var(--right) + 93px)}
+ .survival.compact #controls{--s:clamp(46px,13.4vh,59px);bottom:calc(var(--bottom) + 4px)}
+ .survival.compact .spellTray{top:calc(var(--top) + 80px)}
+ .survival.compact #combo{top:calc(var(--top) + 122px)}
+ .survival.compact #banner{top:29%}
+ .survival.compact #hint,.survival.compact #note{bottom:calc(var(--bottom) + 3px);max-width:41vw}
+}
+@media(max-width:720px) and (orientation:landscape){
+ .survival.compact .market{right:var(--right)}
+ .survival.compact .hourglass{min-width:153px}
+}
+@media(max-width:366px){
+ .survival.compact #controls{--s:48px;right:var(--right)}
+ .survival.portrait .spellTray span{display:none}
+ .survival.portrait #combo{display:none}
+}
+.window.draftWindow{width:914px;padding:28px 34px 23px;background:linear-gradient(#110e0bf2,#121515fa),url(assets/art/heart.webp) center/cover;overflow:visible;box-shadow:inset 0 0 55px #000a,0 15px 66px #000e}
+.draftHead{text-align:center;margin:0 0 24px;position:relative}
+.draftHead small{font:600 14px var(--gothic);color:#deb780;letter-spacing:.1em}
+.draftHead h1{font-size:29px;color:#f2d6a6;margin:8px 0 0;letter-spacing:.09em}
+.draftHead h1 span{font-size:.88em;color:#ffefd1}
+.drawThree{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.drawCard{display:block;border:1px solid #93794e;padding:4px;background:#090a09;min-width:0;transition:.18s}
+.drawCard .aura{height:100%;display:flex;flex-direction:column;align-items:stretch;padding:15px 12px 11px;position:relative;background:radial-gradient(ellipse at 50% 19%,color-mix(in srgb,var(--tone) 23%,transparent),transparent 63%),linear-gradient(#191716,#141313);border:1px solid #d8b38a40;box-shadow:inset 0 0 21px #0006}
+.drawCard .frameArt{width:141px;height:141px;align-self:center;overflow:hidden;position:relative;box-shadow:0 0 22px #0c0d0c66;border:1px solid #eac78759}
+.drawCard .frameArt:after{content:'';inset:4px;position:absolute;border:1px solid #f0c78535;pointer-events:none}
+.drawCard .poem{flex:1;display:flex;flex-direction:column;align-items:center;padding:15px 0 12px}
+.drawCard small,.drawCard strong{display:block;color:var(--tone);font:600 13px/1.5 var(--gothic)}
+.drawCard small{letter-spacing:.1em}
+.drawCard h2{margin-top:4px;font-size:23px;letter-spacing:.06em;color:#fff1d4}
+.drawCard p{margin:10px 0 11px;font-size:14px;flex:1;line-height:1.6;color:#e3dccc}
+.drawCard .recipe{padding-top:9px;border-top:1px solid #9e846249;color:#d7bf9b;font-size:13px;letter-spacing:0}
+.drawCard kbd{position:absolute;top:4px;left:5px;color:#dfbd88;border:1px solid #dfbd886b;background:#141313e8;font:15px Georgia,serif;padding:2px 7px}
+.drawCard.evolve{border-color:#ffcf83;box-shadow:0 0 16px #efa85459}
+.drawCard.evolve .aura{box-shadow:inset 0 0 23px #d0813c4d}
+.drawCard.evolve small,.drawCard.evolve .recipe{color:#ffd378}
+.draftWindow footer{padding-top:19px}
+.draftWindow footer button{min-width:128px;min-height:41px}
+.draftWindow footer button:disabled{opacity:.47}
+@media(hover:hover){.drawCard:hover{transform:translateY(-5px);border-color:#f7d698}}
+@media(prefers-reduced-motion:no-preference){.drawCard{animation:revealCard .24s ease-out backwards}.drawCard:nth-child(2){animation-delay:.04s}.drawCard:last-child{animation-delay:.08s}}
+@keyframes revealCard{from{transform:translateY(11px);opacity:.22}to{transform:none;opacity:1}}
+.compact .window.draftWindow{padding:12px 15px;overflow:auto}
+.compact .draftHead{margin:0 0 12px}
+.compact .draftHead small{font-size:12px}
+.compact .draftHead h1{font-size:20px;margin:3px auto}
+.compact .drawCard kbd{display:none}
+.compact .drawThree{gap:9px}
+.compact .drawCard{padding:2px}
+.compact .drawCard .aura{padding:8px 5px}
+.compact .drawCard .frameArt{width:73px;height:73px}
+.compact .drawCard .poem{padding:5px}
+.compact .drawCard h2{font-size:17px;margin-top:2px}
+.compact .drawCard p{margin:3px 0 4px;line-height:1.42;font-size:12px}
+.compact .drawCard small,.compact .drawCard strong,.compact .drawCard .recipe{font-size:11px;letter-spacing:0}
+.compact .drawCard .recipe{padding-top:3px}
+.compact .draftWindow footer{padding-top:8px}
+.compact .draftWindow footer button{min-width:103px;min-height:36px}
+.compact .draftWindow footer small{font-size:11px}
+@media(max-height:525px) and (orientation:landscape){
+ .compact .draftHead{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;margin-bottom:8px}
+ .compact .drawCard .frameArt{width:clamp(45px,17vh,78px);height:clamp(45px,17vh,78px)}
+ .compact .draftWindow footer button{min-height:36px}
+ .compact .draftWindow .drawCard{min-height:0}
+ .compact .draftWindow .drawCard .aura{padding:6px}
+}
+@media(max-width:712px) and (orientation:portrait){
+ .portrait .window.draftWindow{padding:15px 12px}
+ .portrait .drawThree{grid-template-columns:1fr;gap:10px}
+ .portrait .drawCard .aura{display:grid;grid-template-columns:29% 1fr;align-items:center;column-gap:11px;text-align:left;padding:11px 10px}
+ .portrait .drawCard .frameArt{width:100%;height:auto;aspect-ratio:1;grid-row:span 2}
+ .portrait .drawCard .frameArt .icon{position:absolute;inset:0}
+ .portrait .drawCard .poem{align-items:flex-start;padding:0}
+ .portrait .drawCard h2{font-size:18px}
+ .portrait .drawCard strong,.portrait .drawCard small,.portrait .drawCard .recipe{font-size:12px}
+ .portrait .drawCard .recipe{margin-top:5px}
+ .portrait .drawCard p{font-size:13px;letter-spacing:0}
+ .portrait .draftHead{margin:4px 0 14px}
+ .portrait .draftWindow footer{padding-top:14px}
+}
+@media(max-height:733px) and (orientation:portrait){
+ .portrait .drawCard .aura{padding:6px}
+ .portrait .drawCard .poem p{font-size:12px}
+ .portrait .draftWindow .drawThree{gap:6px}
+ .portrait .drawCard .recipe{font-size:11px;margin-top:1px;padding-top:0}
+ .portrait .draftWindow .draftHead{margin:0 0 6px}
+}
+.folio{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.folioRow{background:#090a0a90;border:1px solid #5d5242;display:flex;padding:9px;gap:10px;align-items:center}
+.folioRow h3,.compact .folioRow h3{font-size:15px;letter-spacing:0}
+.folioRow h3 span{color:#f4e7d3}
+.folioRow .icon{width:50px;height:50px;opacity:.54}
+.folioRow.bound{border-color:#c6aa76}.folioRow.bound .icon{opacity:1}
+.folioRow p{margin:4px 0 0;font-size:13px;color:#c1b5a4}
+.folioRow small{margin-left:auto;flex-shrink:0;color:#ecd3a5}
+.bookWindow{width:810px}
+.chosenMods b{color:var(--gold)}
+.trialMenu .choices{grid-template-columns:1fr 1fr}
+.trialMenu .choices .primary{grid-column:1/-1}
+.scoreline{display:grid;grid-template-columns:repeat(4,1fr);color:#bda786;font-size:12px;margin:20px auto}
+.scoreline b{display:block;font:600 21px Georgia,serif;color:#f7deb3}
+.endBuild{display:flex;align-items:flex-start;justify-content:center;gap:10px;margin:12px 0}
+.endBuild .icon{width:52px;height:52px;border:1px solid #916d43}
+.endBuild .evo .icon{border-color:#e5af5c}
+.endBuild small{display:block;color:#edd6b3}
+@media(max-width:720px){
+ .folio{grid-template-columns:1fr}
+ .folioRow{padding:5px}.folioRow .icon{width:41px;height:41px}
+}
+@media(orientation:landscape) and (max-height:525px){
+ .compact .trialMenu .choices{grid-template-columns:repeat(3,1fr)}
+ .compact .trialMenu .choices .primary{grid-column:1}
+ .compact .trialMenu .recap p{margin:2px 0}
+ .compact .trialMenu .pauseStats{margin:0 0 8px}
+ .compact .trialSummary{width:min(700px,89vw)}
+ .compact .trialSummary .scoreline{margin:7px 0}
+ .compact .trialSummary .choices{grid-template-columns:1fr 1fr}
+ .compact .trialSummary .choices>.primary{grid-column:1/-1;min-height:37px}
+ .compact .trialSummary p{margin:3px}
+ .compact .trialSummary .endBuild{margin:4px}
+ .compact .trialSummary .endBuild .icon{width:36px;height:36px}
+ .compact .bookWindow .folioRow{padding:5px}
+ .compact .bookWindow .folioRow .icon{width:33px;height:33px}
+ .compact .bookWindow .folioRow h3{font-size:13px}
+ .compact .bookWindow .folioRow p{font-size:11px;margin:1px 0 0}
+ .compact .bookWindow p{margin:2px auto 5px}
+}
+/* 모바일 입력 · 엄지 영역과 메뉴의 동작 분리 */
+.survival #controls .cmd.held{filter:brightness(1.55);transform:scale(.94)}
+.survival #field,.survival #controls,.survival #stick,.survival #knob,.survival #hud{-webkit-touch-callout:none;touch-action:none}
+.survival #knob{will-change:transform}
+.survival.compact #controls .cmd5,.survival.compact #controls .cmd8{--d:1.01}
+.survival.compact #controls .cmd8{--py:2.18;--px:2.10;width:calc(1.01*var(--s));height:calc(1.01*var(--s))}
+.survival.compact #controls .cmd5{--px:2.17}
+.survival.compact #controls .cmd4{--py:.74}
+.survival.compact #controls .cmd3{--py:2.27}
+.survival.compact #controls .cmd5,.survival.compact #controls .cmd8{min-height:45px;min-width:45px}
+.survival.compact.portrait #hud .spellTray{top:calc(var(--top) + 194px);bottom:auto;left:var(--left);min-height:41px}
+.survival.compact.portrait #combo{top:calc(var(--top) + 201px);right:var(--right);left:auto}
+.survival.compact.portrait #mapBox{height:52px;width:99px;top:calc(var(--top) + 62px)}
+.survival.compact.portrait .market{top:calc(var(--top) + 122px);min-height:43px}
+.survival.compact #hud .topRight{gap:9px}
+.survival.compact .topRight button{width:44px;height:44px}
+.survival.compact.portrait #intro,.survival.compact.portrait #banner{top:max(calc(var(--top) + 241px),31%)}
+.survival.compact #stick.floating.engaged{z-index:0;opacity:.76}
+.survival.compact #controls{z-index:1}
+.survival.compact .hourglass{min-height:44px}
+.survival.compact #controls .cmd{touch-action:none;transition:none}
+.survival.compact .drawCard{touch-action:manipulation}
+.survival.compact .window.trialMenu .choices button{font-size:14px}
+@media(max-height:525px) and (orientation:landscape){
+ .compact .window.trialMenu .choices{grid-template-columns:repeat(3,1fr)}
+ .compact .window.trialMenu .choices button:first-child{grid-column:1}
+ .compact .window.trialMenu .choices button{min-height:43px;font-size:14px;padding:0 5px;letter-spacing:0}
+ .compact .window:has(.settings){padding:6px 13px}
+ .compact .window .settings>div,.compact .window .settings label{height:37px;min-height:37px}
+ .compact .window .settings button{min-height:31px}
+ .compact .window .settings p{font-size:11px;line-height:1.45}
+ .compact .window:has(.settings) .wide{min-height:32px}
+ .survival.compact .market{min-height:42px}
+ .survival.compact #controls{right:calc(5px + var(--right));bottom:calc(var(--bottom) + 7px);--s:clamp(48px,14.25vh,60px)}
+ .survival.compact #bossHud{top:calc(var(--top) + 53px);pointer-events:none}
+ .survival.compact #banner{top:calc(var(--top) + 97px)}
+}
+@media(max-height:740px) and (orientation:portrait){
+ .survival.compact.portrait #hud .spellTray{top:auto;bottom:calc(var(--bottom) + 146px);pointer-events:none}
+ .survival.compact.portrait #intro,.survival.compact.portrait #banner{top:calc(var(--top) + 198px)}
+ .survival.compact.portrait #combo{display:none}
+ .survival.compact.portrait #controls{--s:clamp(46px,13.9vw,54px)}
+}
+@media(max-width:360px){
+ .survival.compact #hud .topRight{gap:6px}
+ .survival.compact .disk{width:37px;height:37px}
+ .survival.compact .vitals .bars{width:108px}
+ .survival.compact .topRight button{width:40px;height:40px}
+}
+@media(hover:hover) and (min-width:900px) and (max-height:675px){
+ .window.draftWindow{padding:12px 22px;overflow:auto}
+ .drawCard .frameArt{width:100px;height:100px}
+ .draftHead{margin-bottom:16px}
+}
+

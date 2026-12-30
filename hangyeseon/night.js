@@ -36,7 +36,7 @@ const sigils=[
 ];
 const relics=[
  ['',legendary[0]],['매미의 허물',legendary[1]],['새벽의 눈',legendary[2]],['대사원의 맥박',legendary[3]],
- ['물결을 베는 이','분광의 두 추가타가 각각 60% 위력으로 적중한다. 룬 없이도 첫 타격에 40% 추가타를 준다.'],
+ ['물결을 베는 이','분광의 두 추가타가 각각 28%p 강해진다. 룬 없이도 첫 타격에 40% 추가타를 준다.'],
  ['불침번의 두정갑','광원 반경 +30%. 불빛 안에서 받는 피해가 추가로 22% 줄어든다.'],
  ['폭풍이 도는 고리','뇌맥이 두 명 더 튕기고 번개 피해가 70% 오른다. 룬이 없는 기술도 한 명에게 튕긴다.'],
  ['해를 품은 심지','처치할 때마다 정신력 2 회복. 심지 룬의 정신력 회복이 두 배가 된다.'],
@@ -59,7 +59,7 @@ function saveV2(s){
   if(s.done&&s.zone===2){advanceAct(s)}
  }
  s.runes??=[[],[],[],[]];s.mind??=100;s.flint??=3;s.embers??=0;
- s.draws??=0;s.dry??=0;s.totalRuns??=0;s.fires??=[];s.shades??=0;s.lit??=0;
+ initStones(s);s.draws??=0;s.dry??=0;s.totalRuns??=0;s.fires??=[];s.shades??=0;s.lit??=0;
  return s
 }
 function advanceAct(s){
@@ -67,11 +67,14 @@ function advanceAct(s){
  s.hp=Number.MAX_SAFE_INTEGER;s.flint=Math.max(s.flint||0,3)
 }
 function resumeV2(id,jump=false){
- let raw=read(slotKey(id));
+ if(!expedition)return resumeTrial(id,false,jump);
+ R=null;let raw=read(slotKey(id));
  if(raw&&!raw.v&&!read(slotKey(id)+'.backup'))write(slotKey(id)+'.backup',raw);
+ if(raw?.v===2&&!raw.stars&&!read(slotKey(id)+'.v2backup'))write(slotKey(id)+'.v2backup',raw);
  S=saveV2(raw||newRun(id));
  if(jump&&S.legacyPass&&S.zone<3){
-  const drops=(S.ground||[]).map(d=>d.it).sort((a,b)=>b.grade-a.grade);
+  for(const d of S.ground||[])if(isStone(d))stoneEvent(d.stone,d.origin);
+  const drops=(S.ground||[]).filter(d=>!isStone(d)).map(d=>d.it).sort((a,b)=>b.grade-a.grade);
   const room=Math.max(0,48-S.bag.length);
   S.bag.unshift(...drops.slice(0,room));
   advanceAct(S);
@@ -96,7 +99,7 @@ function setupNight(){
   let spot=bound(pos(p,[.48,2.63,3.34,.82][i],i===3?245:191));
   return {...spot,index:i+1,t:S.fires[i]?.t||0,rank:S.fires[i]?.rank||0}
  })];
- G.dread=0;G.nextWhisper=0;G.glare=0;G.wind=0;G.torch=0;G.darkMusic=false;G.ward=0;G.dodgeBlast=false;
+ G.dread=0;G.nextWhisper=0;G.glare=0;G.wind=0;G.windBoost=.3;G.torch=0;G.darkMusic=false;G.ward=0;G.dodgeBlast=false;
  G.haunt=false;G.shadeCD=0;G.siphon=A.hp*.14;G.battleLight=0;
  P.lit=!!inLight(P);
  if(z>=3){
@@ -106,28 +109,28 @@ function setupNight(){
   G.props.push(...decor.map(([decor,x,y,w])=>({decor,x,y,w})))
  }
 }
-function radius(l){return (l.permanent?247:217+57*l.rank)*(1+.18*talent(8)+(wornPower(5)?.3:0))}
-function inLight(p){return G.lights.find(l=>(l.permanent||l.t>0)&&dist(l,p)<=radius(l))}
+function radius(l){return (R&&G.storm>0&&l.rank<2?.69:1)*(l.permanent?247:217+57*l.rank)*(1+.18*talent(8)+(wornPower(5)?.3:0))}
+function inLight(p){if(R){let best;for(const l of G.lights)if(l.t>0&&dist(l,p)<=radius(l)&&(!best||best.permanent||best.rank<l.rank))best=l;return best}return G.lights.find(l=>(l.permanent||l.t>0)&&dist(l,p)<=radius(l))}
 function closestFire(p=P){return G.lights.slice(1).sort((a,b)=>dist(p,a)-dist(p,b))[0]}
 function feedFire(l,n){if(l&&!l.permanent&&l.t>0)l.t=Math.min(115,l.t+n)}
 function lightUp(l){
  if(!l||l.permanent)return;
  if(dist(l,P)>210)return go(l,'light');
  if(l.t>90&&l.rank>=2)return say('불빛이 가장 밝게 타오릅니다.');
- if(S.flint>0)S.flint--;else if(S.ore>=3)S.ore-=3;else return say('적 6명을 처치해 부싯돌을 모으세요.');
+ if(S.flint>0)S.flint--;else if(S.ore>=3)S.ore-=3;else return say('적을 처치해 부싯돌을 모으세요.');
  l.rank=l.t>0?Math.min(2,l.rank+1):0;l.t=Math.min(115,l.t+43+10*talent(8));
  const recovered=Math.floor(Math.min(18,100-S.mind));S.lit++;S.mind=Math.min(100,S.mind+18);P.lit=true;G.glare=.65;G.shadeCD=8;
  spark(l,'#ffb049',45,152);effect(l,7,radius(l)*2,.69,0,true);sound.play('ignite');
  say((l.rank?'화력 강화':'불씨 점화')+(recovered?'  ·  정신력 +'+recovered:'')+'  ·  '+Math.ceil(l.t)+'초 유지');save()
 }
-function lightAction(){let l=closestFire();if(dist(l,P)>210){go(l,'light');say('가까운 불씨로 이동합니다.')}else lightUp(l)}
+function lightAction(){let l=closestFire();if(R&&dist(l,P)>210){if(!S.flint&&S.ore<3)return say('부싯돌이나 별철이 필요합니다.');l=G.lights.slice(1).sort((a,b)=>dist(b,P)-dist(a,P))[0];Object.assign(l,bound(pos(P,P.a+2.45,82)),{t:0,rank:0})}if(dist(l,P)>210){go(l,'light');say('가까운 불씨로 이동합니다.')}else lightUp(l)}
 function sunKill(e){
  if(e.shade){S.shades++;S.mind=Math.min(100,S.mind+7)}
- if(++S.embers>=6){S.embers=0;S.flint=Math.min(12,S.flint+1);pop(P,'부싯돌 +1','#ffe19b',false,134)}
+ if(++S.embers>=(R?58:6)){S.embers=0;S.flint=Math.min(12,S.flint+1);if(!R||S.flint<12)pop(P,'부싯돌 +1','#ffe19b',false,134)}
  if(wornPower(7))S.mind=Math.min(100,S.mind+2);
- const f=closestFire(e);if(dist(f,e)<radius(f)+70)feedFire(f,2.8);
+ const f=closestFire(e);if(dist(f,e)<radius(f)+70)feedFire(f,R?.042:2.8);
  if(e.boss){S.mind=100;S.flint=Math.min(12,S.flint+2)}
- if(e.ash>0)for(let t of G.enemies)if(!t.dead&&dist(t,e)<177){t.ash=Math.max(2,t.ash||0);effect(t,3,89)}
+ if(e.ash>0)for(let t of G.enemies)if(!t.dead&&dist(t,e)<177){t.ash=Math.max(2,t.ash||0);t.burnStrength=Math.max(t.burnStrength||0,e.burnStrength||0);if(!R||G.fx.length<26)effect(t,3,89)}
 }
 function phantom(){
  let e=enemy(1,bound(pos(P,rand(0,TAU),276)));
@@ -143,7 +146,7 @@ function nightTick(dt){
  if(!G.cleared){
   const loss=(2.55+S.zone*.27+Math.min(1,S.cycle*.17))*Math.pow(.8,talent(9))*(opts.relax?.32:1);
   S.mind=clamp(S.mind+(lit?9*(1+.25*talent(9)):-loss)*dt,0,100);
-  if(lit&&lit.permanent&&G.active)heal(A.hp*.009*dt);
+  if(lit&&G.active)heal(A.hp*(R?(lit.permanent?.002:.006+lit.rank*.003):lit.permanent?.009:0)*dt);
  }
  let haunt=!lit&&S.mind<35&&!G.cleared;
  if(haunt&&G.nextWhisper<=0){
@@ -158,55 +161,56 @@ function nightTick(dt){
 }
 function rampage(){return G.haunt?(opts.relax?1.08:1.31):1}
 function attachCast(k){
- let r=S.runes[k].slice();
- const cast={k,r,luminous:!!inLight(P),once:false,sz:r.includes(2)?1.38:1};
- if(r.includes(10)){G.wind=3;P.cd[4]=Math.max(0,P.cd[4]-.8);ghost()}
- if(r.includes(13)){P.guard=Math.max(P.guard,1.5);effect(P,7,181,.63,0,true)}
+ let r=S.runes[k].filter(i=>gradeOf(i)>0),rank=S.stars.slice(),up=i=>rank[i]-1;
+ const cast={k,r,rank,luminous:!!inLight(P),once:false,sz:r.includes(2)?1.38+.12*up(2):1};
+ rankBurst(cast,P);
+ if(r.includes(10)){G.wind=3+up(10);G.windBoost=.30+.08*up(10);P.cd[4]=Math.max(0,P.cd[4]-.8-.3*up(10));ghost()}
+ if(r.includes(13)){P.guard=Math.max(P.guard,1.5+.6*up(13));effect(P,7,181,.63,0,true)}
  if(r.includes(7))effect(P,7,105,.48,0,true);
  if(k===3&&wornPower(15))for(let i=0;i<3;i++)P.cd[i]=Math.max(0,P.cd[i]-5);
  return cast
 }
 function runeDamage(e,x,m){
  const cast=x.cast;if(!cast)return 1;
- const r=cast.r;let factor=1;
+ const r=cast.r,up=i=>cast.rank[i]-1;let factor=1;
  if(r.length===2)factor*=1+.16*talent(12)+(wornPower(14)?.30:0);
- if(r.includes(3))x.drain=9;
- if(r.includes(4)){if(e.cut>0||S.id===0&&e.dot>0)factor*=1.32;e.cut=3;effect(e,1,138,.34,1.4)}
- if(r.includes(5)){e.ash=3;effect(e,3,123,.39)}
- if(r.includes(6)){if(e.toxin>0||S.id===3&&e.dot>0)factor*=1.25;e.toxin=4;effect(e,4,142,.38)}
- if(r.includes(8)&&e.hp<=e.max*.35){factor*=1.7;effect(e,1,215)}
- if(r.includes(14)&&cast.luminous)x.sun=40;
- if(r.includes(15)&&!cast.luminous)factor*=S.mind<35?1.65:1.3;
+ if(r.includes(3))x.drain=9+4*up(3);
+ if(r.includes(4)){if(e.cut>0||S.id===0&&e.dot>0)factor*=1.32+.14*up(4);e.cut=3+up(4);effect(e,1,138,.34,1.4)}
+ if(r.includes(5)){e.ash=3+up(5);e.burnStrength=.10*up(5);effect(e,3,123,.39)}
+ if(r.includes(6)){if(e.toxin>0||S.id===3&&e.dot>0)factor*=1.25+.13*up(6);e.toxin=4+up(6);effect(e,4,142,.38)}
+ if(r.includes(8)&&e.hp<=e.max*.35){factor*=1.7+.25*up(8);effect(e,1,215+28*up(8))}
+ if(r.includes(14)&&cast.luminous)x.sun=40+15*up(14);
+ if(r.includes(15)&&!cast.luminous)factor*=S.mind<35?1.65+.20*up(15):1.3+.10*up(15);
  if(!cast.once){
   cast.once=true;
   if(r.includes(9)){
-   S.mind=Math.min(100,S.mind+(wornPower(7)?18:9));feedFire(closestFire(),7);
-   pop(P,'정신 +'+(wornPower(7)?18:9),'#8fedd6',false,121);effect(P,7,152)
+   const restored=(9+5*up(9))*(wornPower(7)?2:1);S.mind=Math.min(100,S.mind+restored);feedFire(closestFire(),7+4*up(9));
+   pop(P,'정신 +'+restored,'#8fedd6',false,121);effect(P,7,152)
   }
   if(r.includes(0)||wornPower(4)){
-   let n=r.includes(0)?2:1,f=r.includes(0)?wornPower(4)?.6:.32:.4;
+   let n=r.includes(0)?2:1,f=r.includes(0)?(wornPower(4)?.60:.32)+.12*up(0):.4;
    for(let j=0;j<n;j++)later(.13*(j+1),()=>{
     let t=e.dead?near(e,156):e;if(!t||t.dead)return;
     effect(t,0,198,.24,j*1.8+.6);sound.play('blade');strike(t,m*f,{skill:true,echo:true})
    })
   }
   if(r.includes(1)||wornPower(6)){
-   let list=[e],from=e,n=r.includes(1)?wornPower(6)?6:4:1;
+   let list=[e],from=e,n=r.includes(1)?(wornPower(6)?6:4)+up(1):1;
    for(let i=0;i<n;i++){let t=near(from,265*cast.sz,list);if(!t)break;
     const s=from;list.push(t);from=t;later(.067*i,()=>{
      if(t.dead)t=near(t,211)||t;
      G.fx.push({id:10,blue:true,x:s.x,y:s.y,x2:t.x,y2:t.y,t:.28,life:.28});
-     if(t.dead)return;strike(t,1.05*(wornPower(6)?1.7:1),{skill:true,echo:true});spark(t,'#9edfff')
+     if(t.dead)return;strike(t,(1.05+(r.includes(1)?.25*up(1):0))*(wornPower(6)?1.7:1),{skill:true,echo:true});spark(t,'#9edfff')
     })
    }
   }
   if(r.includes(11)){
-   effect(e,7,590*cast.sz,.59,.5,true);sound.play('dash');
-   for(let m of G.enemies)if(!m.dead&&!m.boss&&m!==e&&dist(m,e)<295*cast.sz){
+   const reach=(295+55*up(11))*cast.sz;effect(e,7,2*reach,.59,.5,true);sound.play('dash');
+   for(let m of G.enemies)if(!m.dead&&!m.boss&&m!==e&&dist(m,e)<reach){
     move(m,dir(m,e),Math.max(0,dist(m,e)-52)*(m.elite?.5:.86));m.stun=.43
    }
   }
-  if(r.includes(12)){const p=pt(e.x,e.y);later(.09,()=>{effect(p,8,350*cast.sz,.47,0,true);area(p,172*cast.sz,1.55,{skill:true,stun:.85});impact(5);sound.play('heavy')})}
+  if(r.includes(12)){const p=pt(e.x,e.y);later(.09,()=>{effect(p,8,350*cast.sz,.47,0,true);area(p,172*cast.sz,1.55+.5*up(12),{skill:true,stun:.85});impact(5);sound.play('heavy')})}
   if(r.includes(2))effect(e,7,325,.41,0,true);
   if(r.includes(3))spark(P,'#98e59e');if(r.includes(15))effect(e,4,159);
   if(r.includes(14)&&cast.luminous)spark(e,'#ffdf85',22)
@@ -219,7 +223,7 @@ function statusTick(e,dt){
  const fire=e.statusCD<=0;if(fire)e.statusCD=.5;
  for(let [key,k,base] of [['cut','bleed',.29],['ash','burn',.26],['toxin','poison',.25]]){
   if(e[key]>0&&!e.dead){e[key]=Math.max(0,e[key]-dt);
-   if(fire)strike(e,base*(1+A[k]/100),{tick:true,affliction:k})
+   if(fire)strike(e,(base+(k==='burn'?(e.burnStrength||0):0))*(1+A[k]/100),{tick:true,affliction:k})
   }
  }
 }

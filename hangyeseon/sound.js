@@ -122,6 +122,8 @@ const sound=(()=>{
    case 'warn':one('bosscry',.38,1.55,0,0,0,.54);break;
    case 'legend':one('legend',1.14);one('bosscry',.73,1.26,0,.02);one('legend',.47,.72,-.33,.13);break;
    case 'hurt':one('hit',.96,.64);one('dash',.61,.65,p);break;
+   case 'rune':one('loot',.54,1.3,-.18);one('legend',.46,1.44,.15,.09,.24,.99);break;
+   case 'inscribe':one('ignite',.38,1.42);one('loot',.54,.94,-.23,.04);one('legend',.52,1.23,.19,.16,.43,1.1);break;
    case 'forge':one('heavy',.79,1.17);one('loot',.37,.77,0,.14);break;
    case 'dash':one('dash',.92,v,p);break;
    case 'loot':one('loot',.47,.79+.22*k,p);break;

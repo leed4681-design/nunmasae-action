@@ -42,17 +42,19 @@ const talents=[
  ['타고난 힘','종족 고유 피해 +50%',{},10],['금단의 서','기술 피해 +15%',{amp:15},11]
 ];
 const stat=(k,v)=>v+(['atk','hp'].includes(k)?'':'%');
-const settingsKey='border.rain.options.1',slotKey=i=>'border.rain.hero.1.'+i;
+const settingsKey='border.rain.options.1',legacyKey=i=>'border.rain.hero.1.'+i,slotKey=i=>expedition?legacyKey(i):'border.rain.survival.3.'+i;
+let expedition=false,R=null;
+function slotData(i){return read(slotKey(i))||(!expedition?read(legacyKey(i)):null)}
 let savedOK=true;
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{savedOK=false;return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{savedOK=false}}
-const opts=Object.assign({music:38,sound:56,shake:true,alt:false,low:false,tips:true,relax:false},read(settingsKey)||{});
+const opts=Object.assign({music:38,sound:56,shake:true,alt:false,low:false,tips:true,relax:false,floating:true,quickStick:false,oneHand:false},read(settingsKey)||{});
 let mode='title',modal='',choice=0,G=null,S=null,P=null,H=null,Z=null,A=null;
 function newRun(id){
  return {id,lv:1,xp:0,zone:0,step:0,cycle:0,bag:[],gear:[null,null,null,null],ore:19,perks:[],pending:0,
   kills:0,elites:0,bosses:0,legends:0,deaths:0,opened:[],seconds:0,best:0,wins:0,serial:0,done:false,hp:heroes[id].hp,potions:3};
 }
-function save(){if(S&&P){S.fires=G.lights.slice(1).map(l=>({t:l.t,rank:l.rank}));S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;write(slotKey(S.id),S)}}
+function save(){if(S&&P){S.fires=G.lights.slice(1).map(l=>({t:l.t,rank:l.rank}));S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;if(R)checkpoint();write(slotKey(S.id),S)}}
 function difficulty(s){return tier(s.cycle)}
 function need(){return 96+S.lv*45}
 function values(){
@@ -61,6 +63,7 @@ function values(){
  function add(o){for(const k in o)a[k]+=o[k]}
  for(const t of S.perks)t===6?a[H.element]+=50:add(talents[t][2]);
  for(const it of S.gear)if(it)add(it.stats);
+ if(R)trialStats(a);
  a.cdr=Math.min(55,a.cdr);a.armor=Math.min(55,a.armor);a.leech=Math.min(18,a.leech);a.haste=Math.min(95,a.haste);a.crit=Math.min(85,a.crit);
  return a;
 }

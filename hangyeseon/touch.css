@@ -1,0 +1,149 @@
+/* 룬 도감과 상인의 주머니 */
+.stoneGrid button span{display:flex;flex-direction:column;align-items:center;line-height:1.35;white-space:nowrap}
+.stoneGrid em{font:600 11px/1.38 var(--gothic);color:#f8d295}
+.stoneGrid .locked span,.stoneGrid .locked em{color:#b2aaa0}
+.stoneGrid .locked:not(.chosen){border-color:#423b34;background:linear-gradient(140deg,#242321,#121110)}
+.locked>.icon{filter:grayscale(1) brightness(.25) drop-shadow(0 0 1px #ccbba0)}
+.stoneGrid .rank2 em,.runeDetail.rank2 h3{color:#9feadd}
+.stoneGrid .rank3 em,.runeDetail.rank3 h3{color:#f0c0ff}
+.stoneGrid .rank3{border-color:#855492}
+.stoneGrid .rank2{border-color:#4d827e}
+.stoneGrid .chosen{outline:1px solid #e9bd78;outline-offset:1px}
+.stoneGrid .dot,.runeKey.fresh:after{content:'';position:absolute;right:0;top:0;width:9px;height:9px;background:#ffc766;border-radius:50%;box-shadow:0 0 0 1px #764c1d,0 0 9px #feb444}
+.runeKey.fresh:after{right:-2px;top:-2px}
+.runeDetail .hintLock{font:600 14px var(--serif);text-align:center;color:#c1ac8a;letter-spacing:.09em}
+.runeDetail small{color:#d7c3a2}
+.pouchBtn{display:flex;align-items:center;width:100%;text-align:left;gap:12px;background:linear-gradient(112deg,#302238,#191724 78%,#302332);border-color:#936688;padding:7px 15px;margin-top:14px}
+.pouchBtn .icon{width:43px;height:43px}
+.pouchBtn strong,.runePrize strong{color:#f0cdff}
+.pouchBtn b{color:#f6cf91;margin-left:auto;flex-shrink:0}
+.pouchBtn small{display:block;color:#d6c2d9;letter-spacing:0}
+.runePrize{background:linear-gradient(120deg,#341b453d,#191627);border-color:#cc8ae778}
+.runePrize .icon{animation:appearStone .34s ease-out}
+@keyframes appearStone{from{transform:scale(.55);filter:brightness(2.5)}to{transform:none;filter:none}}
+.compact .stoneGrid em{font-size:10px}
+.compact .pouchBtn{padding:5px 9px;margin-top:8px;gap:8px;font-size:14px}
+.compact .pouchBtn small{font-size:12px}
+.compact .pouchBtn .icon{width:38px;height:38px}
+.portrait .stoneGrid{gap:6px}
+.portrait .stoneGrid button{padding-block:4px}
+.portrait .runeDetail p{font-size:13px}
+.portrait .runeDetail small{font-size:12px}
+.portrait .runeDetail .hintLock{display:none}
+.portrait .runeDetail .swap button{width:100%;min-height:39px}
+.portrait .runeDetail button{min-height:45px}
+.portrait .skillList button{padding:4px 7px}
+.portrait .shopWindow .dealer{width:90px;height:118px}
+.portrait .shopWindow .sales h3{font-size:16px;margin-top:-3px}
+@media(max-height:525px) and (orientation:landscape){
+ .compact .shopWindow{width:min(660px,94vw);padding:7px 14px}
+ .compact .shopWindow header{margin:0 0 3px;padding:0 0 2px}
+ .compact .shop{grid-template-columns:114px 1fr;gap:15px}
+ .compact .sales{display:grid;grid-template-columns:1fr 1.15fr;column-gap:6px;align-content:center}
+ .compact .sales h3{display:none}
+ .compact .sales .shopSlots,.compact .sales .odds{grid-column:1/-1}
+ .compact .sales .shopSlots button{min-height:37px;padding:1px}
+ .compact .sales p{align-self:center;font-size:12px}
+ .compact .sales .wide,.compact .shopWindow .slim{min-height:35px;font-size:13px}
+ .compact .shopWindow .dealer{width:100px}
+ .compact .shopWindow .pouchBtn{margin:3px 0 6px;min-height:41px;padding:2px 10px}
+ .compact .shopWindow .pouchBtn small{display:inline;margin-left:10px}
+ .compact .shopWindow .pouchBtn .icon{width:33px;height:33px}
+ .compact .shopWindow footer{margin:1px 0;min-height:28px}
+ .compact .shopWindow .inline{min-height:28px}
+ .compact .shopWindow .quote,.compact .shopWindow .drawResult{min-height:51px;padding:2px 6px}
+ .compact .runeWindow header{margin:0 0 6px}
+ .compact .runeDetail{margin-top:7px;min-height:74px}
+ .compact .stoneGrid button{min-height:43px}
+ .compact .runeDetail p,.compact .runeDetail small{line-height:1.43}
+ .compact .window:has(.settings){width:min(680px,92vw)}
+ .compact .settings{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+ .compact .settings>p{grid-column:1/-1}
+ .compact .window:has(.settings){padding-block:10px}
+ .compact .settings>div,.compact .settings label{height:43px}
+ .compact .settings input{max-width:35%}
+ .compact .settings button{min-height:36px}
+}
+@media(max-height:730px) and (orientation:portrait){
+ .portrait .runeWindow{padding:9px}
+ .portrait .runeLayout{gap:7px}
+ .portrait .runeWindow .skillList button{padding:2px 5px}
+ .portrait .runeWindow .stoneGrid button{flex-direction:row;min-height:48px;padding:2px 1px}
+ .portrait .runeWindow .stoneGrid .icon{height:27px;width:27px}
+ .portrait .shopWindow .dealer{display:none}
+ .portrait .shopSlots .icon{width:84%;margin:auto}
+ .portrait .shopWindow .quote,.portrait .shopWindow .drawResult{min-height:55px}
+}
+/* 지면에 붙어 있는 조이스틱과 고정 조작을 같은 방식으로 처리한다. */
+.compact #stick{transition:opacity .13s;z-index:1}
+.compact #stick.floating{opacity:.25;pointer-events:none}
+.compact #stick.floating.engaged{opacity:.92;bottom:auto;pointer-events:none}
+.compact #stick.engaged #knob{border-color:#ffdfa2;box-shadow:0 0 12px #deb16466}
+.compact #controls{--s:clamp(45px,min(13.9vw,13.3vh),62px);right:calc(var(--right) + 4px);bottom:calc(var(--bottom) + 9px);width:calc(4.9*var(--s));height:calc(5*var(--s))}
+.compact #controls .cmd{
+ --d:1;--px:1;--py:1;
+ width:calc(var(--d)*var(--s));height:calc(var(--d)*var(--s));left:auto;top:auto;
+ right:calc((var(--px) - var(--d)*.5)*var(--s));bottom:calc((var(--py) - var(--d)*.5)*var(--s));position:absolute;isolation:isolate;
+}
+.compact #controls .cmd6{--px:1.16;--py:1.03;--d:1.58}
+.compact #controls .cmd4{--px:2.92;--py:.6;--d:1.12}
+.compact #controls .cmd0{--px:3.06;--py:1.93}
+.compact #controls .cmd1{--px:2.58;--py:3.16}
+.compact #controls .cmd2{--px:1.33;--py:3.26}
+.compact #controls .cmd3{--px:.51;--py:2.28}
+.compact #controls .cmd5{--px:4.37;--py:1.3;--d:.95}
+.compact #controls .cmd7{--px:4.15;--py:2.66;--d:.95}
+.portrait #controls .cmd5{--px:.63;--py:4.47}
+.portrait #controls .cmd7{--px:1.98;--py:4.58}
+.compact #controls .cmd span{pointer-events:none;bottom:-5px;font-size:clamp(11px,min(3.05vw,3.1vh),13px);line-height:16px;white-space:nowrap;z-index:3}
+.compact #controls .cmd6 span{font-size:14px}
+.compact #controls .cmd:active{transform:scale(.94)}
+.compact #hud .vitals,.compact #hud .topRight{top:calc(var(--top) + 4px)}
+.compact #hud .topRight{gap:11px}
+.compact #mapBox{top:calc(var(--top) + 61px)}
+.compact #hud .campTools{top:calc(var(--top) + 63px);gap:8px}
+.compact #quest,.compact #bossHud{top:calc(var(--top) + 4px)}
+.compact #perkHint{pointer-events:auto}
+.portrait #mapBox{top:calc(var(--top) + 67px);width:95px;height:61px}
+.portrait #hud .campTools{top:calc(var(--top) + 138px);width:95px}
+.portrait #quest,.portrait #bossHud{top:calc(var(--top) + 89px)}
+.portrait #perkHint{top:calc(var(--top) + 154px)}
+.portrait #combo{top:calc(var(--top) + 201px)}
+.portrait #hint,.portrait #note{bottom:calc(var(--bottom) + clamp(247px,75vw,333px))}
+.portrait #intro{top:30.4%}
+@media(max-height:755px) and (orientation:portrait){
+ .portrait #intro,.portrait #banner{top:35%}
+ .portrait #combo{top:calc(var(--top) + 186px)}
+ .portrait #hud .campTools{top:calc(var(--top) + 130px)}
+ .portrait #controls{--s:clamp(44px,min(13vw,7.2vh),53px)}
+ .portrait #hint{bottom:calc(var(--bottom) + 40vh)}
+ .portrait #note{bottom:calc(var(--bottom) + 40vh)}
+}
+@media(max-width:375px){
+ .portrait #hud .vitals .bars{width:113px}
+}
+.portrait #combatTxt{top:59%}
+.portrait #stick{bottom:calc(var(--bottom) + 29px);left:calc(var(--left) + 9px)}
+@media(orientation:landscape) and (max-height:525px){
+ .compact #controls{--s:clamp(45px,min(6.4vw,13vh),53px)}
+ .compact #mapBox{top:calc(var(--top) + 57px)}
+ .compact #hud .campTools{top:calc(var(--top) + 61px);right:calc(var(--right) + 95px)}
+ .compact #hud .campTools button{min-height:41px}
+ .compact #banner{top:31%}
+ .compact #intro{top:24%}
+ .compact #hint,.compact #note{bottom:9%;max-width:37vw;min-width:0;width:max-content;padding:4px 7px;white-space:normal}
+ .compact #combo{top:calc(var(--top) + 108px)}
+ .compact #perkHint{left:var(--left);top:calc(var(--top) + 75px)}
+}
+@media(max-width:380px) and (orientation:portrait){
+ .portrait #hud .topRight{gap:6px}
+ .portrait .bars{width:112px}
+ .portrait #controls{right:var(--right)}
+ .portrait #stick{width:97px;height:97px;left:var(--left)}
+}
+@media(orientation:landscape) and (max-height:364px){
+ .compact #hud .campTools{right:calc(var(--right) + 130px)}
+ .compact #controls{--s:44px}
+ .compact #controls .cmd2{--py:3.08}
+ .compact #hud .campTools .tradeBtn{min-height:36px}
+}
