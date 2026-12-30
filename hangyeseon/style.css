@@ -468,6 +468,7 @@ body:has(#note.show) #hint{visibility:hidden}
 .compact .campTools{top:calc(var(--top) + 59px);right:calc(var(--right) + 94px);gap:4px}
 .compact .campTools .icon{height:20px;width:20px}
 .compact .campTools button{font-size:12px;min-height:39px;padding:3px 5px}
+.compact .campTools .lightBtn{position:fixed;bottom:calc(var(--bottom) + 132px);right:calc(var(--right) + 190px);left:auto;top:auto;min-height:42px;padding:4px 12px;border-radius:999px;border:1px solid #d1a05a;box-shadow:0 3px 10px #000b;z-index:4;white-space:nowrap}
 .compact #perkHint{top:calc(var(--top) + 80px)}
 .compact #combo{top:calc(var(--top) + 124px)}
 .compact .runeWindow{padding:10px 14px}
@@ -501,6 +502,7 @@ body:has(#note.show) #hint{visibility:hidden}
 }
 .portrait .campTools{flex-direction:column;top:calc(var(--top) + 120px);right:var(--right);width:92px}
 .portrait .campTools button{min-height:41px}
+.portrait .campTools .lightBtn{position:fixed;bottom:calc(var(--bottom) + 286px);right:calc(var(--right) + 10px);left:auto;top:auto;width:auto;min-width:86px;min-height:44px;padding:4px 12px;border-radius:999px;border:1px solid #d1a05a;box-shadow:0 3px 10px #000b;z-index:4;white-space:nowrap}
 .portrait #state{font-size:10px}
 .portrait #quest,.portrait #bossHud{top:calc(var(--top) + 79px)}
 .portrait #banner{top:31%}
