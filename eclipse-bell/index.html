@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+ <meta name="theme-color" content="#070c12">
+ <title>월식의 종</title>
+ <meta name="description" content="월식이 끝나기 전, 세 거신을 쓰러뜨리고 종을 울려라. 3D 실시간 액션 보스러시.">
+ <link rel="icon" href="data:,">
+ <link rel="preload" href="art/cover.webp" as="image">
+ <link rel="preload" href="fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="title">
+<canvas id="world" aria-label="월식의 종 3D 전장"></canvas>
+<main id="title">
+ <div id="cover"></div><div id="veil"></div>
+ <div id="ash"></div>
+ <div class="mainMenu">
+  <div class="logo"><h1>월식<span>의</span> 종</h1><i>月<br>蝕</i></div>
+  <div class="motto">세 거신을 베어 새벽을 깨워라</div>
+  <div class="modes"><button data-level="0" class="selected">보통</button><span></span><button data-level="1">악몽</button></div>
+  <button id="start" class="mainBtn"><b class="sword"></b>전투 시작</button>
+  <div class="links"><button data-go="guide">전투 교본</button><button data-go="history">원정 기록</button><button data-go="prefs">설정</button></div>
+  <div id="loading" aria-live="polite"></div>
+ </div>
+ <div class="titleFoot">월식의 종 <em>1.0</em></div>
+</main>
+<div id="tools">
+ <button id="sound" class="icon" aria-label="소리 끄기"><span></span><span></span><span></span><span></span><span></span></button>
+ <button id="full" class="icon" aria-label="전체 화면"><span></span></button>
+ <button id="pause" class="icon" aria-label="일시 정지"><span></span></button>
+</div>
+<div id="hud">
+ <div class="hudShadow"></div>
+ <div id="route"><div id="stage"></div><time id="clock"></time></div>
+ <section id="boss">
+  <div id="bossTitle"><em id="phaseNum"></em><strong id="bossName"></strong></div>
+  <div class="meter bossLife"><i id="bossTrail"></i><b id="bossHp"></b></div>
+  <div class="stunLine"><span>체간</span><div class="meter"><b id="posture"></b></div></div>
+ </section>
+ <div id="status">
+  <div id="crest"><div class="crescent"></div></div>
+  <div class="values"><div class="value"><label>생명</label><div class="meter"><i id="hpTrail"></i><b id="hp"></b></div><span id="health"></span></div>
+  <div class="value"><label>기력</label><div class="meter"><b id="ki"></b></div><span id="energy"></span></div></div>
+ </div>
+ <div id="feedback"></div>
+ <div id="alert"><strong id="cue"></strong><div id="beat"><b></b></div></div>
+ <div id="help"></div>
+ <div id="float"></div>
+ <div id="keys"><span><kbd>WASD</kbd>이동</span><span><kbd>좌클릭</kbd>연격</span><span><kbd>우클릭</kbd>강공격</span><span id="pcDodge"><kbd>Space</kbd>회피</span><span id="pcParry"><kbd>F</kbd>패링</span><span id="pcSpecial"><kbd>Q</kbd>특수기</span></div>
+ <div id="mobile">
+  <div id="stick"><div id="joy"><i></i></div></div>
+  <div id="pad">
+    <button class="padKey" data-key="parry">패링</button><button class="padKey" data-key="dodge">회피</button>
+    <button class="padKey" data-key="heavy">강공격</button><button class="padKey" data-key="special">특수기</button>
+    <button class="padKey" data-key="light">공격</button>
+  </div>
+ </div>
+</div>
+<div id="cinema">
+ <div class="subtitle"><small id="chapter"></small><h2 id="heading"></h2><p id="omen"></p></div>
+ <button id="skip">건너뛰기</button>
+</div>
+<div id="overlay" hidden><article id="panel"></article></div>
+<noscript>이 게임은 자바스크립트와 WebGL 2를 지원하는 브라우저에서 실행됩니다.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
