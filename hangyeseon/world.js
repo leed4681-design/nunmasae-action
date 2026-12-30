@@ -46,14 +46,14 @@ const settingsKey='border.rain.options.1',slotKey=i=>'border.rain.hero.1.'+i;
 let savedOK=true;
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{savedOK=false;return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{savedOK=false}}
-const opts=Object.assign({music:38,sound:56,shake:true,alt:false,low:false,tips:true},read(settingsKey)||{});
+const opts=Object.assign({music:38,sound:56,shake:true,alt:false,low:false,tips:true,relax:false},read(settingsKey)||{});
 let mode='title',modal='',choice=0,G=null,S=null,P=null,H=null,Z=null,A=null;
 function newRun(id){
- return {id,lv:1,xp:0,zone:0,step:0,cycle:0,bag:[],gear:[null,null,null,null],ore:6,perks:[],pending:0,
+ return {id,lv:1,xp:0,zone:0,step:0,cycle:0,bag:[],gear:[null,null,null,null],ore:19,perks:[],pending:0,
   kills:0,elites:0,bosses:0,legends:0,deaths:0,opened:[],seconds:0,best:0,wins:0,serial:0,done:false,hp:heroes[id].hp,potions:3};
 }
-function save(){if(S&&P){S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;write(slotKey(S.id),S)}}
-function difficulty(s){return s.cycle?'악몽 '+s.cycle+'단계':'보통'}
+function save(){if(S&&P){S.fires=G.lights.slice(1).map(l=>({t:l.t,rank:l.rank}));S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;write(slotKey(S.id),S)}}
+function difficulty(s){return tier(s.cycle)}
 function need(){return 96+S.lv*45}
 function values(){
  const a={};for(const k in attrs)a[k]=0;
@@ -76,16 +76,17 @@ function rollStats(i){
  }
  return stats;
 }
-function item(minGrade=0,slot=Math.floor(rand(0,4))){
- const v=Math.random()+Math.min(.09,S.cycle*.025),grade=Math.max(minGrade,v>.973?3:v>.82?2:v>.49?1:0);
- const epic=[H.epic,'매미의 허물','새벽의 눈','대사원의 맥박'];
+function item(minGrade=0,slot=Math.floor(rand(0,4)),forceGrade=null){
+ const v=Math.random()+Math.min(.09,S.cycle*.025),grade=forceGrade??Math.max(minGrade,v>.973?3:v>.82?2:v>.49?1:0);
+ const relic=grade===3?slot+4*Math.floor(Math.random()*4):-1;
  const base=[H.weapon,'찰갑','가락지','목걸이'][slot];
- const name=grade===3?epic[slot]:pick([['떠돌이의','정찰병의','수호의'],['서리 맺힌','비에 젖은','청동의'],['달을 삼킨','망각의','불멸의']][grade])+' '+base;
- const i={uid:++S.serial,name,slot,grade,lv:1+S.zone*2+S.cycle*5+Math.floor(Math.random()*2),up:0,icon:slot?slot*4+grade:S.id};
+ const name=grade===3?(relics[relic][0]||H.epic):pick([['떠돌이의','정찰병의','수호의'],['서리 맺힌','비에 젖은','청동의'],['달을 삼킨','망각의','불멸의']][grade])+' '+base;
+ const i={uid:++S.serial,name,slot,grade,relic,lv:1+S.zone*2+S.cycle*12+Math.floor(Math.random()*2),up:0,icon:slot?slot*4+grade:S.id};
  i.stats=rollStats(i);return i;
 }
 const legendary=['기술 적중 시 18% 확률로 120% 추가 피해','회피할 때 최대 생명력의 5% 회복','치명타 적중 시 기술 대기 0.18초 단축','물약 사용 시 모든 기술 대기 4초 단축'];
-function hasLeg(k){return S.gear[k]?.grade===3}
+function equipImage(i){return i.grade===3?['legendary',i.slot*4+Math.floor(relicId(i)/4)]:['items',i.icon]}
+function hasLeg(k){return wornPower(k)}
 function dismantleValue(i){return [2,4,9,22][i.grade]+i.up*2}
 function upgradeCost(i){return (i.up+1)*(3+i.grade)}
 function reforgeCost(i){return 3+i.grade*2}

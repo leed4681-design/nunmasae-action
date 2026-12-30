@@ -406,3 +406,139 @@ body:has(#note.show) #hint{visibility:hidden}
 #note{pointer-events:none}
 .logo{background:none;mask:none;filter:none}
 #screen.title{background:none}
+
+/* 제2막 · 정신력과 거점 */
+.psy{height:17px;position:relative;margin:3px 0 0 5px;background:#121324;border:1px solid #688398;box-shadow:0 1px 4px #030306}
+.psy i{display:block;height:100%;background:linear-gradient(#48797e,#215264 55%,#193c49)}
+.psy.panic{border-color:#b992d4}.psy.panic i{background:linear-gradient(#795694,#402054)}
+.psy strong{position:absolute;inset:0;text-align:center;color:#e2f8ef;line-height:15px;font-size:12px;letter-spacing:.06em}
+.runeKey{background:#0c141a;width:52px;height:52px;padding:1px;border-color:#b4945f}
+.runeKey span{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:#100f0fe0;color:#f3dfba;font-size:12px;padding:0 6px}
+.campTools{position:absolute;display:flex;gap:7px;top:calc(var(--top) + 190px);right:calc(var(--right) + 14px)}
+.campTools button{display:flex;align-items:center;justify-content:center;min-height:42px;font-size:13px;padding:2px 6px;background:linear-gradient(115deg,#201b13e8,#08080ced);letter-spacing:0}
+.campTools .icon{width:27px;height:27px}
+.campTools .closeFire,.campTools .readyShop{color:#ffde9c;border-color:#d1a05a}
+.campTools .warning{box-shadow:0 0 11px #d3833d}
+.campTools .tradeBtn .icon{width:21px;height:21px}
+#perkHint{top:calc(var(--top) + 113px)}
+.fieldBook h3{margin-top:17px}
+.runeWindow{width:790px}
+.runeWindow header small{margin-left:auto}
+.runeLayout{display:grid;grid-template-columns:40% 1fr;gap:20px}
+.runeWindow button,.shopWindow button{letter-spacing:0}
+.skillList,.stoneGrid{display:grid;gap:6px}
+.skillList button{display:flex;gap:10px;align-items:center;padding:4px 9px;text-align:left}
+.skillList .icon,.fittings em{border:1px solid #665134;width:42px;height:42px}
+.skillList span small{display:block;color:#c3b18f}
+.fittings{margin-left:auto;display:flex;align-items:center;gap:5px}
+.fittings em,.fittings .icon{width:31px;height:31px;display:grid;place-items:center;color:#94856b;background-color:#0c0c0c}
+.stoneGrid{grid-template-columns:repeat(4,1fr)}
+.stoneGrid button{min-width:0;min-height:0;display:flex;align-items:center;gap:3px;padding:4px 3px;font-size:13px;justify-content:center;background:#0e1011;border-color:#443b2e}
+.stoneGrid .icon{height:42px;width:42px}
+.stoneGrid small{background:#815b26;min-width:17px;position:absolute;top:-2px;left:-2px;color:#fff6d9;font-size:11px}
+.stoneGrid .inscribed{border-color:#a08753}
+.runeWindow .chosen,.shopSlots .chosen{background:linear-gradient(130deg,#54361e,#231910);border-color:#ffd586;box-shadow:inset 0 0 0 1px #b18448}
+.runeDetail{margin-top:18px;border-top:1px solid #81653d80;padding-top:16px;display:grid;grid-template-columns:64px 1fr 139px;align-items:center;gap:15px;min-height:106px}
+.runeDetail .icon{height:64px;width:64px}
+.runeDetail p{margin:2px 0}.runeDetail button{font-size:16px;padding:0 14px}
+.swap{display:grid;grid-template-columns:1fr 1fr;gap:4px;text-align:center}
+.swap small{grid-column:1/-1}
+.swap button{padding:2px 4px;font-size:12px}
+.shopWindow{width:682px}
+.shop{display:grid;grid-template-columns:37% 1fr;gap:16px}
+.dealer{background-image:linear-gradient(0deg,#17151070,transparent 30%),url(./assets/art/relics.webp);background-size:100% 100%,400% auto;background-position:0 0;background-repeat:no-repeat;aspect-ratio:.75;width:100%;align-self:center}
+.sales{text-align:center;align-self:center}
+.shopSlots,.odds{display:flex;gap:7px;justify-content:space-between;margin-top:10px}
+.shopSlots button{width:25%;padding:4px;font-size:14px}
+.shopSlots .icon{width:100%;height:auto;aspect-ratio:1;display:block}
+.odds{font-size:13px}.odds span:nth-child(1){color:#96c6f5}.odds span:nth-child(2){color:#ffe188}.odds span:nth-child(3){color:#ff9747}
+.sales p{color:#efd7a9;font-size:13px}
+.sales .primary{font-size:17px}
+.quote,.drawResult{border-block:1px solid #956d3766;display:flex;align-items:center;justify-content:center;padding:12px 7px;margin:13px 0;gap:13px;min-height:82px;background:#05050677}
+.quote{font-family:var(--serif);color:#e2c697}
+.drawResult{justify-content:flex-start}
+.drawResult p{margin:2px 0;font-size:13px}.drawResult .icon{width:52px;height:52px}.drawResult button{margin-left:auto;flex:none}
+.compact .psy{height:14px;margin-top:2px}
+.compact .psy strong{font-size:10.5px;line-height:12px;letter-spacing:.02em}
+.compact .xp{margin-top:2px}
+.compact #state{left:7px;margin-top:1px}
+.compact .campTools{top:calc(var(--top) + 59px);right:calc(var(--right) + 94px);gap:4px}
+.compact .campTools .icon{height:20px;width:20px}
+.compact .campTools button{font-size:12px;min-height:39px;padding:3px 5px}
+.compact #perkHint{top:calc(var(--top) + 80px)}
+.compact #combo{top:calc(var(--top) + 124px)}
+.compact .runeWindow{padding:10px 14px}
+.compact .runeLayout{gap:11px}
+.compact .runeDetail{margin-top:10px;padding-top:8px;min-height:76px}
+.compact .runeDetail p{font-size:12px}
+.compact .runeDetail small,.compact .skillList small{font-size:11px}
+.compact .skillList button{padding:2px 6px;font-size:13px}
+.compact .runeDetail .icon{height:48px;width:48px}
+.compact .runeDetail button{font-size:14px;padding:0 7px;min-height:40px}
+.compact .stoneGrid .icon,.compact .skillList .icon{width:34px;height:34px}
+.compact .fittings .icon,.compact .fittings em{width:26px;height:26px}
+.compact .stoneGrid button{padding:1px 2px;min-height:41px;font-size:12px}
+.compact .runeDetail{grid-template-columns:48px 1fr 120px;gap:10px}
+.compact .shopWindow{padding:11px 14px}
+@media(max-height:525px) and (orientation:landscape){
+ .compact .shopWindow{width:603px}
+ .compact .shop{grid-template-columns:148px auto;gap:25px}
+ .compact .sales p,.compact .shopSlots,.compact .odds{margin:3px 0}
+ .compact .shopSlots .icon{width:36px;height:36px;display:inline-block}
+ .compact .shopSlots button{display:flex;align-items:center;justify-content:center;font-size:13px}
+ .compact .sales .primary{min-height:40px}
+ .compact .drawResult,.compact .quote{min-height:54px;margin:0 0 4px;padding:4px 8px}
+ .compact .drawResult .icon{width:38px;height:38px}
+ .compact .drawResult p{font-size:12px}
+ .compact .shopWindow footer small{font-size:12px}
+ .compact .runeDetail{min-height:67px}
+ .compact #combo{top:calc(var(--top) + 100px)}
+ .compact #banner{top:31%}
+ .compact #perkHint{top:calc(var(--top) + 69px);left:calc(var(--left) + 160px)}
+}
+.portrait .campTools{flex-direction:column;top:calc(var(--top) + 120px);right:var(--right);width:92px}
+.portrait .campTools button{min-height:41px}
+.portrait #state{font-size:10px}
+.portrait #quest,.portrait #bossHud{top:calc(var(--top) + 79px)}
+.portrait #banner{top:31%}
+.portrait #combo{top:26%}
+.portrait #perkHint{top:calc(var(--top) + 134px)}
+.portrait .runeWindow{width:min(450px,94vw);padding:13px}
+.portrait .runeWindow header small{font-size:11px}
+.portrait .runeLayout{display:flex;flex-direction:column}
+.portrait .skillList{grid-template-columns:1fr 1fr}
+.portrait .skillList button{display:grid;grid-template-columns:36px 1fr;gap:3px 6px}
+.portrait .skillList .fittings{grid-column:1/-1;justify-self:center;margin:0}
+.portrait .skillList .fittings .icon,.portrait .skillList .fittings em{height:23px;width:23px}
+.portrait .stoneGrid{gap:4px}
+.portrait .stoneGrid button{flex-direction:column;gap:0;padding:3px 1px}
+.portrait .stoneGrid .icon{height:38px;width:38px}
+.portrait .runeDetail{grid-template-columns:44px auto}
+.portrait .runeDetail>button,.portrait .swap{grid-column:1/-1}
+.portrait .shopWindow{width:min(94vw,430px)}
+.portrait .shop{display:block}
+.portrait .dealer{height:153px;width:115px;margin:auto}
+.portrait .quote{font-size:13px}
+.portrait .drawResult{gap:6px}
+.portrait .drawResult p{font-size:12px}
+.portrait .drawResult .icon{height:38px;width:38px}
+.portrait .shopWindow footer small{font-size:11px}
+.portrait .sales h3{display:none}
+@media(max-width:380px){.compact .topRight{gap:4px}.compact .topRight button{width:36px;height:36px}.compact .runeWindow header small{font-size:10px}.compact .bagWindow header{gap:6px}}
+
+
+.cmd .runeMarks{position:absolute;display:flex;gap:1px;right:1px;top:-7px;z-index:2;pointer-events:none}
+.cmd .runeMarks .icon{position:static;width:17px;height:17px;border-radius:50%;border:1px solid #a0834b;background-color:#14100d;opacity:1}
+.compact .cmd .runeMarks{right:-3px;top:-3px}
+.compact .cmd .runeMarks .icon{width:13px;height:13px}
+.compact .bagWindow .tabs button{white-space:nowrap}
+#state{margin-top:2px}
+@media (max-height:500px) and (orientation:landscape){
+ .compact .cmd .runeMarks .icon{width:12px;height:12px}
+ .compact .cmd .runeMarks{top:-1px;right:0}
+ .compact .campTools{top:calc(var(--top) + 56px)}
+ .compact #banner{top:30%}
+ .compact .window:has(.pauseStats) .choices{grid-template-columns:1fr 1fr}
+ .compact .window:has(.pauseStats) .choices button:first-child{grid-column:1/-1}
+}
+

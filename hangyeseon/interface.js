@@ -1,7 +1,7 @@
 'use strict';
 const panel=$('panel'),screenUI=$('screen'),hud=$('hud');
 let msgTimer,selected=null,forgeView=false,lastHud=0,bookMove=-1,perkChoices=[];
-const stamp='<i class="seal">제<br>일<br>막</i>';
+const stamp='<i class="seal">제<br>이<br>막</i>';
 const line='<i class="rule"><b>◆</b></i>';
 function icon(sheet,id){
  let grid=sheet==='utility'?3:4;
@@ -16,20 +16,20 @@ function title(){
  screenUI.innerHTML='<div class="titleMain"><div class="logo" aria-label="한계선"></div><div class="tagline"><span></span>심장이 내리는 밤<span></span></div>'+
  '<div class="titleActions">'+button('heroes','<i>◆</i> 여정 시작 <i>◆</i>','primary journey')+
  '<div class="titleSub">'+button('records','여정 기록','bare')+'<em></em>'+button('config','환경 설정','bare')+'</div></div></div>'+
- '<div class="edition">'+stamp+'<span>경계숲의 비</span></div><div class="version">1.0.0</div>'
+ '<div class="edition">'+stamp+'<span>끝없는 밤의 제단</span></div><div class="version">2.0.0</div>'
 }
 function selectHero(i=choice){
  choice=i;mode='select';screenUI.hidden=false;panel.hidden=hud.hidden=true;modal='';screenUI.className='choose';
  let h=heroes[i],s=read(slotKey(i)),m=h.moves[bookMove];
- screenUI.innerHTML='<section class="chooseInside"><header>'+button('title','‹　돌아가기','back')+'<h1>선민 선택</h1><div class="rightText">제1막 · 경계숲의 비</div></header>'+
+ screenUI.innerHTML='<section class="chooseInside"><header>'+button('title','‹　돌아가기','back')+'<h1>선민 선택</h1><div class="rightText">제1막 · 제2막</div></header>'+
  '<div class="cards">'+heroes.map((p,j)=>{
   let saved=read(slotKey(j));
   return button('hero'+j,face(j)+'<div class="cardShade"></div><div class="cardTxt"><span>'+p.job+'</span><b>'+p.name+'</b></div>'+(saved?'<small>레벨 '+saved.lv+'</small>':''),'heroCard '+(i===j?'chosen':''))
  }).join('')+'</div><div class="desc"><div><h2>'+h.name+' <span>'+h.style+'</span></h2><p class="lore">'+h.lore+'</p></div><div class="moveRow">'+
  h.moves.map((a,j)=>button('info'+j,icon('skills',i*4+j)+'<span>'+a[0]+'</span>',bookMove===j?'viewing':'')).join('')+'</div></div>'+
  '<div class="passive">'+(m?'<b>'+m[0]+' · '+fmtS(m[1])+'</b> '+m[2]:'<b>고유 특성</b> '+h.passive)+'</div>'+
- '<footer><div class="slotInfo">'+(s?'<strong>'+difficulty(s)+' · '+(s.done?'제1막 완료':zones[s.zone].name)+'</strong>  '+button('confirmReset','새로 시작','inline'):'종족별로 여정이 자동 저장됩니다.')+'</div>'+
- button('start',s?'이어 하기　›':'경계숲으로　›','primary')+'</footer></section>'
+ '<footer><div class="slotInfo">'+(s?'<strong>'+difficulty(s)+' · '+(s.done?(s.zone===2?'제2막 진입 가능':'제2막 완료'):zones[s.zone].name)+'</strong>  '+button('confirmReset','새로 시작','inline'):'종족별로 여정이 자동 저장됩니다.')+'</div>'+
+ (s&&s.zone<3&&(s.legacyPass||!s.v&&s.cycle>0)?button('legacy','제2막 직행','inline'):'')+button('start',s?'이어 하기　›':'경계숲으로　›','primary')+'</footer></section>'
 }
 function show(key,content,cls=''){
  if(!modal)release();if(modal!==key)$('note').classList.remove('show');modal=key;panel.hidden=false;
@@ -41,24 +41,24 @@ function hide(){
 function head(t,act='close'){return '<header><h2>'+t+'</h2>'+closeButton(act)+'</header>'}
 function records(){
  show('records',head('여정 기록')+'<div class="statsList">'+heroes.map((h,i)=>{
-  let r=read(slotKey(i));return '<div class="record"><div class="disk">'+face(i)+'</div><div><b>'+h.name+'</b>　'+(r?'레벨 '+r.lv+' · '+difficulty(r)+'<p>처치 '+r.kills+'　수문장 '+r.bosses+'　전설 '+r.legends+'</p><p>완주 '+r.wins+'회　'+(r.best?'최단 '+clock(r.best):zones[r.zone].name)+'</p>':'<p>시작 전</p>')+'</div>'+button('open'+i,r?'계속':'선택','slim')+'</div>'
+  let r=read(slotKey(i));return '<div class="record"><div class="disk">'+face(i)+'</div><div><b>'+h.name+'</b>　'+(r?'레벨 '+r.lv+' · '+difficulty(r)+'<p>처치 '+r.kills+'　수문장 '+r.bosses+'　전설 '+r.legends+'</p><p>완주 '+(r.totalRuns||0)+'회　'+(r.best&&r.v?'최단 '+clock(r.best):zones[r.zone].name)+(r.oldWins||!r.v&&r.wins?'　구판 '+(r.oldWins||r.wins)+'회':'')+'</p>':'<p>시작 전</p>')+'</div>'+button('open'+i,r?'계속':'선택','slim')+'</div>'
  }).join('')+'</div><p class="muted">현재 브라우저의 저장 기록입니다.</p>','middle')
 }
 function config(){
  show('config',head('환경 설정',mode==='play'?'pause':'close')+
  '<div class="settings">'+[['music','배경 음악'],['sound','효과음 · 환경음']].map(([id,t])=>'<label>'+t+'<input type="range" min="0" max="100" data-opt="'+id+'" value="'+opts[id]+'"><span id="'+id+'Num">'+opts[id]+'</span></label>').join('')+
- [['alt','키보드 조작'],['shake','화면 흔들림'],['low','절전 효과']].map(([id,t])=>'<div>'+t+button('opt-'+id,id==='alt'?(opts.alt?'클릭 이동 ＋ QWER':'WASD ＋ 1~4'):opts[id]?'켜짐':'꺼짐','slim')+'</div>').join('')+
- '<p class="muted">QWER 모드에서도 방향키와 숫자키를 쓸 수 있습니다. 절전 효과를 켜면 화면 해상도와 입자 수가 줄어듭니다.</p></div>'+button('full','전체 화면 전환','wide'),'middle')
+ [['alt','키보드 조작'],['shake','화면 흔들림'],['low','절전 효과'],['relax','정신력 긴장 완화']].map(([id,t])=>'<div>'+t+button('opt-'+id,id==='alt'?(opts.alt?'클릭 이동 ＋ QWER':'WASD ＋ 1~4'):opts[id]?'켜짐':'꺼짐','slim')+'</div>').join('')+
+ '<p class="muted">긴장 완화는 정신력 소모를 68% 낮추고 환영 출현과 광폭 피해를 줄입니다. 절전 효과는 입자 수와 해상도를 줄입니다.</p></div>'+button('full','전체 화면 전환','wide'),'middle')
 }
 function pause(){
  save();show('pause',head('잠시 멈춤')+'<h3>'+Z.name+'　·　'+difficulty(S)+'</h3><p>'+Z.story+'</p>'+
- '<div class="pauseStats">레벨 '+S.lv+'　·　'+clock(S.seconds)+'　·　'+S.kills+' 처치</div><div class="choices">'+button('close','계속 싸우기','primary')+button('guide','기술과 조작법')+button('config','환경 설정')+button('records','여정 기록')+button('home','저장 후 첫 화면')+'</div>','middle')
+ '<div class="pauseStats">레벨 '+S.lv+'　·　'+clock(S.seconds)+'　·　'+S.kills+' 처치</div><div class="choices">'+button('close','계속 싸우기','primary')+button('guide','기술과 조작법')+button('fieldBook','등불과 상인 안내')+button('runes','기술 룬')+button('config','환경 설정')+button('records','여정 기록')+button('home','저장 후 첫 화면')+'</div>','middle')
 }
 function guide(){
- show('guide',head(H.name+' · '+H.job,'pause')+'<div class="help"><p>'+H.passive+'</p>'+H.moves.map((m,i)=>'<div class="ability">'+icon('skills',S.id*4+i)+'<div><b>'+m[0]+'　'+fmtS(m[1]*(1-A.cdr/100))+'</b><p>'+m[2]+'</p></div></div>').join('')+
+ show('guide',head(H.name+' · '+H.job,'pause')+'<div class="help"><p>'+H.passive+'</p>'+H.moves.map((m,i)=>'<div class="ability">'+icon('skills',S.id*4+i)+'<div><b>'+m[0]+'　'+fmtS(m[1]*(1-A.cdr/100)*(S.runes[i].includes(7)?.76:1))+'</b><p>'+m[2]+'</p></div></div>').join('')+
  '<h3>길 찾기와 전투</h3><p>위쪽 목표를 누르면 다음 봉인이나 가까운 적에게 이동합니다. 바닥을 눌러 이동하고 적을 누르면 추적해 공격합니다. 공격 버튼을 누르고 있으면 가까운 적을 계속 공격합니다.</p>'+
  '<p>붉은 예고 범위를 벗어나거나 회피하세요. 주황색 고리 안쪽은 안전합니다. 적 12마리마다 물약 하나를 얻습니다. 장비 이름표를 누르면 해당 장비를 줍습니다.</p>'+
- '<p>키보드　'+(opts.alt?'방향키로 이동 · QWER 기술':'WASD로 이동 · 1~4 기술')+'<br>J 연속 공격 · Space 회피 · F 물약 · G 줍기<br>I 가방 · T 특성 · Tab 목표 이동 · Esc 일시정지</p>'+
+ '<p>흡혈은 최대 생명력의 14%까지 한 번에 회복합니다. 한도는 매초 1막 8.9%, 2막 6.2%씩 다시 찹니다.</p><p>키보드　'+(opts.alt?'방향키로 이동 · QWER 기술':'WASD로 이동 · 1~4 기술')+'<br>J 연속 공격 · Space 회피 · F 물약 · G 줍기<br>I 가방 · T 특성 · Tab 목표 · Esc 멈춤<br>B 점화 · U 기술 룬 · M 별철 상인</p>'+
  '<p>지도의 금빛 점은 목표, 붉은 점은 적, 흰 점은 자신입니다. 봉인함에서는 별철과 희귀 이상 장비를 얻습니다.</p></div>','middle')
 }
 function quit(){save();title()}
@@ -73,7 +73,7 @@ function passage(){
  const left=G.drops.length;
  show('passage',head('수문장 격파')+'<h1>'+Z.boss+'</h1>'+line+'<p>'+Z.end+'</p>'+
  '<p class="muted">'+(left?'이동할 때 장비 '+left+'개를 자동 회수합니다. 가방이 가득 차면 남은 장비를 분해할 수 있습니다.':'바닥의 전리품을 모두 회수했습니다.')+'</p>'+
- button('next',S.zone<2?zones[S.zone+1].name+' 진입　›':'제1막 마치기　›','primary wide'),'middle summary')
+ button('next',S.zone===2?'제2막 · 하인샤 회랑으로　›':S.zone<5?zones[S.zone+1].name+' 진입　›':'제2막 마치기　›','primary wide'),'middle summary')
 }
 function nextZone(){
  const ds=[...G.drops].sort((a,b)=>b.it.grade-a.it.grade);
@@ -82,21 +82,21 @@ function nextZone(){
   show('overflow',head('가방이 가득 찼습니다.')+'<p>바닥에 장비 '+G.drops.length+'개가 남았습니다. 가방을 정리하거나 남은 장비를 별철로 바꾸고 이동할 수 있습니다.</p><div class="choices">'+button('space','가방 정리')+button('recycle','남은 장비 모두 분해 후 이동')+'</div>','middle');return
  }
  S.ground=[];
- if(S.zone===2){S.done=true;save();ending();return}
- S.zone++;S.step=0;S.potions=3;S.hp=A.hp;loadZone()
+ if(S.zone===5){S.done=true;save();ending();return}
+ S.zone++;S.fires=[];S.spent=false;S.mind=100;S.flint=Math.max(S.flint,2);if(S.zone===3)S.legacyPass=false;S.step=0;S.potions=3;S.hp=A.hp;loadZone()
 }
 function ending(){
- show('end','<div class="epilogue"><h3>제1막　·　'+difficulty(S)+'　완료</h3><h1>비가 멎은 자리</h1>'+line+
- '<p>'+Z.end+'</p><div class="score"><b>'+H.name+'　레벨 '+S.lv+'</b><b>'+clock(S.seconds)+'</b></div><p class="muted">누적 처치 '+S.kills+'　·　전설 '+S.legends+'　·　완주 '+S.wins+'회</p>'+
+ show('end','<div class="epilogue"><h3>제2막　·　'+difficulty(S)+'　완료</h3><h1>비가 멎은 자리</h1>'+line+
+ '<p>'+Z.end+'</p><div class="score"><b>'+H.name+'　레벨 '+S.lv+'</b><b>'+clock(S.seconds)+'</b></div><p class="muted">누적 처치 '+S.kills+'　·　전설 '+S.legends+'　·　완주 '+S.totalRuns+'회</p>'+
  '<p>장비와 특성을 가지고 더 강한 적과 맞섭니다.</p>'+
- '<div class="choices">'+button('nightmare','악몽 '+(S.cycle+1)+'단계로　›','primary')+button('home','첫 화면')+'</div></div>','middle summary')
+ '<div class="choices">'+button('nightmare',tier(S.cycle+1)+' 도전　›','primary')+button('home','첫 화면')+'</div></div>','middle summary')
 }
-function nightmare(){S.cycle++;S.zone=S.step=0;S.seconds=0;S.opened=[];S.ground=[];S.done=false;S.potions=3;S.hp=A.hp;loadZone()}
+function nightmare(){S.cycle++;S.mind=100;S.fires=[];S.flint=Math.max(S.flint,3);S.spent=false;S.zone=S.step=0;S.seconds=0;S.opened=[];S.ground=[];S.done=false;S.potions=3;S.hp=A.hp;loadZone()}
 function perkPanel(){
  if(!S.pending)return;
  if(S.choices)perkChoices=S.choices;
  else{
-  let a=talents.map((_,i)=>i).filter(i=>![2,3,4,5].includes(i)||A[['','','crit','haste','leech','cdr'][i]]<[0,0,85,95,18,55][i]);
+  let a=talents.map((_,i)=>i).filter(i=>i<8||i>12||talent(i)<(i===8||i===9?2:3)).filter(i=>![2,3,4,5].includes(i)||A[['','','crit','haste','leech','cdr'][i]]<[0,0,85,95,18,55][i]);
   perkChoices=[];while(perkChoices.length<3)perkChoices.push(a.splice(Math.floor(rand(0,a.length)),1)[0]);S.choices=perkChoices;save()
  }
  show('perk','<h3>레벨 '+S.lv+'　·　생명력 회복</h3><h1>특성 선택</h1><div class="perks">'+perkChoices.map((j,i)=>{
@@ -105,7 +105,7 @@ function perkPanel(){
 }
 function pickPerk(i){S.perks.push(perkChoices[i]);S.pending--;delete S.choices;recalc();save();hide();if(S.pending&&!modal)perkPanel();sound.play('level')}
 function itemButton(it,i,equip=false){
- return button((equip?'gear':'bag')+i,(it?icon('items',it.icon)+(it.up?'<small>+'+it.up+'</small>':''):'')+(equip?'<span>'+slots[i]+'</span>':''),
+ return button((equip?'gear':'bag')+i,(it?icon(...equipImage(it))+(it.up?'<small>+'+it.up+'</small>':''):'')+(equip?'<span>'+slots[i]+'</span>':''),
  'item '+(equip?'equipped ':'')+(it&&it===selected?'active ':'')+(it?'grade'+it.grade:'empty')).replace('type="button"','type="button" aria-label="'+(it?it.name:slots[i])+'"')
 }
 function compare(it){
@@ -113,13 +113,13 @@ function compare(it){
  const prev=S.gear[it.slot],worn=prev===it;
  const list=Object.keys({...it.stats,...(prev?.stats||{})});
  const cost=upgradeCost(it),roll=reforgeCost(it),val=dismantleValue(it);
- return '<div class="inspect"><div class="itemHeader">'+icon('items',it.icon)+'<div><small style="color:'+colors[it.grade]+'">'+grades[it.grade]+' '+slots[it.slot]+'　·　장비 레벨 '+it.lv+'</small><h3 style="color:'+colors[it.grade]+'">'+it.name+(it.up?' +'+it.up:'')+'</h3></div></div>'+
+ return '<div class="inspect"><div class="itemHeader">'+icon(...equipImage(it))+'<div><small style="color:'+colors[it.grade]+'">'+grades[it.grade]+' '+slots[it.slot]+'　·　장비 레벨 '+it.lv+'</small><h3 style="color:'+colors[it.grade]+'">'+it.name+(it.up?' +'+it.up:'')+'</h3></div></div>'+
  '<div class="compareHdr">'+(worn?'장착 중':prev?'장착 중　'+prev.name:'비어 있는 부위')+'</div>'+
  '<div class="props">'+list.map(k=>{
   let a=it.stats[k]||0,b=prev?.stats[k]||0,d=a-b;
   return '<div><span>'+attrs[k]+'</span><b>'+(!worn?stat(k,b)+' → ':'')+stat(k,a)+'</b>'+(!worn?'<strong class="'+(d>0?'green':d<0?'red':'')+'">'+(d>0?'▲ '+stat(k,d):d<0?'▼ '+stat(k,-d):'동일')+'</strong>':'')+'</div>'
  }).join('')+'</div>'+
- (it.grade===3?'<p class="power">'+legendary[it.slot]+'</p>':prev?.grade===3?'<p class="red">교체 시 전설 효과 해제</p>':'')+
+ (it.grade===3?'<p class="power">'+relics[relicId(it)][1]+'</p>':prev?.grade===3?'<p class="red">교체 시 전설 효과 해제</p>':'')+
  '<div class="pair actions">'+(forgeView?
  button('upgrade',it.up>=5?'최대 강화':'강화 · '+cost,'primary')+button('reroll',it.grade?'재연마 · '+roll:'일반 장비 불가'):
  button(worn?'unequip':'equip',worn?'해제':'장착','primary')+button(worn?'forge':'scrap',worn?'대장간':'분해 +'+val))+'</div>'+
@@ -128,7 +128,7 @@ function compare(it){
 function inventory(open=false){
  if(open){selected=S.bag[0]||S.gear.find(Boolean)||null;forgeView=false}
  const old=modal==='bag'?$('bagGrid')?.scrollTop||0:0;
- const text='<header><div class="tabs">'+button('bagTab','가방 '+S.bag.length+'/48',forgeView?'':'on')+button('forge','대장간',forgeView?'on':'')+'</div><span class="ore">'+icon('utility',7)+' 별철 '+S.ore+'</span>'+closeButton()+'</header>'+
+ const text='<header><div class="tabs">'+button('bagTab','가방 '+S.bag.length+'/48',forgeView?'':'on')+button('forge','대장간',forgeView?'on':'')+button('runes','룬')+'</div><span class="ore">'+icon('utility',7)+' 별철 '+S.ore+'</span>'+closeButton()+'</header>'+
  '<div class="inventory"><section><div class="gear">'+S.gear.map((it,i)=>itemButton(it,i,true)).join('')+'</div>'+
  '<div class="sheet"><span>공격 '+A.atk+'</span><span>생명 '+A.hp+'</span><span>치명 '+A.crit+'%</span>'+button('sheet','능력치','inline')+'</div>'+
  '<div class="bagGrid" id="bagGrid">'+S.bag.map((it,i)=>itemButton(it,i)).join('')+'<i></i>'.repeat(Math.max(0,12-S.bag.length))+'</div>'+
@@ -178,8 +178,8 @@ function manage(act){
 function buildHUD(){
  screenUI.hidden=panel.hidden=true;hud.hidden=false;
  const keybind=opts.alt?'QWER':'1234',names=[...H.moves.map(m=>m[0]),'회피','물약','공격','줍기'],kb=[...keybind,'Space','F','J','G'];
- hud.innerHTML='<div class="hudShade"></div><button class="vitals" data-do="inventory"><div class="disk">'+face(S.id)+'</div><div class="bars"><div class="lv"><b>'+H.name+'</b> <span id="lv"></span></div><div class="hp"><i id="hpbar"></i><strong id="hp"></strong></div><div class="xp"><i id="xpbar"></i></div><div id="state"></div></div></button>'+
- '<div class="topRight">'+button('inventory',icon('utility',3)+'<span id="bagCount"></span>','pack')+button('pause','<i></i><i></i>','pause')+'</div>'+
+ hud.innerHTML='<div class="hudShade"></div><button class="vitals" data-do="inventory"><div class="disk">'+face(S.id)+'</div><div class="bars"><div class="lv"><b>'+H.name+'</b> <span id="lv"></span></div><div class="hp"><i id="hpbar"></i><strong id="hp"></strong></div><div class="psy"><i id="mindBar"></i><strong id="mind"></strong></div><div class="xp"><i id="xpbar"></i></div><div id="state"></div></div></button>'+
+ campTools()+'<div class="topRight">'+button('runes',icon('runes',1)+'<span>룬</span>','runeKey')+button('inventory',icon('utility',3)+'<span id="bagCount"></span>','pack')+button('pause','<i></i><i></i>','pause')+'</div>'+
  '<button data-do="seek" id="quest"><div id="place">'+Z.name+'</div><b id="task"></b></button>'+
  '<button data-do="seek" id="mapBox" aria-label="목표로 이동"><canvas id="map" width="232" height="150"></canvas></button>'+
  '<div id="bossHud" hidden><div id="bossTitle"></div><div class="hp"><i id="bossBar"></i><strong id="bossHP"></strong></div></div>'+
@@ -188,13 +188,14 @@ function buildHUD(){
  '<button data-hit="'+i+'" id="cmd'+i+'" class="cmd cmd'+i+'" aria-label="'+n+'">'+(i<4?icon('skills',S.id*4+i):icon('utility',[2,0,1,4][i-4]))+
  '<em id="cd'+i+'"></em><b>'+kb[i]+'</b><span id="cmdName'+i+'">'+n+'</span></button>').join('')+'</div>'+
  '<div id="hint"></div>';
- lastHud=0;updateHUD()
+ lastHud=0;markSockets();updateHUD()
 }
 function minimap(){
  let g=$('map').getContext('2d');
  g.drawImage(pics[Z.map],0,0,232,150);g.fillStyle='#05090877';g.fillRect(0,0,232,150);
  function dot(p,col,r){g.beginPath();g.fillStyle=col;g.arc(p.x/MW*232,p.y/MH*150,r,0,TAU);g.fill();g.strokeStyle='#110c04';g.lineWidth=1.45;g.stroke()}
  if(!G.chest.opened)dot(G.chest,'#fce5a7',4);
+ for(let l of G.lights)dot(l,l.t?'#ffac4d':'#819393',l.permanent?8:5);dot(G.merchant,'#81fcd4',5);
  dot(spot(),'#ffbf48',9+Math.sin(G.t*5)*1.5);
  for(let e of G.enemies)dot(e,e.boss?'#ff5521':'#ff6464',e.boss?9:e.elite?7:4.8);
  for(let d of G.drops)if(d.it.grade>=2)dot(d,colors[d.it.grade],3);
@@ -202,18 +203,18 @@ function minimap(){
 }
 function set(id,value){const e=$(id);if(e.textContent!==String(value))e.textContent=value}
 function updateHUD(){
- let boss=G.boss&&!G.boss.dead;
+ let boss=G.boss&&!G.boss.dead;updateCamp();
  set('lv','레벨 '+S.lv);set('hp',Math.ceil(P.hp)+' / '+A.hp);$('hpbar').style.width=pct(P.hp,A.hp);$('xpbar').style.width=pct(S.xp,need());
  set('bagCount',S.bag.length||'');set('state',P.wet?'물가 · 공격·이속 −20%':P.hide?'은신 · 다시 눌러 기습':P.guard?'피해 절반 감소':S.cycle?difficulty(S):'');
  $('bossHud').hidden=!boss;$('quest').hidden=!!boss;if(boss){
   set('bossTitle',Z.boss+'　·　'+G.boss.phase+'단계');$('bossBar').style.width=pct(G.boss.hp,G.boss.max);set('bossHP',Math.ceil(G.boss.hp)+' / '+G.boss.max)
  }
- set('task',S.step===4?(S.zone===2?'심장탑 떠나기　›':'다음 구역으로　›'):G.active?'봉인 '+(S.step+1)+'/3　·　남은 적 '+G.enemies.length:S.step===3?'수문장에게 이동　›':'봉인 '+(S.step+1)+'/3  이동　›');
+ set('task',S.step===4?(S.zone===5?'제단 떠나기　›':S.zone===2?'제2막으로　›':'다음 구역으로　›'):G.active?'봉인 '+(S.step+1)+'/3　·　남은 적 '+G.enemies.length:S.step===3?'수문장에게 이동　›':'봉인 '+(S.step+1)+'/3  이동　›');
  $('perkHint').hidden=!S.pending;set('perkHint','특성 선택 +'+S.pending);
  set('banner',G.callT?G.callout:'');set('combatTxt',G.skillT?G.skillName:'');
  set('combo',G.comboT&&G.combo>2?G.combo+' 연속 처치':'');
- set('intro',G.intro>0&&G.t<2.6?'제'+(S.zone+1)+'구역　·　'+Z.land:'');
- if(opts.tips&&G.t<8&&S.zone===0&&S.step===0)set('hint',small?'공격을 길게 누르면 추적합니다':'적 클릭 또는 J 길게　·　기술 '+(opts.alt?'QWER':'1~4')+'　·　가방 I　·　목표 이동 Tab');
+ set('intro',G.intro>0&&G.t<2.6?'제'+(S.zone<3?1:2)+'막　·　'+Z.land:'');
+ if(opts.tips&&G.t<8&&S.zone===0&&S.step===0)set('hint',small?'목표를 눌러 출발  ·  어둠에서는 점화':'목표 클릭 또는 Tab으로 출발　·　U 룬　·　B 점화　·　M 상인');
  else set('hint',!savedOK?'저장 공간에 접근할 수 없습니다.':G.cleared?'전리품을 챙기고 위쪽 목표를 누르세요':'');
  for(let i=0;i<6;i++){
   let t=P.cd[i];if(i===2&&P.hide)t=0;
@@ -225,9 +226,9 @@ function updateHUD(){
  minimap()
 }
 function action(a){
- sound.unlock();sound.play('ui');
+ sound.unlock();sound.play('ui');if(campAction(a))return;
  if(/^hero\d/.test(a)){bookMove=-1;return selectHero(+a.slice(4))}
- if(/^open\d/.test(a)){if(S)save();bookMove=-1;return selectHero(+a.slice(4))}
+ if(/^open\d/.test(a)){if(S)save();sound.fight(false);bookMove=-1;return selectHero(+a.slice(4))}
  if(/^info\d/.test(a)){let n=+a.slice(4);bookMove=n===bookMove?-1:n;return selectHero()}
  if(/^pick\d/.test(a))return pickPerk(+a.slice(4));
  if(/^gear\d|^bag\d/.test(a)){
@@ -272,7 +273,7 @@ function action(a){
 function escape(){
  if(!modal){if(mode==='play')pause();if(mode==='select')title();return}
  if(['end','perk','defeat'].includes(modal))return;
- if(['sheet','confirm'].includes(modal))inventory();
+ if(modal==='fieldBook')pause();else if(modal==='runes'&&runeFrom==='bag')inventory();else if(['sheet','confirm'].includes(modal))inventory();
  else if(['config','guide'].includes(modal)&&mode==='play')pause();else hide()
 }
 

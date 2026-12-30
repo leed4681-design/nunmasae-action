@@ -8,6 +8,8 @@ function aimAt(x,y){
  if(!G.chest.opened&&dist(t,G.chest)<81)return go(G.chest,'chest');
  let e=G.enemies.filter(e=>!e.dead&&Math.abs(t.x-e.x)<Math.max(43,e.size*.45)&&t.y>e.y-e.size*1.44&&t.y<e.y+38).sort((a,b)=>dist(t,a)-dist(t,b))[0];
  if(e){P.lock=e;P.goal=null;return}
+ if(dist(t,G.merchant)<73&&!G.active)return visitMerchant();
+ for(let f of G.lights.slice(1))if(dist(f,t)<51)return lightUp(f);
  let d=G.drops.find(d=>dist(d,t)<41);
  if(d)return go(d,'loot');
  go(bound(t))
@@ -64,18 +66,29 @@ document.addEventListener('keydown',e=>{
  if(k==='Space')tapSkill(4);
  if(k==='KeyF')tapSkill(5);
  if(k==='KeyG')lootAround();
+ if(k==='KeyB')lightAction();
+ if(k==='KeyU')runePanel();
+ if(k==='KeyM')visitMerchant();
  if(k==='KeyT'&&S.pending)perkPanel();
  if(k==='Tab')seek();
  if(/^Digit[1234]$/.test(k))tapSkill(+k[5]-1);
  if(opts.alt&&['KeyQ','KeyW','KeyE','KeyR'].includes(k))tapSkill('QWER'.indexOf(k[3]))
 });
 document.addEventListener('keyup',e=>{keys[e.code]=false});
-window.addEventListener('resize',resize);
-window.addEventListener('blur',()=>{release();if(mode==='play'&&!modal)pause()});
-window.addEventListener('pagehide',()=>{if(mode==='play')save()});
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&mode==='play'&&!modal)pause();sound.mix();frameLast=performance.now()
-});
+window.addEventListener('resize',()=>{release();resize();paintedPanel=null});
+function backgroundPause(){
+ release();if(mode==='play'){if(!modal)pause();else save()}
+ sound.background(true)
+}
+function foreground(){
+ if(document.hidden)return;
+ frameLast=performance.now();sound.background(false);resize();paintedPanel=null
+}
+window.addEventListener('blur',backgroundPause);
+window.addEventListener('focus',foreground);
+window.addEventListener('pageshow',foreground);
+window.addEventListener('pagehide',backgroundPause);
+document.addEventListener('visibilitychange',()=>document.hidden?backgroundPause():foreground());
 function frame(t){
  let dt=Math.max(0,Math.min(.085,(t-frameLast)/1000));frameLast=t;visualT+=dt;
  if(mode==='play'&&!modal){
@@ -87,7 +100,7 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 async function boot(){
- resize();let images='cover logo portraits hero back enemy lunge boss props pool terrain items skills magic utility marsh fort heart'.split(' '),done=0;
+ resize();let images='cover logo portraits hero back enemy lunge boss props pool terrain items skills magic utility marsh fort heart cloister belfry altar relics paving fiends raid titans runes legendary'.split(' '),done=0;
  try{
   await Promise.all(images.map(k=>new Promise((ok,fail)=>{
    let m=new Image();pics[k]=m;m.onload=()=>{$('progress').value=++done/images.length;ok()};m.onerror=()=>fail(k);m.src=art(k)
