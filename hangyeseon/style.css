@@ -210,8 +210,8 @@ input[type=range]{width:51%;accent-color:#d2a05b;touch-action:auto}
 .compact .cmd2{bottom:calc(2.45*var(--s));right:calc(.66*var(--s))}
 .compact .cmd3{bottom:calc(3.12*var(--s));right:calc(1.85*var(--s));border-color:#f8c670}
 .compact .cmd4{bottom:2px;right:calc(3.05*var(--s))}
-.compact .cmd5{position:fixed;bottom:calc(var(--bottom) + 162px);left:calc(var(--left) + 24px)}
-.compact .cmd7{position:fixed;bottom:calc(var(--bottom) + 150px);left:calc(var(--left) + 93px)}
+.compact .cmd5{position:fixed;bottom:calc(var(--bottom) + 12px);right:calc(var(--right) + 3.25*var(--s) + 12px);left:auto}
+.compact .cmd7{position:fixed;bottom:calc(var(--bottom) + 68px);right:calc(var(--right) + 3.45*var(--s) + 8px);left:auto}
 .compact .cmd.ready{box-shadow:0 0 12px #ffb02e,0 0 0 2px #f8cf81}
 .compact #hud .vitals{left:var(--left);top:var(--top)}
 .compact .disk{width:48px;height:48px;border-width:1px}
@@ -293,10 +293,10 @@ input[type=range]{width:51%;accent-color:#d2a05b;touch-action:auto}
  .compact .middle{width:min(590px,90vw)}
  .compact .window .settings label,.compact .settings>div{min-height:38px}
  .compact .settings p{margin:5px 0}
- .compact #controls{--s:clamp(43px,12.1vh,53px)}
- .compact #stick{bottom:calc(var(--bottom) + 7px);left:calc(var(--left) + 18px);width:106px;height:106px}
- .compact .cmd5{bottom:calc(var(--bottom) + 126px)}
- .compact .cmd7{bottom:calc(var(--bottom) + 119px)}
+ .compact #controls{--s:clamp(46px,12.8vh,56px)}
+ .compact #stick{bottom:calc(var(--bottom) + 12px);left:calc(var(--left) + 22px);width:118px;height:118px}
+ .compact .cmd5{bottom:calc(var(--bottom) + 12px);right:calc(var(--right) + 3.4*var(--s) + 14px);left:auto}
+ .compact .cmd7{bottom:calc(var(--bottom) + 68px);right:calc(var(--right) + 3.6*var(--s) + 10px);left:auto}
  .compact #mapBox{width:83px;height:53px;opacity:.71}
  .compact #combatTxt{top:76%}
 }
@@ -347,12 +347,15 @@ input[type=range]{width:51%;accent-color:#d2a05b;touch-action:auto}
 .portrait .placeholder{min-height:85px}
 .portrait .placeholder .icon{width:43px;height:43px}
 .portrait .gear{gap:5px}
-.portrait .cmd4{bottom:0;right:calc(2.06*var(--s))}
-.portrait .cmd0{bottom:calc(1.16*var(--s));right:calc(2.27*var(--s))}
-.portrait .cmd1{bottom:calc(2.28*var(--s));right:calc(1.96*var(--s))}
-.portrait .cmd2{bottom:calc(2.72*var(--s));right:calc(.91*var(--s))}
-.portrait .cmd3{bottom:calc(2.03*var(--s));right:0}
-.portrait .cmd6{right:calc(.23*var(--s));bottom:calc(.28*var(--s))}
+.portrait .cmd4{bottom:6px;right:calc(2.15*var(--s))}
+.portrait .cmd0{bottom:calc(1.24*var(--s));right:calc(2.38*var(--s))}
+.portrait .cmd1{bottom:calc(2.38*var(--s));right:calc(2.04*var(--s))}
+.portrait .cmd2{bottom:calc(2.86*var(--s));right:calc(.94*var(--s))}
+.portrait .cmd3{bottom:calc(2.12*var(--s));right:4px}
+.portrait .cmd6{right:calc(.2*var(--s));bottom:calc(.28*var(--s))}
+.portrait .cmd5{position:fixed;bottom:calc(var(--bottom) + 168px);right:calc(var(--right) + 8px);left:auto}
+.portrait .cmd7{position:fixed;bottom:calc(var(--bottom) + 230px);right:calc(var(--right) + 8px);left:auto}
+.portrait #stick{bottom:calc(var(--bottom) + 22px);left:calc(var(--left) + 16px);width:124px;height:124px}
 @media(max-height:712px) and (orientation:portrait){
  .portrait .chooseInside{gap:6px}.portrait .desc .lore{display:none}
  .portrait .titleMain{top:36%}.portrait .titleMain .logo{width:84%;margin:auto}
