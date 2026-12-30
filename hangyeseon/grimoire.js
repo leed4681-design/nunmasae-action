@@ -130,7 +130,7 @@ function chooseCard(j){
  if(id==='b2'){S.mind=100;P.cd.fill(0);R.cool.fill(0)}
  recalc();evolveAll();P.inv=Math.max(P.inv,.76);
  effect(P,7,281,.55,0,true);spark(P,'#ffe3ac',18);sound.play('inscribe');
- save();updateBar();hide();
+ metaCheck();save();updateBar();hide();
 }
 function rerollDraft(){
  if(!R.reroll||modal!=='draft')return;
@@ -153,6 +153,7 @@ function evolveAll(){
   later(.12,()=>{impact(10);sound.play('heavy');area(P,418,2,{skill:true,force:330})});
   updateBar()
  }
+ metaCheck();
 }
 function sigilFlash(p,i,size,t){G.fxFlow.push({...pt(p.x,p.y),i,size,t,life:t})}
 function dashArt(){

@@ -131,6 +131,7 @@ document.addEventListener('keydown',e=>{
  if(modal==='draft'){if(!e.repeat&&/^Digit[123]$/.test(k))chooseCard(+k[5]-1);return}
  if(k==='KeyI'&&!e.repeat&&(!modal||modal==='bag')){modal?hide():inventory(true);return}
  if(modal){if(modal==='perk'&&/^Digit[123]$/.test(k)&&!e.repeat)pickPerk(+k[5]-1);return}
+ if(k==='KeyK'&&!e.repeat){openSanctum();return}
  if(['Space','Tab','ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter'].includes(k))e.preventDefault();
  keys[k]=true;if(e.repeat)return;
  if(k==='KeyJ'){P.attackHold=.18;P.goal=null}

@@ -14,10 +14,10 @@ const hazards=[
 function blankTrial(endless=false){
  return {endless,zone:S.zone,cycleAtStart:S.cycle,t:0,min:0,kills:0,boxes:0,hoards:0,guardians:0,level:1,xp:0,
   spells:Array(6).fill(0),passives:Array(6).fill(0),mods:[0,0,0,0],awake:Array(6).fill(false),
-  arts:[0,0,0,0],gain:0,reroll:2,cards:null,cool:[0,0,0,0,0,0],orbit:0,
+  arts:[0,0,0,0],gain:0,reroll:2+metaReroll(),cards:null,cool:[0,0,0,0,0,0],orbit:0,darkT:0,
   next:1.6,surround:16,hazard:22,sequence:0,elite:39,magnet:34,cycle:0,magTime:0,
   bagAtStart:S.bag.length,spawned:0,peaks:0,score:0,gold:0,status:'play',drops:[],loose:[],flames:[],crowd:[],
-  hp:null,mind:100,spent:false,potions:3,spellCount:0};
+  hp:null,mind:100,spent:false,potions:3+metaSeedPotions(),spellCount:0};
 }
 function resumeTrial(id,endless=false,jump=false,reset=false){
  expedition=false;R=null;
@@ -46,7 +46,7 @@ function launch(endless){
  S.zone=R.zone;S.cycle=R.cycleAtStart;
  S.step=0;S.ground=R.drops;S.fires=R.flames;S.spent=R.spent;
  S.hp=R.hp??Number.MAX_SAFE_INTEGER;S.potions=R.potions;S.mind=R.mind;
- S.flint=Math.max(S.flint,R.t===0?3:0);
+ S.flint=Math.max(S.flint,R.t===0?3+metaSeedFlint():0);
  S.done=false;
  initWorld();
 }
@@ -295,6 +295,7 @@ function fieldSlow(e){
  return P.lit&&!e.boss&&dist(e,P)<178?.80:1
 }
 function tickTrial(dt){
+ metaTickTrial(dt);
  G.storm=Math.max(0,G.storm-dt);G.thrill=Math.max(0,G.thrill-dt);
  G.pickSound-=dt;
  if(!G.chest.opened&&dist(P,G.chest)<96)openChest();
@@ -329,7 +330,7 @@ function vacuum(){
 }
 function gainSoul(o){
  switch(o.type){
- case 'xp':R.xp+=o.value;R.gain+=o.value;
+ case 'xp':R.xp+=o.value*(1+metaXpBonus()/100);R.gain+=o.value;
   if(G.pickSound<=0){sound.play('take');G.pickSound=R.magTime?.14:.24}break;
  case 'ore':S.ore+=o.value;R.gold+=o.value;pop(P,'별철 +'+o.value,'#ffc677',false,107);break;
  case 'heal':heal(A.hp*.30,true);S.potions=Math.min(3,S.potions+1);sound.play('drink');break;
@@ -342,7 +343,7 @@ function gainSoul(o){
 }
 function collect(dt){
  R.magTime=Math.max(0,R.magTime-dt);
- const reach=137+R.passives[1]*62+(P.lit?24:0);
+ const reach=137+R.passives[1]*62+(P.lit?24:0)+metaMagnet();
  for(let o of G.souls){
   o.t+=dt;if(o.t<.31)continue;
   let xp=o.type==='xp',d=dist(P,o);
@@ -394,6 +395,7 @@ function harvest(e){
  R.score+=e.boss?200:e.elite?30:1;
  if(e.boss){
   R.guardians++;S.bosses++;G.danger=[];G.shots=[];G.fields=[];G.storm=0;
+  if(!R.endless)metaBoss(S.zone);
   sound.fight(false);fountain(e);impact(11);P.inv=2.2;heal(A.hp*.55,true);
   if(R.endless){
    G.boss=null;R.cycle++;R.elite=R.t+22;R.hazard=R.t+14;R.surround=R.t+18;
@@ -406,11 +408,11 @@ function harvest(e){
    }
    announce(Z.boss+' 격파',2.16)
   }
-  save();return
+  metaCheck();save();return
  }
  if(e.elite){
   S.elites++;
-  if(e.hoard){R.hoards++;fountain(e)}
+  if(e.hoard){R.hoards++;metaHoard();fountain(e)}
   else{
    if(e.mutant==='분열')for(let i=0;i<5;i++){
     const o=enemy(1,bound(pos(e,i*TAU/5,92)));o.size*=.83;o.speed*=1.35
@@ -431,6 +433,7 @@ function harvest(e){
    for(let o of G.enemies)if(!o.dead&&dist(o,e)<117)o.dot=Math.max(1.48,o.dot)
   }
  }
+ metaCheck();
 }
 function settleTrial(){
  // Permanent progress accrues only on a new defeat or a completed territory.

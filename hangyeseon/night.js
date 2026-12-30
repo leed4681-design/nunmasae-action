@@ -85,9 +85,9 @@ function resumeV2(id,jump=false){
 function tier(c){return c===0?'보통':c===1?'악몽':'심연 '+(c-1)+'단계'}
 function tradePrice(){return 16}
 function trialItem(slot){
- const r=Math.random(),grade=S.dry>=4||r<.24?3:r<.90?2:1;
+ const r=Math.random(),grade=S.dry>=4||r<.24+metaLuck()*.5?3:r<.90?2:1;
  const it=item(grade,slot,grade);S.draws++;S.dry=grade===3?0:S.dry+1;
- if(grade===3)S.legends++;
+ if(grade===3){S.legends++;metaLegend(it)}
  return it
 }
 

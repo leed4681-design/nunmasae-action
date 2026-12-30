@@ -15,7 +15,7 @@ function markSockets(){
  }
 }
 function campTools(){
- return '<div class="campTools">'+button('light',icon('runes',9)+'<span id="lightText"></span>','lightBtn')+button('trader',icon('utility',7)+'<span>상인</span>','tradeBtn')+'</div>'
+ return '<div class="campTools">'+button('light',icon('runes',9)+'<span id="lightText"></span>','lightBtn')+button('trader',icon('utility',7)+'<span>상인</span>','tradeBtn')+button('sanctum',icon('utility',8)+'<span>성소</span>','sanctumKey')+'</div>'
 }
 function updateCamp(){
  const l=closestFire(),ready=dist(P,l)<=210;

@@ -53,14 +53,14 @@ function buildBook(){
 function trialPause(){
  save();
  show('pause',head(R.endless?'무한 심연':'심연 서바이벌')+'<div class="recap"><h3>'+Z.name+'　·　'+timeText(R.t)+'</h3><p>'+hazards[S.zone][1]+'</p></div>'+
- '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+'</div><div class="choices">'+
- button('close','계속 싸우기','primary')+button('build','각성 도감')+button('runes','기술 룬')+button('inventory','가방 · 대장간')+button('trader','별철 상인')+
+ '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+metaTitleLine()+'</div><div class="choices">'+
+ button('close','계속 싸우기','primary')+button('sanctum',metaSanctumLabel())+button('build','각성 도감')+button('runes','기술 룬')+button('inventory','가방 · 대장간')+button('trader','별철 상인')+
  button('guide','기술과 조작법')+button('fieldBook','심연 생존법')+button('config','환경 설정')+button('home','저장 후 첫 화면')+'</div>','middle trialMenu')
 }
 function battleGuide(){
  show('guide',head(H.name+' · '+H.job,'pause')+'<div class="help"><p>'+H.passive+'</p>'+H.moves.map((m,i)=>'<div class="ability">'+icon('skills',S.id*4+i)+'<div><b>'+m[0]+'　'+fmtS(m[1]*(1-A.cdr/100)*runeCD(S.runes[i])*(1-.1*R.mods[i]))+'　·　'+(i===3?'궁극기':'자동')+'</b><p>'+((S.id<2&&i===1)?'자동 시전 시 이동 없이 전방을 휩쓴다. 직접 시전하면 돌진한다.':m[2])+'</p></div></div>').join('')+
  '<h3>이동과 전투</h3><p>화면 왼쪽을 밀어 이동하세요. 이동한 방향으로 대시하며, 손을 뗀 직후에도 마지막 방향을 잠깐 기억합니다. 설정의 한 손 보조는 궁극기·물약·점화를 자동으로 사용합니다. 기본 공격과 종족 기술 3종은 자동 발동합니다. 오른쪽의 대시로 붉은 예고를 피하고 궁극기로 포위망을 뚫으세요. 물약은 생명력 절반을 채웁니다. 적 110명마다 한 병이 보충됩니다.</p>'+
- '<p>키보드　'+(opts.alt?'방향키 · QWER 기술':'WASD · 1~4 기술 · R 궁극기')+'<br>Space 대시 · F 물약 · B 점화 · I 가방 · U 룬<br>M 상인 · C 각성 도감 · Esc 멈춤 · 1~3 카드 선택</p><p>적을 누르면 추적하고 바닥을 누르면 이동합니다. 위쪽 시계를 누르면 각성 조건을 확인할 수 있습니다.</p></div>','middle')
+ '<p>키보드　'+(opts.alt?'방향키 · QWER 기술':'WASD · 1~4 기술 · R 궁극기')+'<br>Space 대시 · F 물약 · B 점화 · I 가방 · U 룬<br>M 상인 · C 각성 도감 · K 성소 · Esc 멈춤 · 1~3 카드 선택</p><p>적을 누르면 추적하고 바닥을 누르면 이동합니다. 위쪽 시계를 누르면 각성 조건을 확인할 수 있습니다.</p></div>','middle')
 }
 function survivalBook(){
  show('fieldBook',head('심연 생존법','pause')+'<div class="fieldBook">'+
@@ -91,7 +91,7 @@ function trialHUD(){
  screenUI.hidden=panel.hidden=true;hud.hidden=false;
  const inputs=[[4,'대시','Space','utility',2],[3,'궁극기',opts.alt?'R':'R · 4','skills',S.id*4+3],[5,'물약','F','utility',0],[8,'점화','B','runes',9]];
  hud.innerHTML='<div class="hudShade"></div><button class="vitals" data-do="inventory"><div class="disk">'+face(S.id)+'</div><div class="bars"><div class="lv"><b>'+H.name+'</b><span id="lv"></span></div><div class="hp"><i id="hpbar"></i><strong id="hp"></strong></div><div class="psy"><i id="mindBar"></i><strong id="mind"></strong></div><div class="xp"><i id="xpbar"></i></div><div id="state"></div></div></button>'+
- '<div class="topRight">'+button('runes',icon('runes',1)+'<span>룬</span>','runeKey')+button('inventory',icon('utility',3)+'<span id="bagCount"></span>','pack')+button('pause','<i></i><i></i>','pause')+'</div>'+
+ '<div class="topRight">'+button('runes',icon('runes',1)+'<span>룬</span>','runeKey')+button('sanctum',icon('utility',8)+'<span>성소</span>','runeKey sanctumKey survOnly')+button('inventory',icon('utility',3)+'<span id="bagCount"></span>','pack')+button('pause','<i></i><i></i>','pause')+'</div>'+
  '<button data-do="build" class="hourglass"><div class="clockTitle">'+(R.endless?'무한 심연 · ':'')+Z.name+'</div><div class="timeRow"><b id="elapsed"></b><span id="slain"></span></div><div id="stages">'+[1,2,3,4,5].map(j=>'<i><u id="step'+j+'"></u></i>').join('')+'</div><div id="until"></div></button>'+
  '<button data-do="build" id="mapBox" aria-label="각성 도감"><canvas id="map" width="232" height="150"></canvas></button>'+
  button('trader',icon('utility',7)+'<span id="shopOre"></span>','market')+
@@ -112,7 +112,7 @@ function updateTrialHUD(){
  $('mindBar').style.width=S.mind+'%';$('mindBar').parentElement.classList.toggle('panic',G.haunt);
  const fire=inLight(P);
  set('mind','정신 '+Math.ceil(S.mind)+'  '+(G.cleared?'안정':P.lit?(fire?.permanent?'등불':'모닥불'):G.haunt?'광폭':'어둠'));
- set('state',P.wet?'물가 · 공격·이속 −20%':P.hide?'은신':P.guard?'수호 · 피해 절반':fire&&!fire.permanent?'화력 '+(fire.rank+1)+' · 공격 +18%':G.storm?'월식':R.magTime>0?'자석 · 전장 흡수':'');
+ set('state',metaHudTag()+(P.wet?'물가 · 공격·이속 −20%':P.hide?'은신':P.guard?'수호 · 피해 절반':fire&&!fire.permanent?'화력 '+(fire.rank+1)+' · 공격 +18%':G.storm?'월식':R.magTime>0?'자석 · 전장 흡수':''));
  set('bagCount',S.bag.length||'');set('shopOre','상인 · '+S.ore);
  set('elapsed',timeText(R.t));set('slain',R.kills+' 처치');
  const t=R.endless?R.t%300:Math.min(300,R.t);

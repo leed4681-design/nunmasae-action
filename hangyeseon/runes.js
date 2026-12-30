@@ -61,6 +61,7 @@ function stoneEvent(i,source,state=S){
  const title=prev===3?'별철 +5':prev?'강화 '+starLabel(prev)+' → '+starLabel(rank):'첫 발견 ★1';
  const result={i,rank,prev,title,source};
  state.runeLog.unshift(result);state.runeLog.length=Math.min(8,state.runeLog.length);
+ metaRune(i);
  return result
 }
 function stoneMessage(r){return stoneName(r.i)+'  ·  '+r.title}
