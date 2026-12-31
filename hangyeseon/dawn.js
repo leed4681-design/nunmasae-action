@@ -95,7 +95,7 @@ function trialHUD(){
  '<div id="bossHud" hidden><div id="bossTitle"></div><div class="hp"><i id="bossBar"></i><strong id="bossHP"></strong></div></div>'+
  '<button class="spellTray" data-do="build" id="spellTray"></button><div id="rxPop" aria-live="polite"></div><div id="banner"></div><div id="intro"></div><div id="combo"></div><div id="stick"><i id="knob"></i></div><div id="controls">'+
  inputs.map(([i,name,key,sheet,num])=>'<button data-hit="'+i+'" id="cmd'+i+'" class="cmd cmd'+i+'" aria-label="'+name+'">'+icon(sheet,num)+'<em id="cd'+i+'"></em><b>'+key+'</b><span id="cmdName'+i+'">'+name+'</span></button>').join('')+'</div><div id="hint"></div>';
- $('stick').classList.toggle('floating',opts.floating);lastHud=0;updateBar();markSockets();updateTrialHUD()
+ $('stick').classList.toggle('floating',opts.floating);if(typeof railIntroReset==='function')railIntroReset();lastHud=0;updateBar();markSockets();updateTrialHUD()
 }
 function updateBar(){
  const bar=$('spellTray');if(!bar)return;
@@ -123,7 +123,7 @@ function updateTrialHUD(){
   set('bossTitle',show.name+(boss?'  ·  '+show.phase+'단계':'  ·  보물 정예'));
   $('bossBar').style.width=pct(show.hp,show.max);set('bossHP',Math.ceil(show.hp)+' / '+show.max)
  }
- set('banner',G.callT?G.callout:'');set('intro',G.intro&&R.t<2.3?'제'+(S.zone<3?1:2)+'막　·　'+Z.land:'');
+ set('banner',G.callT?G.callout:'');set('intro',G.intro&&R.t<2.3&&typeof railIntro==='function'?railIntro('제'+(S.zone<3?1:2)+'막　·　'+Z.land):'');
  set('combo',G.comboT&&G.combo>9?G.combo+' 연속 처치':'');
  set('hint',eventLine()||(R.t>=11&&R.t<=16?'전장 변이  ·  '+R.affixes.map(i=>seals[i][0]).join(' · '):R.t>=16&&R.t<20&&left4()?'멈춤에서 종족 특성 '+left4()+'점을 사용하세요':'')||(!savedOK?'저장 공간을 확인하세요':R.t<6?(small?(opts.oneHand?'한 손 보조 켜짐  ·  왼쪽을 밀어 이동':'왼쪽을 밀어 이동  ·  공격 자동'):'WASD 이동　·　공격 자동　·　R 궁극기　·　C 각성 도감'):R.t>7&&R.t<11?'푸른 구슬을 모아 기술을 선택하세요':R.t>34&&R.t<39?'보라색 자석에 닿으면 구슬을 모두 흡수합니다':''));
  for(let i of [3,4,5]){

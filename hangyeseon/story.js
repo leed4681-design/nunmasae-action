@@ -469,19 +469,19 @@ function storyOnDeploy(){
 function storyQueueEntry(z){
  if(storyState.entry[z]||!STORY_ENTRY[z])return;
  storyState.entry[z]=1;storySave();
- storyRibbon(zones[z].name,STORY_ENTRY[z],4700);
+ storyRibbon(zones[z].name,STORY_ENTRY[z],3000);
 }
 // 수문장 등장 · 2단계 (구역마다 처음 한 번)
 function storyBossEnter(z){
  if(!storyState||storyState.boss[z]||!STORY_BOSS[z])return;
  storyState.boss[z]=1;storySave();
- storyRibbon(zones[z].boss+' · '+zones[z].title,[STORY_BOSS[z].enter],3300);
+ storyRibbon(zones[z].boss+' · '+zones[z].title,[STORY_BOSS[z].enter],2500);
  if(typeof voicePlay==='function')voicePlay('boss',+z)
 }
 function storyBossRage(z){
  if(!storyState||storyState.rage[z]||!STORY_BOSS[z])return;
  storyState.rage[z]=1;storySave();
- storyRibbon(zones[z].boss+' · 2단계',[STORY_BOSS[z].rage],3000);
+ storyRibbon(zones[z].boss+' · 2단계',[STORY_BOSS[z].rage],2200);
 }
 // 수문장 격파 (harvest 안)
 function storyOnBoss(e){
@@ -589,6 +589,7 @@ function storyTickHUD(){
  }else storyLastHud=0;
  storyPumpRibbon();
  storyUpdateTracker();
+ if(typeof railTick==='function')railTick();
 }
 function storyTryPrologue(){
  if(storyPendingPrologue==null)return;
@@ -603,23 +604,26 @@ function storyRibbonEl(){
  if(!n){n=document.createElement('div');n.id='storyRibbon';n.setAttribute('role','status');n.setAttribute('aria-live','polite');n.hidden=true;document.body.appendChild(n)}
  return n;
 }
-function storyRibbon(label,lines,hold=3900){
+function storyRibbon(label,lines,hold=2600){
  if(!lines||!lines.length)return;
- storyRibbonQ.push({label:label||'',lines:lines.slice(0,2),hold});
+ storyRibbonQ.push({label:label||'',lines:lines.slice(0,2),hold:Math.min(hold,3000)});
  if(storyRibbonQ.length>5)storyRibbonQ.splice(0,storyRibbonQ.length-5);
 }
 function storyPumpRibbon(){
  if(storyRibbonOn||!storyRibbonQ.length)return;
  if(mode!=='play'||modal)return;
+ // v4.6.1 — 상단 안전 띠의 한 칸. 다른 알림이 떠 있는 동안은 비켜 기다린다.
+ if(typeof railBusy==='function'&&railBusy('story'))return;
  const it=storyRibbonQ.shift(),n=storyRibbonEl();
  storyRibbonOn=true;
+ if(typeof railClaim==='function')railClaim('story',it.hold+240);
  n.innerHTML=(it.label?'<small>'+it.label+'</small>':'')+it.lines.map(l=>'<span>'+l+'</span>').join('');
  n.hidden=false;
  clearTimeout(storyRibbonT1);clearTimeout(storyRibbonT2);
  requestAnimationFrame(()=>{n.classList.add('show')});
  storyRibbonT1=setTimeout(()=>{
   n.classList.remove('show');
-  storyRibbonT2=setTimeout(()=>{n.hidden=true;storyRibbonOn=false;storyPumpRibbon()},430);
+  storyRibbonT2=setTimeout(()=>{n.hidden=true;storyRibbonOn=false;storyPumpRibbon()},240);
  },it.hold);
 }
 
@@ -690,7 +694,7 @@ function storyCampfirePick(i){
  R.cfDone=1;storyState.cf=(storyState.cf||0)+1;storySave();
  if(typeof save==='function'&&S&&P)save();
  if(typeof sound!=='undefined'&&sound.play)sound.play('legend');
- storyRibbon('모닥불 곁에서',[msg],2400);
+ storyRibbon('모닥불 곁에서',[msg],1900);
  storyHide();
  // 모닥불 곁 — 이번 도전에서 교차 조우 한 장면을 더 기다린다.
  if(R.status==='play'&&storyBondNextOpen())storyBondPending=Math.min(3,storyBondPending+1);
@@ -969,7 +973,7 @@ function storyBondClose(){
  storyHide();
  if(c&&c.rankUp){
   const p=storyBondPair(c.pair);
-  if(p)storyRibbon('인연',[p.name+' · '+p.bonus.label+' '+storyBondBonusVal(p,storyBondRank(c.pair))],2500);
+  if(p)storyRibbon('인연',[p.name+' · '+p.bonus.label+' '+storyBondBonusVal(p,storyBondRank(c.pair))],2000);
  }
 }
 
@@ -1180,18 +1184,18 @@ storyLoad();
  if(baseMag)metaMagnet=function(){return baseMag.apply(this,arguments)+storyBondRank('2-3')*8};
 })();
 
-// ── 표시 버전(4.6.0) — 표시 판 번호만 올린다(컷씬 자산 캐시 STORY_CUT_VER=4.2.3은 그대로) ──
+// ── 표시 버전(4.6.1) — 표시 판 번호만 올린다(컷씬 자산 캐시 STORY_CUT_VER=4.2.3은 그대로) ──
 (function storyVersionLayer(){
  try{
   if(typeof title==='function'){
    const base=title;
-   title=function(){const r=base.apply(this,arguments);try{const v=document.querySelector('.version');if(v)v.textContent='4.6.0'}catch(e){}return r};
+   title=function(){const r=base.apply(this,arguments);try{const v=document.querySelector('.version');if(v)v.textContent='4.6.1'}catch(e){}return r};
   }
  }catch(e){}
  try{
   let api;
   Object.defineProperty(window,'HangyeseonV4',{configurable:true,enumerable:true,
    get(){return api},
-   set(v){api=(v&&typeof v==='object')?Object.freeze(Object.assign({},v,{version:'4.6.0'})):v}});
+   set(v){api=(v&&typeof v==='object')?Object.freeze(Object.assign({},v,{version:'4.6.1'})):v}});
  }catch(e){}
 })();

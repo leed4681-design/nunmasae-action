@@ -1243,3 +1243,125 @@ body:not(.compact) #hud #hint{font-size:12px;padding:4px 12px}
 .compact .synRow{padding:4px 7px 4px 9px}
 .compact .synRow b{font-size:11.5px}
 .compact .synRow span{font-size:10px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEME A · v4.6.1 — 실플레이 5대 개선
+   ① 상단 안전 띠 알림 레일 · ② 모바일 세로 HUD 다이어트
+   ③ 룬 프리셋 · 각성 짝 표시 · ④ 장비 비교 배지 · 일괄 분해
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 알림 레일 — 중앙 [35%..68%] 을 비우고 상단 안전 띠에 한 번에 하나만 ── */
+#storyRibbon,#metaToast,#hud #intro,#hud #banner,#hud #rxPop{transition:opacity .2s ease-out,transform .2s ease-out}
+#storyRibbon{width:max-content;max-width:min(640px,88vw)}
+#metaToast{width:max-content;max-width:92vw}
+#hud #intro,#hud #banner,#hud #rxPop{width:max-content;max-width:92vw}
+/* 창이 열려 있는 동안 뒤에 남은 알림은 가린다 */
+#panel:not([hidden])~#metaToast,#panel:not([hidden])~#storyRibbon{opacity:0!important;visibility:hidden}
+
+/* 데스크톱 — 시계(상단 중앙) 아래 · 중앙 전장을 비킨 상단 띠 */
+.survival:not(.compact) #hud #banner{top:calc(var(--top) + 148px);font-size:20px;letter-spacing:.16em}
+.survival:not(.compact) #storyRibbon,
+.survival:not(.compact) #metaToast,
+.survival:not(.compact) #hud #intro,
+.survival:not(.compact) #hud #rxPop{top:calc(var(--top) + 186px)}
+.survival:not(.compact) #hud #rxPop b{font-size:clamp(19px,1.9vw,26px)}
+
+/* ── ② 모바일 세로 상단 HUD 다이어트 ─────────────────────────────── */
+.survival.compact.portrait #hud .vitals{top:calc(var(--top) + 4px);left:var(--left);min-height:40px}
+.survival.compact.portrait #hud .vitals .disk{width:40px;height:40px}
+.survival.compact.portrait #hud .vitals .bars{width:116px;margin-left:-3px}
+.survival.compact.portrait #hud .vitals .lv{font-size:11px;line-height:13px;padding:0 0 1px 8px}
+.survival.compact.portrait #hud .vitals .lv b{font-size:13px;margin-right:4px}
+.survival.compact.portrait #hud .vitals .hp{height:13px}
+.survival.compact.portrait #hud .vitals .hp strong{font-size:10px;line-height:11px}
+.survival.compact.portrait #hud .vitals .psy{height:11px;margin:1px 0 0 4px}
+.survival.compact.portrait #hud .vitals .psy strong{font-size:9.5px;line-height:9px;letter-spacing:0}
+.survival.compact.portrait #hud .vitals .xp{height:3px}
+.survival.compact.portrait #hud .vitals #state{left:4px;margin-top:1px;font-size:9.5px;line-height:12px}
+.survival.compact.portrait #hud .topRight{top:calc(var(--top) + 4px);right:var(--right);gap:6px}
+.survival.compact.portrait #hud .topRight button{width:40px;height:40px}
+
+.survival.compact.portrait #hud .hourglass{
+ top:calc(var(--top) + 64px);left:var(--left);transform:none;width:264px;min-width:0;min-height:42px;
+ padding:3px 8px 2px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:6px;row-gap:1px;text-align:left;
+ background:rgba(13,12,11,.72);border-bottom:1px solid rgba(232,226,212,.16)
+}
+.survival.compact.portrait #hud .hourglass .clockTitle{grid-column:1;grid-row:1;font-size:10.5px;letter-spacing:.08em;white-space:nowrap}
+.survival.compact.portrait #hud .hourglass .timeRow{grid-column:2;grid-row:1;justify-content:flex-start;gap:5px}
+.survival.compact.portrait #hud .hourglass .timeRow b{font-size:18px;line-height:20px}
+.survival.compact.portrait #hud .hourglass .timeRow span{font-size:10.5px}
+.survival.compact.portrait #hud .hourglass .timeRow span:before{height:.72em;margin-right:4px}
+.survival.compact.portrait #hud .hourglass #stages{grid-column:1/3;grid-row:2;margin:1px 0 0}
+.survival.compact.portrait #hud .hourglass #stages i{height:2px}
+.survival.compact.portrait #hud .hourglass #until{grid-column:1/3;grid-row:3;font-size:9.5px;line-height:12px;min-height:0}
+
+.survival.compact.portrait #hud #mapBox{top:calc(var(--top) + 64px);right:var(--right);width:88px;height:40px;padding:1px}
+.survival.compact.portrait #hud .spellTray{top:calc(var(--top) + 112px);bottom:auto;left:var(--left);min-height:40px;padding:3px 6px 3px 4px;gap:4px}
+.survival.compact.portrait #hud .spellTray .slate{width:28px;height:28px}
+.survival.compact.portrait #hud .spellTray .slate small{font-size:9px;line-height:11px}
+.survival.compact.portrait #hud .spellTray span{font-size:10px}
+.survival.compact.portrait #hud .market{top:calc(var(--top) + 112px);right:var(--right);width:88px;min-height:40px;height:40px;padding:0 2px;font-size:10.5px}
+.survival.compact.portrait #hud .market .icon{width:19px;height:19px;margin-right:1px}
+
+/* 수문장 체력 줄 — HUD 바로 아래 왼쪽 */
+.survival.compact.portrait #hud #bossHud{top:calc(var(--top) + 152px);left:var(--left);width:62%;min-width:0;padding:2px 9px 2px;background:rgba(13,12,11,.78);border-bottom:1px solid rgba(232,226,212,.16)}
+.survival.compact.portrait #hud #bossTitle{font-size:12px;letter-spacing:.06em;margin-bottom:0;line-height:1.25}
+.survival.compact.portrait #hud #bossHud .hp{height:11px}
+.survival.compact.portrait #hud #bossHud .hp strong{font-size:9px;line-height:9px}
+
+/* 레일 — 세로 화면: 호출(callout)은 한 줄 위, 나머지 알림은 한 칸 아래 */
+.survival.compact.portrait #hud #banner{top:calc(var(--top) + 156px);font-size:14.5px;letter-spacing:.1em;line-height:1.3;white-space:normal;text-align:center}
+.survival.compact.portrait #storyRibbon,
+.survival.compact.portrait #metaToast,
+.survival.compact.portrait #hud #intro,
+.survival.compact.portrait #hud #rxPop{top:calc(var(--top) + 184px)}
+.survival.compact.portrait #storyRibbon{padding:6px 12px 7px}
+.survival.compact.portrait #storyRibbon small{font-size:10px;margin-bottom:1px}
+.survival.compact.portrait #storyRibbon span{font-size:13px;line-height:1.42}
+.survival.compact.portrait #hud #intro{font-size:22px}
+.survival.compact.portrait #hud #rxPop b{font-size:17px;padding:3px 10px 4px}
+.survival.compact.portrait #hud #rxPop span{font-size:9.5px;letter-spacing:.14em}
+.survival.compact.portrait #hud #combo{display:none}
+/* 수문장이 나오면 그 체력 줄 아래로 레일을 내린다 */
+.survival.compact.portrait:has(#bossHud:not([hidden])) #hud #banner{top:calc(var(--top) + 186px)}
+.survival.compact.portrait:has(#bossHud:not([hidden])) #storyRibbon,
+.survival.compact.portrait:has(#bossHud:not([hidden])) #metaToast,
+.survival.compact.portrait:has(#bossHud:not([hidden])) #hud #intro,
+.survival.compact.portrait:has(#bossHud:not([hidden])) #hud #rxPop{top:calc(var(--top) + 210px)}
+
+/* ── ③ 룬 프리셋 · 각성 짝 표시 ──────────────────────────────────── */
+.runePresets{display:flex;gap:6px;margin:0 0 8px}
+.runePresets .rp{flex:1;display:flex;gap:3px;min-width:0}
+.runePresets .rp>button:first-child{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;padding:4px 4px 3px;background:rgba(27,25,22,.72);border:1px solid var(--ta-line);border-radius:0;color:var(--ta-dim);box-shadow:none;line-height:1.25}
+.runePresets .rp>button:first-child b{font:400 12px/1.2 var(--gothic);letter-spacing:.06em;color:var(--ta-dim)}
+.runePresets .rp>button:first-child small{font:400 10px/1.2 var(--gothic);letter-spacing:.02em;color:var(--ta-ash)}
+.runePresets .rp.active>button:first-child{border-color:var(--ta-red);background:rgba(178,58,44,.1)}
+.runePresets .rp.active>button:first-child b{color:var(--ta-bone)}
+.runePresets .rp.active>button:first-child small{color:#d9614a}
+.runePresets .rp.empty>button:first-child{border-style:dashed}
+.runePresets .rp>button+button{flex:none;width:36px;min-height:40px;padding:0;font:400 10.5px/1.1 var(--gothic);letter-spacing:0;background:none;border:1px solid var(--ta-line);border-radius:0;color:var(--ta-ash);box-shadow:none}
+.runePresets .rp>button+button:hover{border-color:var(--ta-line3);filter:none;color:var(--ta-bone)}
+#panel .window .stoneGrid button.awakePair{border-color:rgba(178,58,44,.62)}
+#panel .window .stoneGrid .awakeTag{font:400 9px/1.2 var(--gothic);font-style:normal;letter-spacing:.02em;color:var(--ta-red-text)}
+#panel .window .stoneGrid .awakeTag.on{color:var(--ta-bone);background:var(--ta-red);padding:0 3px}
+#panel .window .fittings .icon.awakeFit{border-color:var(--ta-red);box-shadow:inset 0 -2px 0 var(--ta-red)}
+
+/* ── ④ 장비 비교 배지 · 일괄 분해 ────────────────────────────────── */
+#panel .window .item .cmp{position:absolute;top:1px;right:2px;padding:0 3px;font:400 9.5px/12px Georgia,var(--gothic);letter-spacing:0;border:0;background:rgba(13,12,11,.82);border-radius:0;pointer-events:none;z-index:2}
+#panel .window .item .cmp.up{color:#a9cdb0}
+#panel .window .item .cmp.down{color:#d99a8e}
+#panel .window .item .cmp.eq{color:var(--ta-ash)}
+#panel .window .item .cmp:empty{display:none}
+.compact #panel .window .item .cmp{font-size:8.5px;line-height:11px;top:0;right:1px;padding:0 2px}
+.salvageNote{font-size:13.5px;line-height:1.6;color:var(--ta-bone)}
+.salvageNote b{color:var(--ta-red-text);font-weight:400}
+.salvageOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
+#panel .window .salvageTier{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 8px;background:rgba(27,25,22,.72);border:1px solid var(--ta-line3);border-radius:0;box-shadow:none;color:var(--ta-bone)}
+#panel .window .salvageTier b{font:400 14px/1.25 var(--gothic);letter-spacing:.06em}
+#panel .window .salvageTier small{font:400 11.5px/1.3 var(--gothic);color:var(--ta-ash)}
+#panel .window .salvageTier:not(:disabled):hover{border-color:var(--ta-red);filter:none;background:rgba(178,58,44,.1)}
+#panel .window .salvageTier:disabled{opacity:.38;filter:grayscale(1)}
+.compact .salvageOpts{gap:6px}
+.compact #panel .window .salvageTier{min-height:50px;padding:4px 5px}
+.compact #panel .window .salvageTier b{font-size:12.5px}
+.compact #panel .window .salvageTier small{font-size:10.5px}

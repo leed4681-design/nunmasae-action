@@ -880,10 +880,48 @@ const mok43=(()=>{
   }
   land45.contact(x,y+1,w,h,b)
  }
+ // v4.6.1 — 적·정예·수문장이 바닥과 분리되어 또렷하게 읽히도록 하는 먹빛 윤곽.
+ // 자세(plate)마다 등급별로 한 번만 구워 두고, 매 프레임은 그려 넣기만 한다.
+ const rims=new WeakMap();
+ function rimFor(p,role){
+  let m=rims.get(p);if(!m){m=[];rims.set(p,m)}
+  if(m[role])return m[role];
+  const mask=shadeFor(p),q=mask.width/3,pW=p.width,pH=p.height,m0=Math.max(pW,pH);
+  const boss=role===3,elite=role===1;
+  const halo=Math.max(2.2,m0*(boss ? .018 : elite ? .021 : .022));
+  const hot=boss ? halo*.52 : elite ? halo*.56 : 0;
+  const bone=boss ? hot*.46 : elite ? hot*.4 : halo*.46;
+  const pad=Math.ceil(halo+3),TAU2=Math.PI*2;
+  const sil=canvas2(pW,pH),sg=sil.getContext('2d');
+  const paint=color=>{sg.globalCompositeOperation='source-over';sg.clearRect(0,0,pW,pH);sg.drawImage(mask,0,0,q,mask.height,0,0,pW,pH);sg.globalCompositeOperation='source-in';sg.fillStyle=color;sg.fillRect(0,0,pW,pH);return sil};
+  const rim=canvas2(pW+pad*2,pH+pad*2),g=rim.getContext('2d');
+  const stamp=(r,steps,alpha,color,blur)=>{
+   paint(color);g.save();g.globalAlpha=alpha;
+   if(blur){g.shadowColor=color;g.shadowBlur=blur}
+   for(let j=0;j<steps;j++){const a=j/steps*TAU2;g.drawImage(sil,pad+Math.cos(a)*r,pad+Math.sin(a)*r)}
+   g.restore()
+  };
+  // ① 먹빛 한 겹 — 밝은 돌·한지 바닥 위에서 형체를 잡아 준다.
+  stamp(halo,boss?20:16,boss ? .62 : elite ? .56 : .60,'#0a0908',0);
+  // ② 평적은 흐린 뼛빛, 정예·수문장은 주홍 윤곽(수문장은 주홍 안쪽에 뼛빛 한 줄 더).
+  if(hot>0)stamp(hot,boss?16:12,boss ? .54 : elite ? .50 : .50,boss?'#a83226':'#a83226',boss?3.5:1.5);
+  if(bone>0)stamp(bone,12,boss ? .70 : elite ? .28 : .44,boss?'#f3ead8':'#dfe5e0',0);
+  const out={cv:rim,pad};m[role]=out;return out
+ }
  function mob(k,i,x,y,w,h,flip,boss,elite,anchor=.977,hurt=0){
-  const p=plate(k,i,source(k,i),boss?3:elite?1:0);
+  const role=boss?3:elite?1:0;
+  const p=plate(k,i,source(k,i),role);
   if(anchor===.977)anchor=soles.get(p)??anchor;
   c.save();c.translate(x,y);if(flip)c.scale(-1,1);
+  // v4.6.1 — 수문장은 발밑에 옅은 주홍·아이보리 바닥 고리를 둘러 한눈에 구분한다.
+  if(boss&&c.globalAlpha>.6&&w>90){
+   c.save();c.globalAlpha*=.92;
+   ring(0,6,w*.47,G.t*.24,.5,RED,1.05);
+   ring(0,6,w*.52,-G.t*.17,.42,PAPER,.8);
+   c.restore()
+  }
+  const rf=rimFor(p,role),sx=w/p.width,sy=h/p.height;
+  c.drawImage(rf.cv,-w/2-rf.pad*sx,-h*anchor-rf.pad*sy,(p.width+rf.pad*2)*sx,(p.height+rf.pad*2)*sy);
   c.drawImage(p,-w/2,-h*anchor,w,h);
   if(hurt>0){
    const b=shadeFor(p),q=b.width/3,u=lim(1-hurt/.125),op=c.globalAlpha*(boss?.77:elite?.85:1);

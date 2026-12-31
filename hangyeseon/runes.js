@@ -19,6 +19,9 @@ function initStones(s){
   return row
  });
  s.pouches??=0;s.foundStones??=0;s.eliteStones??=[];s.runeLog??=[];s.newStones??=[];
+ // v4.6.1 — 룬 프리셋 3칸(기존 저장에는 없음 · 비어 있음으로 이전)
+ const rp=s.runePresets;
+ s.runePresets=[0,1,2].map(k=>Array.isArray(rp?.[k])&&rp[k].length===4?rp[k].map(r=>Array.isArray(r)?r.filter(i=>Number.isInteger(i)&&sigils[i]).slice(0,2):[]):null);
 }
 function rollStone(source){
  const table=sigils.map((_,i)=>i).filter(i=>gradeOf(i)<3);

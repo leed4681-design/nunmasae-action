@@ -34,6 +34,26 @@ function fieldBook(){
  '<h3>거점과 기술 룬</h3><p>상인(M)을 누르면 거점으로 돌아가 거래합니다. 전투 중에는 거래할 수 없습니다. 룬(U)에서 기술마다 두 개씩 새길 수 있습니다. 정예·수문장·봉인함마다 룬이 하나씩 떨어집니다. 보라색은 처음 보는 룬, 청록색은 가지고 있는 룬입니다. 룬 주머니는 별철 10개입니다. 같은 룬을 주우면 ★3까지 강해지며 자유롭게 옮겨 꽂을 수 있습니다.</p>'+
  '<p class="muted">누적 점화 '+S.lit+'회　·　환영 처치 '+S.shades+'　·　장비 뽑기 '+S.draws+'회　·　룬 주머니 '+S.pouches+'개</p></div>','middle')
 }
+function chantOfRune(i){for(let c=0;c<chants.length;c++)if(chants[c][2]===i)return c;return -1}
+// v4.6.1 — 룬 프리셋 3칸 (현재 4×2 구성을 저장하고 한 번에 교체)
+function runePresetList(){
+ const cur=Array.isArray(S.runePresets)?S.runePresets:[];
+ S.runePresets=[0,1,2].map(k=>Array.isArray(cur[k])&&cur[k].length===4?cur[k].map(r=>Array.isArray(r)?r.slice(0,2):[]):null);
+ return S.runePresets
+}
+function runePresetSame(p){return !!p&&p.every((r,k)=>Array.isArray(r)&&r.length===S.runes[k].length&&r.every((v,j)=>v===S.runes[k][j]))}
+function runePresetSave(i){
+ const P=runePresetList();P[i]=S.runes.map(r=>r.slice());
+ if(typeof save==='function')save();
+ sound.play('forge');say('프리셋 '+(i+1)+'에 저장');if(modal==='runes')runePanel()
+}
+function runePresetUse(i){
+ const P=runePresetList(),p=P[i];
+ if(!p||!p.length)return runePresetSave(i);
+ S.runes=[0,1,2,3].map(k=>(p[k]||[]).slice(0,2));
+ if(typeof R!=='undefined'&&R&&typeof evolveAll==='function')evolveAll();
+ markSockets();save();sound.play('forge');say('프리셋 '+(i+1)+' 적용');if(modal==='runes')runePanel()
+}
 function runePanel(){
  const priorScroll=modal==='runes'?panel.querySelector('.stoneGrid')?.scrollTop:null;
  if(modal!=='runes'){runeFrom=modal;runeSkill=0;runeChoice=modal==='trader'&&pouchResult?pouchResult.i:(S.newStones.at(-1)??S.runes[0][0]??0)}
@@ -44,22 +64,32 @@ function runePanel(){
  }
  let acts=contains?'룬 빼기':who>=0?'옮겨 꽂기':'룬 꽂기';
  const full=current.length>=2&&!contains;
+ const live=c=>c>=0&&typeof R!=='undefined'&&R&&R.spells[c]>0;
+ const fit=r=>{const c=chantOfRune(r);return live(c)?icon('runes',r).replace('class="icon"','class="icon awakeFit"'):icon('runes',r)};
  const form='<div class="skillList">'+H.moves.map((m,k)=>{
   let c=S.runes[k];
   return button('socket'+k,icon('skills',S.id*4+k)+'<span><strong>'+m[0]+'</strong><small>'+fmtS(m[1]*(1-A.cdr/100)*runeCD(c))+'</small></span>'+
-   '<div class="fittings">'+[0,1].map(p=>c[p]==null?'<em>＋</em>':icon('runes',c[p])).join('')+'</div>',runeSkill===k?'chosen':'')
+   '<div class="fittings">'+[0,1].map(p=>c[p]==null?'<em>＋</em>':fit(c[p])).join('')+'</div>',runeSkill===k?'chosen':'')
  }).join('')+'</div>';
  const grid='<div class="stoneGrid">'+sigils.map(([n],i)=>{
-  const j=S.runes.findIndex(x=>x.includes(i)),level=gradeOf(i);
-  const flag=(j>=0?'<small>'+(j+1)+'</small>':'')+(S.newStones.includes(i)?'<b class="dot"></b>':'');
-  return button('stone'+i,icon('runes',i)+'<span>'+n+'<em>'+(level?starLabel(level):'미발견')+'</em></span>'+flag,
-   (level?'rank'+level:'locked')+(i===runeChoice?' chosen':'')+(j===runeSkill?' inscribed':''))
+  const j=S.runes.findIndex(x=>x.includes(i)),level=gradeOf(i),c=chantOfRune(i),on=live(c)&&j>=0;
+  const flag=(j>=0?'<small>'+(j+1)+'</small>':'')+(S.newStones.includes(i)?'<b class="dot" title="새 룬"></b>':'');
+  const tag=on?'<i class="awakeTag'+(R.awake[c]?' on':'')+'">'+(R.awake[c]?'각성됨':'각성 짝')+'</i>':'';
+  return button('stone'+i,icon('runes',i)+'<span>'+n+'<em>'+(level?starLabel(level):'미발견')+'</em>'+tag+'</span>'+flag,
+   (level?'rank'+level:'locked')+(i===runeChoice?' chosen':'')+(j===runeSkill?' inscribed':'')+(on?' awakePair':''))
  }).join('')+'</div>';
  const actionHTML=locked?'<aside class="hintLock">획득 전</aside>':full?'<div class="swap"><small>교체할 룬 선택</small>'+current.map((n,j)=>button('swap'+j,sigils[n][0])).join('')+'</div>':button('inscribe',acts,contains?'':'primary');
- const caption=locked?stoneHint(runeChoice):(who>=0?H.moves[who][0]+'에 장착':'미장착')+'　·　'+(rank===3?'최고 단계':'같은 룬 획득 시 '+starLabel(rank+1));
+ const c0=chantOfRune(runeChoice);
+ const chantNote=locked||c0<0?'':'　·　'+(live(c0)?(R.awake[c0]?chants[c0][0]+' 각성 완료':chants[c0][0]+' 각성 조건') :chants[c0][0]+' 각성 짝 룬');
+ const caption=locked?stoneHint(runeChoice):(who>=0?H.moves[who][0]+'에 장착':'미장착')+'　·　'+(rank===3?'최고 단계':'같은 룬 획득 시 '+starLabel(rank+1))+chantNote;
  const detail='<div class="runeDetail '+(locked?'locked':'rank'+rank)+'">'+icon('runes',runeChoice)+'<div><h3>'+chosen[0]+(locked?'':' '+starLabel(rank))+' · '+chosen[1]+'</h3><p>'+runeText(runeChoice)+'</p><small>'+caption+'</small></div>'+actionHTML+'</div>';
+ const presets=runePresetList();
+ const presetHTML='<div class="runePresets" role="group" aria-label="룬 프리셋">'+presets.map((p,i)=>{
+  const on=runePresetSame(p),n=p?p.reduce((a,r)=>a+r.length,0):0;
+  return '<div class="rp'+(on?' active':'')+(p?'':' empty')+'">'+button('preset'+i,'<b>프리셋 '+(i+1)+'</b><small>'+(p?(on?'사용 중 · ':'')+n+'룬':'비어 있음')+'</small>')+(p?button('presetSave'+i,'저장'):'')+'</div>'
+ }).join('')+'</div>';
  const closeTo={bag:'bagBack',pause:'pause',trader:'shopBack'}[runeFrom]||'close';
- show('runes','<header><h2>기술 룬</h2><small>발견 '+S.stars.filter(Boolean).length+' / '+sigils.length+'　·　기술당 2칸</small>'+closeButton(closeTo)+'</header><div class="runeLayout">'+form+grid+'</div>'+detail,'runeWindow');
+ show('runes','<header><h2>기술 룬</h2><small>발견 '+S.stars.filter(Boolean).length+' / '+sigils.length+'　·　기술당 2칸</small>'+closeButton(closeTo)+'</header>'+presetHTML+'<div class="runeLayout">'+form+grid+'</div>'+detail,'runeWindow');
  const gridEl=panel.querySelector('.stoneGrid');
  if(priorScroll!=null)gridEl.scrollTop=priorScroll;
  else if(runeChoice>=16)gridEl.scrollTop=gridEl.scrollHeight
@@ -115,6 +145,8 @@ function campAction(a){
  else if(/^stone\d+$/.test(a)){runeChoice=+a.slice(5);runePanel()}
  else if(a==='inscribe')inscribe();
  else if(/^swap\d$/.test(a))inscribe(+a.at(-1));
+ else if(/^presetSave\d$/.test(a))runePresetSave(+a.at(-1));
+ else if(/^preset\d$/.test(a))runePresetUse(+a.at(-1));
  else return false;
  return true
 }

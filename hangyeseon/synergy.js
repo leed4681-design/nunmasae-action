@@ -105,19 +105,28 @@ function synTick(e,dt){
 }
 
 // ── 반응 호출 ───────────────────────────────────────────────────────────────
-let synPopTimer=0;
+let synPopTimer=0,synRailWait=null;
+function synPopShow(def,echo){
+ const el=document.getElementById('rxPop');if(!el)return;
+ el.style.setProperty('--rx',def.color);
+ el.innerHTML='<b>'+def.name+(echo?' <em>메아리</em>':'')+'</b><span>'+def.a+' + '+def.b+'</span>';
+ el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ clearTimeout(synPopTimer);synPopTimer=setTimeout(()=>el.classList.remove('show'),1100);
+}
 function synCallout(def,echo){
  if(typeof G==='undefined'||!G)return;
  G.rxT=1.05;G.rxSeq=(G.rxSeq||0)+1;
  G.rxName=def.name;G.rxColor=def.color;
  if(!echo&&typeof sound!=='undefined'&&sound.play)sound.play([ 'fire','heavy','blade','heavy','whisper','inscribe' ][def.id]);
- try{
-  const el=document.getElementById('rxPop');if(!el)return;
-  el.style.setProperty('--rx',def.color);
-  el.innerHTML='<b>'+def.name+(echo?' <em>메아리</em>':'')+'</b><span>'+def.a+' + '+def.b+'</span>';
-  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
-  clearTimeout(synPopTimer);synPopTimer=setTimeout(()=>el.classList.remove('show'),1120);
- }catch(e){}
+ // v4.6.1 — 반응 호출도 상단 안전 띠의 한 칸. 다른 알림이 떠 있으면 가장 최근 것만 기다렸다 띄운다.
+ if(typeof railBusy==='function'&&railBusy('rx')){synRailWait={def,echo};return}
+ synPopShow(def,echo);
+ if(typeof railClaim==='function')railClaim('rx',1120);
+}
+function synRailFlush(){
+ if(!synRailWait||typeof railBusy!=='function'||railBusy('rx'))return;
+ const {def,echo}=synRailWait;synRailWait=null;
+ synPopShow(def,echo);railClaim('rx',1120);
 }
 function synReact(e,id,opts={}){
  if(!R||!G)return;

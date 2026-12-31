@@ -18,7 +18,7 @@ function title(){
  '<div class="titleActions">'+button('heroes','<i>◆</i> 심연 서바이벌 <i>◆</i>','primary journey')+
  button('storyMap','던전 지도<em>여섯 구역</em>','titleMap')+
  '<div class="titleSub">'+button('expedition','원정 모드','bare')+'<em></em>'+button('catalog4','밤의 도감','bare')+'<em></em>'+button('records','기록','bare')+'<em></em>'+button('config','환경 설정','bare')+'</div></div></div>'+
- '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.6.0</div>'
+ '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.6.1</div>'
 }
 const MS_MARK=['一','二','三','四'];
 function heroStats(h){
@@ -140,8 +140,14 @@ function perkPanel(){
  }).join('')+'</div><p class="muted">한 가지 특성을 고르세요. 남은 선택 '+S.pending+'회</p>','summary perkBox')
 }
 function pickPerk(i){S.perks.push(perkChoices[i]);S.pending--;delete S.choices;recalc();save();hide();if(S.pending&&!modal)perkPanel();sound.play('level')}
+const MAIN_STAT=['atk','hp','crit','haste'];
 function itemButton(it,i,equip=false){
- return button((equip?'gear':'bag')+i,(it?icon(...equipImage(it))+(it.up?'<small>+'+it.up+'</small>':''):'')+(equip?'<span>'+slots[i]+'</span>':''),
+ let cmp='';
+ if(!equip&&it){
+  const cur=S.gear[it.slot],key=MAIN_STAT[it.slot]||Object.keys(it.stats)[0],d=(it.stats[key]||0)-(cur?.stats[key]||0);
+  cmp='<b class="cmp '+(d>0?'up':d<0?'down':'eq')+'" aria-label="장착 대비 '+attrs[key]+'">'+(d>0?'▲ +'+stat(key,d):d<0?'▼ −'+stat(key,-d):cur?'＝':'')+'</b>'
+ }
+ return button((equip?'gear':'bag')+i,(it?icon(...equipImage(it))+(it.up?'<small>+'+it.up+'</small>':''):'')+(equip?'<span>'+slots[i]+'</span>':'')+cmp,
  'item '+(equip?'equipped ':'')+(it&&it===selected?'active ':'')+(it?'grade'+it.grade:'empty')).replace('type="button"','type="button" aria-label="'+(it?it.name:slots[i])+'"')
 }
 function compare(it){
@@ -168,7 +174,7 @@ function inventory(open=false){
  '<div class="inventory"><section><div class="gear">'+S.gear.map((it,i)=>itemButton(it,i,true)).join('')+'</div>'+
  '<div class="sheet"><span>공격 '+A.atk+'</span><span>생명 '+A.hp+'</span><span>치명 '+A.crit+'%</span>'+button('sheet','능력치','inline')+'</div>'+
  '<div class="bagGrid" id="bagGrid">'+S.bag.map((it,i)=>itemButton(it,i)).join('')+'<i></i>'.repeat(Math.max(0,12-S.bag.length))+'</div>'+
- '<div class="bagTools">'+button('sort','등급순 정렬','inline')+(R&&S.archive?.length?button('reserve','보관함 '+S.archive.length,'inline'):'')+button('salvage','일반 일괄 분해','inline')+'</div></section><section class="itemSide">'+compare(selected)+'</section></div>';
+ '<div class="bagTools">'+button('sort','등급순 정렬','inline')+(R&&S.archive?.length?button('reserve','보관함 '+S.archive.length,'inline'):'')+button('salvage','일괄 분해','inline')+'</div></section><section class="itemSide">'+compare(selected)+'</section></div>';
  show('bag',text,'bagWindow');$('bagGrid').scrollTop=old
 }
 function sheet(){
@@ -178,8 +184,22 @@ function manage(act){
  let it=selected,i=S.bag.indexOf(it);
  if(act==='sort')S.bag.sort((a,b)=>b.grade-a.grade||b.lv-a.lv);
  if(act==='salvage'){
-  const count=S.bag.filter(i=>!i.grade&&!i.up).length;if(!count)return say('미강화 일반 장비가 없습니다.');
-  return show('confirm',head('일괄 분해','bagBack')+'<p>가방의 미강화 일반 장비 '+count+'개를 분해해 별철 '+count*2+'개를 얻습니다.</p>'+button('allScrap','분해','primary wide'),'middle')
+  // v4.6.1 — 등급 구간별 일괄 분해: 장착·전설·세트·강화(+)·재련 보존 장비는 절대 건드리지 않는다.
+  const count=max=>S.bag.filter(i=>i.grade<=max&&!i.up&&!i.keep&&i.setId==null);
+  const opt=(code,max,label)=>{
+   const list=count(max),ore=list.reduce((a,i)=>a+dismantleValue(i),0);
+   return '<button type="button" class="salvageTier" data-do="'+code+'"'+(list.length?'':' disabled')+'><b>'+label+'</b><small>'+list.length+'개 분해 · 별철 +'+ore+'</small></button>'
+  };
+  return show('confirm',head('일괄 분해','bagBack')+'<p class="salvageNote">가방에서 고른 등급 <b>이하</b>의 장비를 한 번에 분해합니다. 장착 장비 · 전설 · 세트 · 강화(+) · 재련 보존 장비는 제외합니다.</p>'+
+   '<div class="salvageOpts">'+opt('salvageDo1',1,'일반 · 마법 이하')+opt('salvageDo2',2,'희귀 이하')+'</div>'+
+   '<p class="muted">분해한 장비는 되돌릴 수 없습니다.</p><div class="pair">'+button('bagBack','취소')+'</div>','middle')
+ }
+ if(act==='salvageDo1'||act==='salvageDo2'){
+  const max=act==='salvageDo1'?1:2,out=S.bag.filter(i=>i.grade<=max&&!i.up&&!i.keep&&i.setId==null);
+  if(!out.length)return say('분해할 장비가 없습니다.');
+  let ore=0;for(const o of out)ore+=dismantleValue(o);
+  S.bag=S.bag.filter(i=>!out.includes(i));S.ore+=ore;selected=S.bag[0]||S.gear.find(Boolean)||null;
+  sound.play('forge');say(out.length+'개 분해 · 별철 +'+ore)
  }
  if(act==='allScrap'){S.bag=S.bag.filter(i=>{if(!i.grade&&!i.up){S.ore+=2;return false}return true});selected=S.bag[0]||null;sound.play('forge')}
  if(it){
@@ -220,6 +240,7 @@ function buildHUD(){
  '<em id="cd'+i+'"></em><b>'+kb[i]+'</b><span id="cmdName'+i+'">'+n+'</span></button>').join('')+'</div>'+
  '<div id="hint"></div><div id="storyTracker" hidden></div>';
  $('stick').classList.toggle('floating',opts.floating);
+ if(typeof railIntroReset==='function')railIntroReset();
  lastHud=0;markSockets();updateHUD()
 }
 function minimap(){
@@ -248,7 +269,7 @@ function updateHUD(){
  $('perkHint').hidden=!S.pending;set('perkHint','특성 선택 +'+S.pending);
  set('banner',G.callT?G.callout:'');set('combatTxt',G.skillT?G.skillName:'');
  set('combo',G.comboT&&G.combo>2?G.combo+' 연속 처치':'');
- set('intro',G.intro>0&&G.t<2.6?'제'+(S.zone<3?1:2)+'막　·　'+Z.land:'');
+ set('intro',G.intro>0&&G.t<2.6&&typeof railIntro==='function'?railIntro('제'+(S.zone<3?1:2)+'막　·　'+Z.land):'');
  if(opts.tips&&G.t<8&&S.zone===0&&S.step===0)set('hint',small?(opts.floating?'왼쪽 아래를 밀어 이동  ·  공격은 길게':'조이스틱으로 이동  ·  공격은 길게'):'목표 클릭 또는 Tab으로 출발　·　U 룬　·　B 점화　·　M 상인');
  else set('hint',!savedOK?'저장 공간에 접근할 수 없습니다.':G.cleared?'전리품을 챙기고 위쪽 목표를 누르세요':'');
  if(!G.active&&G.drops.some(isStone))set('hint','룬 발견  ·  이름표 또는 줍기를 누르세요');
@@ -299,7 +320,7 @@ function action(a){
  case 'bagBack':inventory();break;
  case 'sheet':sheet();break;
  case 'forge':forgeView=true;inventory();break;
- case 'salvage':case 'allScrap':case 'equip':case 'unequip':case 'scrap':case 'doScrap':case 'sort':case 'reroll':case 'upgrade':manage(a);break;
+ case 'salvage':case 'allScrap':case 'salvageDo1':case 'salvageDo2':case 'equip':case 'unequip':case 'scrap':case 'doScrap':case 'sort':case 'reroll':case 'upgrade':manage(a);break;
  case 'space':inventory(true);break;
  case 'recycle':show('recycle',head('남은 장비 분해')+'<p>전설 '+G.drops.filter(d=>!isStone(d)&&d.it.grade===3).length+'개를 포함해 바닥 장비 '+G.drops.length+'개를 모두 분해합니다. 가방 속 장비는 유지됩니다.</p>'+button('finishRecycle','분해 확정 후 이동','primary wide'),'middle');break;
  case 'finishRecycle':for(const d of G.drops)if(isStone(d))stoneEvent(d.stone,d.origin);else S.ore+=dismantleValue(d.it);G.drops=[];nextZone();break;

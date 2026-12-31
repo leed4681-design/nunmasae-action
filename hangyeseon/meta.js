@@ -272,11 +272,14 @@ function metaPumpToast(){
  metaToastBusy=true;
  // 카드 선택·특성 선택·성소 창을 가리지 않도록 패널이 열려 있는 동안은 미룬다.
  if(typeof modal!=='undefined'&&modal){setTimeout(metaPumpToast,700);return}
+ // v4.6.1 — 상단 안전 띠의 한 칸. 다른 알림이 떠 있는 동안은 비켜 기다린다.
+ if(typeof railBusy==='function'&&railBusy('meta')){setTimeout(metaPumpToast,280);return}
  let html=metaToastQ.shift();
  if(metaToastQ.length>2){html+=' 외 '+(metaToastQ.length)+'개';metaToastQ.length=0}
+ if(typeof railClaim==='function')railClaim('meta',1900+200);
  n.innerHTML=html;n.classList.add('show');
  if(typeof sound!=='undefined'&&sound&&sound.play)sound.play('rune');
- setTimeout(()=>{n.classList.remove('show');setTimeout(metaPumpToast,320)},2500);
+ setTimeout(()=>{n.classList.remove('show');setTimeout(metaPumpToast,220)},1900);
 }
 function metaToastAch(a,k){
  metaToastText('<b>업적 달성</b>'+a.name+(a.stages.length>1?' <em>'+(k+1)+'/'+a.stages.length+'</em>':''));
