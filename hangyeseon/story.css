@@ -262,3 +262,68 @@
  .mapHeroBar{margin:0 0 6px;padding-bottom:5px}
  .mapNode:not(:last-child){margin-bottom:5px}
 }
+
+/* ── v4.2.2 · 연대기: 시점 카드 · 4인 엔딩 수집 · 인연(교차 조우 18장면) ── */
+.cxAnchor{margin:0 0 10px;padding:10px 14px 11px;border:1px solid #4a3c2a;border-left:2px solid #8a6c3c;background:#12110fcc}
+.cxAnchor small{display:block;margin-bottom:5px;font:700 11px var(--gothic);letter-spacing:.14em;color:#c9b48d}
+.cxAnchor p{margin:0;font:500 13.5px/1.75 var(--serif);color:#ddd5c3;letter-spacing:.01em}
+.cxEndingBar{margin:0 0 10px;padding:10px 14px;border:1px solid #3c3226;background:#10100e88}
+.cxEndingHead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.cxEndingHead b{font:700 14.5px var(--serif);color:#f0dcb6;letter-spacing:.06em}
+.cxEndingHead span{font:600 12px Georgia,serif;color:#c9b48d}
+.cxSeals{display:flex;gap:7px}
+.cxSeals i{width:27px;height:27px;display:grid;place-items:center;font:700 13px var(--serif);font-style:normal;color:#6c6457;border:1px solid #463c30;background:none}
+.cxSeals i.on{color:#f4eee2;background:#b23a2c;border-color:#b23a2c}
+.cxEndingNote{margin:8px 0 0;font-size:12px;color:#918a7c;line-height:1.55}
+.cxEndingNote b{color:#d9b3a6;font-weight:600}
+.cxTrueOpen{margin-top:9px;padding-top:9px;border-top:1px solid #3c3226}
+.cxTrueOpen small{display:block;font:700 11px var(--gothic);letter-spacing:.16em;color:#d9b3a6}
+.cxTrueOpen p{margin:3px 0 8px;font:500 13px/1.65 var(--serif);color:#ddd5c3}
+.bondList{display:flex;flex-direction:column;gap:8px}
+.bondCard{border:1px solid #3c3226;background:#10100e88;padding:10px 12px}
+.bondHead{display:flex;align-items:center;gap:10px}
+.bondFaces{display:flex;gap:3px;flex:none}
+.bondFaces .heroChipFace{width:26px;height:26px;border-radius:0}
+.bondTitle{flex:1;min-width:0}
+.bondTitle b{display:block;font:700 15px var(--serif);color:#f0dcb6;letter-spacing:.05em}
+.bondTitle small{display:block;margin-top:2px;font:500 11px var(--gothic);color:#918a7c;letter-spacing:.01em;line-height:1.45}
+.bondTitle small em{font-style:normal;color:#d9b3a6}
+.bondRank{flex:none;font:600 11.5px Georgia,serif;color:#918a7c;letter-spacing:.06em}
+.bondActs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.bondAct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:0;padding:8px 9px 9px;border:1px solid #3c3226;background:#15130f99;border-radius:0;box-shadow:none;color:#c4bcaa;font-family:var(--gothic);font-weight:500;letter-spacing:.01em;white-space:normal}
+.bondAct b{font:700 11.5px var(--serif);color:#918a7c;letter-spacing:.08em}
+.bondAct span{font:500 12.5px/1.4 var(--serif);color:#c4bcaa}
+.bondAct em{font:600 10.5px var(--gothic);font-style:normal;color:#6c6559;letter-spacing:.04em;margin-top:1px}
+.bondAct.done{border-color:#5a5040}
+.bondAct.done em{color:#918a7c}
+.bondAct.open{border-color:#b23a2c;background:#b23a2c14}
+.bondAct.open span{color:#e8e2d4}
+.bondAct.open em{color:#d9b3a6}
+.bondAct.locked{border-style:dashed;border-color:#2c261e;background:none}
+.bondAct.locked span{color:#524b40}
+.bondAct.locked em{color:#6c6559;white-space:normal}
+/* 교차 조우 장면 창 */
+.bondWindow{width:min(600px,94vw)}
+.bondLead{margin:2px 0 12px;font:500 15px/1.7 var(--serif);color:#b9ab93;text-align:center;letter-spacing:.01em}
+.bondChoices{display:grid;gap:8px;margin:0 0 12px}
+.bondChoice{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:0;padding:11px 14px 12px;background:#15120ed9;border:1px solid #4d3f2d;border-radius:0;box-shadow:none}
+.bondChoice b{font:700 15.5px/1.5 var(--serif);color:#f6e3bd;letter-spacing:.01em}
+.bondChoice em{font:600 12px var(--gothic);font-style:normal;color:#d9b3a6;letter-spacing:.02em}
+.bondAfter{margin:6px 0 12px;font:500 16px/1.8 var(--serif);color:#e9dcc3;letter-spacing:.01em;text-align:center}
+.bondGain{margin:0 0 14px;text-align:center;font:600 12.5px var(--gothic);color:#c4bcaa;letter-spacing:.03em}
+.bondGain b{font-family:var(--serif);color:#e8e2d4;letter-spacing:.06em}
+.bondBeat p{min-height:0}
+.storyTrueLine{margin:8px 0 0;font:600 12.5px var(--gothic);color:#d9b3a6;letter-spacing:.03em}
+.compact .bondActs{gap:5px}
+.compact .bondAct{padding:7px 8px 8px}
+.compact .bondAct span{font-size:11.5px}
+.portrait .bondAct{padding:7px 7px 8px}
+.portrait .bondAct span{font-size:11.5px}
+.portrait .bondHead{gap:7px}
+.portrait .bondTitle small{font-size:10.5px}
+@media(orientation:landscape) and (max-height:525px){
+ .bondLead{display:none}
+ .bondChoice{padding:7px 12px 8px}
+ .bondChoice b{font-size:14px}
+ .bondAfter{font-size:14px;margin:2px 0 8px}
+}

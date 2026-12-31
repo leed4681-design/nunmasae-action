@@ -978,3 +978,56 @@ body:not(.compact) #hud #hint{font-size:12px;padding:4px 12px}
 .compact #panel .window.draftWindow footer small{letter-spacing:0}
 .compact #hud .campTools button{font-size:11px}
 .portrait #screen.title .titleSub button{font-size:13px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEME A · v4.2.2 — 시점 카드 · 4인 엔딩 수집 · 인연(교차 조우 18장면)
+   무광 먹빛 · 한지 글자 · 주홍 인장 한 곳 · 각진 모서리 · 금빛·발광 없음
+   ══════════════════════════════════════════════════════════════════════ */
+#panel .window .cxAnchor{border:1px solid var(--ta-line);border-left:1px solid var(--ta-line3);background:rgba(20,19,17,.86);border-radius:0}
+#panel .window .cxAnchor small{display:flex;align-items:center;gap:8px;font-family:var(--gothic);font-weight:400;letter-spacing:.22em;color:var(--ta-ash)}
+#panel .window .cxAnchor small:before{content:'';width:5px;height:5px;background:var(--ta-red);flex:none}
+#panel .window .cxAnchor p{font-family:var(--serif);font-weight:400;color:#ddd5c3;letter-spacing:.02em}
+#panel .window .cxEndingBar{border:1px solid var(--ta-line);background:rgba(20,19,17,.6)}
+#panel .window .cxEndingHead b{font-family:var(--serif);font-weight:400;letter-spacing:.12em;color:var(--ta-bone)}
+#panel .window .cxEndingHead span{font-family:Georgia,serif;font-weight:400;color:var(--ta-ash)}
+#panel .window .cxSeals i{border:1px solid var(--ta-line3);color:var(--ta-ashd);font-family:var(--serif);font-weight:400;border-radius:0}
+#panel .window .cxSeals i.on{background:var(--ta-red);border-color:var(--ta-red);color:#f4eee2}
+#panel .window .cxEndingNote{color:var(--ta-ash);letter-spacing:.02em}
+#panel .window .cxEndingNote b{color:var(--ta-red-text);font-weight:400}
+#panel .window .cxTrueOpen{border-top:1px solid var(--ta-line2)}
+#panel .window .cxTrueOpen small{font-family:var(--gothic);font-weight:400;letter-spacing:.2em;color:var(--ta-red-text)}
+#panel .window .cxTrueOpen p{font-family:var(--serif);font-weight:400;color:#ddd5c3}
+#panel .window button.cxTrueBtn{background:var(--ta-red);border:1px solid var(--ta-red);color:#f6f0e4;letter-spacing:.12em;font-weight:400}
+#panel .window button.cxTrueBtn:hover{background:var(--ta-red-d);border-color:var(--ta-red-d);color:#fff7ea;filter:none}
+#panel .window .bondCard{border:1px solid var(--ta-line2);background:rgba(20,19,17,.55);border-radius:0}
+#panel .window .bondCard.on{border-color:var(--ta-line)}
+#panel .window .bondFaces .heroChipFace{border-radius:0;border-color:var(--ta-line);filter:saturate(.55)}
+#panel .window .bondTitle b{font-family:var(--serif);font-weight:400;letter-spacing:.08em;color:var(--ta-bone)}
+#panel .window .bondTitle small{font-family:var(--gothic);font-weight:400;letter-spacing:.04em;color:var(--ta-ash)}
+#panel .window .bondTitle small em{color:var(--ta-red-text)}
+#panel .window .bondRank{font-family:Georgia,serif;font-weight:400;color:var(--ta-ash);letter-spacing:.08em}
+#panel .window .bondAct,#panel .window button.bondAct{background:rgba(27,25,22,.72);border:1px solid var(--ta-line);border-radius:0;box-shadow:none;color:var(--ta-dim);font-family:var(--gothic);font-weight:400;letter-spacing:.02em}
+#panel .window .bondAct b{font-family:var(--serif);font-weight:400;letter-spacing:.1em;color:var(--ta-ash)}
+#panel .window .bondAct span{font-family:var(--serif);font-weight:400;color:var(--ta-dim);letter-spacing:.02em}
+#panel .window .bondAct em{font-family:var(--gothic);font-weight:400;color:var(--ta-ashd);letter-spacing:.08em}
+#panel .window .bondAct.done{border-color:var(--ta-line3)}
+#panel .window .bondAct.done em{color:var(--ta-ash)}
+#panel .window button.bondAct.open{border-color:var(--ta-red);background:rgba(178,58,44,.08)}
+#panel .window button.bondAct.open span{color:var(--ta-bone)}
+#panel .window button.bondAct.open em{color:var(--ta-red-text)}
+#panel .window button.bondAct.open:hover{background:rgba(178,58,44,.16);border-color:var(--ta-red);color:var(--ta-bone);filter:none}
+#panel .window button.bondAct.done:hover{border-color:var(--ta-line3);color:var(--ta-bone);background:rgba(27,25,22,.9);filter:none}
+#panel .window .bondAct.locked{border:1px dashed var(--ta-line2);background:none}
+#panel .window .bondAct.locked span{color:var(--ta-ashd)}
+#panel .window .bondAct.locked em{color:var(--ta-ashd)}
+#panel .window .bondLead{font-family:var(--serif);font-weight:400;color:var(--ta-ash);letter-spacing:.02em}
+#panel .window button.bondChoice{background:rgba(20,19,17,.86);border:1px solid var(--ta-line);border-radius:0;box-shadow:none}
+#panel .window button.bondChoice:hover{border-color:var(--ta-red);background:rgba(27,25,22,.94);filter:none}
+#panel .window .bondChoice b{font-family:var(--serif);font-weight:400;letter-spacing:.04em;color:var(--ta-bone);text-shadow:none}
+#panel .window .bondChoice em{font-family:var(--gothic);font-weight:400;color:var(--ta-red-text);letter-spacing:.04em}
+#panel .window .bondAfter{font-family:var(--serif);font-weight:400;color:#ddd5c3;letter-spacing:.03em}
+#panel .window .bondGain{font-family:var(--gothic);font-weight:400;color:var(--ta-dim);letter-spacing:.04em}
+#panel .window .bondGain b{font-family:var(--serif);font-weight:400;color:var(--ta-bone);letter-spacing:.08em}
+#panel .window .storyTrueLine{font-family:var(--gothic);font-weight:400;color:var(--ta-red-text);letter-spacing:.04em}
+#panel .window .trueEndWindow .endingBeats p{color:#ddd5c3}
+#panel .window .trueEndWindow h1{letter-spacing:.24em}
