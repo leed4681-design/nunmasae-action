@@ -846,7 +846,12 @@
 #panel .window .perks b{font-family:var(--serif);font-weight:400;letter-spacing:.1em;color:var(--ta-bone)}
 #panel .window .perks p{color:var(--ta-ash)}
 #panel .window .settings label,#panel .window .settings>div{border-bottom:1px solid var(--ta-line2);color:var(--ta-dim);letter-spacing:.03em}
-#panel .window .settings input[type=range]{accent-color:var(--ta-red)}
+#panel .window .settings input[type=range]{width:51%;accent-color:var(--ta-red);-webkit-appearance:none;appearance:none;height:2px;background:rgba(232,226,212,.22);border:0;outline:0}
+#panel .window .settings input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:0;background:var(--ta-red);border:1px solid var(--ta-red);box-shadow:none;cursor:pointer}
+#panel .window .settings input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:0;background:var(--ta-red);border:1px solid var(--ta-red);box-shadow:none;cursor:pointer}
+#panel .window .settings input[type=range]::-moz-range-track{height:2px;background:rgba(232,226,212,.22)}
+#panel .window .settings label span{font-family:Georgia,serif;font-weight:400;color:var(--ta-ash);letter-spacing:.06em;min-width:2.2em;text-align:right}
+#panel .window .settings label,#panel .window .settings>div{min-height:48px}
 #panel .window .settings button.slim{min-height:30px;padding:0 12px;min-width:76px;background:none;border:1px solid var(--ta-line);color:var(--ta-ash);font-weight:400;letter-spacing:.1em}
 #panel .window .settings button.slim:hover{border-color:var(--ta-line3);color:var(--ta-bone);filter:none}
 #panel .window .settings p{color:var(--ta-ash)}
