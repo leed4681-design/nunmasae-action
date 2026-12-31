@@ -17,7 +17,7 @@ function blankTrial(endless=false){
   arts:Array(arts.length).fill(0),gain:0,reroll:3+metaReroll(),cards:null,cool:Array(chants.length).fill(0),orbit:0,
   next:1.6,surround:16,hazard:22,sequence:0,elite:39,magnet:34,cycle:0,magTime:0,
   bagAtStart:S.bag.length,spawned:0,peaks:0,score:0,gold:0,status:'play',drops:[],loose:[],flames:[],crowd:[],
-  hp:null,mind:100,spent:false,potions:3+metaSeedPotions(),spellCount:0};
+  hp:null,mind:100,spent:false,potions:3+metaSeedPotions(),spellCount:0,pace:1,recentKills:[]};
 }
 function resumeTrial(id,endless=false,jump=false,reset=false,zone=null){
  expedition=false;R=null;
@@ -51,6 +51,7 @@ function launch(endless){
  S.zone=S.routeZone;S.cycle=S.routeCycle;
  R=S[endless?'deep':'trial']||blankTrial(endless);
  if(R.status==='lost')R=blankTrial(endless);
+ R.pace??=1;R.recentKills??=[];
  S.zone=R.zone;S.cycle=R.cycleAtStart;
  S.step=0;S.ground=R.drops;S.fires=R.flames;S.spent=R.spent;
  S.hp=R.hp??Number.MAX_SAFE_INTEGER;S.potions=R.potions;S.mind=R.mind;
@@ -263,10 +264,26 @@ function zoneEvent(){
  }
  R.hazard=R.t+[26,23,19,21,24,22][z]-m
 }
+// v4.4.0 쾌속 — 5분 돌파에서 최근 8초 처치 속도가 빠르면 진행(스폰·돌발·정예·수문장 도착)을 1.0×~2.2×로 당긴다.
+// 무한 심연(R.endless)은 생존 시간 기록을 부풀리지 않게 항상 1.0× 그대로 둔다.
+const PACE_WINDOW=8,PACE_MIN_KPS=1.6,PACE_MAX_KPS=5.4,PACE_MAX=2.2;
+function killPace(){
+ if(!R||R.endless||R.t<8)return 1;
+ const kps=(R.recentKills?.length||0)/PACE_WINDOW;
+ return Math.min(PACE_MAX,1+clamp((kps-PACE_MIN_KPS)/(PACE_MAX_KPS-PACE_MIN_KPS),0,1)*(PACE_MAX-1))
+}
+function paceTick(dt){
+ if(!R||R.endless){if(R)R.pace=1;return 1}
+ R.recentKills??=[];while(R.recentKills.length&&G.t-R.recentKills[0]>PACE_WINDOW)R.recentKills.shift();
+ const target=killPace();R.pace=(R.pace??1)+(target-(R.pace??1))*Math.min(1,dt*2.2);
+ if(R.pace<1.0005)R.pace=1;
+ return R.pace
+}
 function waveTick(dt){
  if(G.cleared)return;
- R.t+=dt;if(Math.abs(R.t-Math.round(R.t))<1e-7)R.t=Math.round(R.t);
- if(!R.endless){S.routeTime+=dt;S.seconds+=dt}
+ const pace=paceTick(dt);
+ R.t+=dt*pace;if(Math.abs(R.t-Math.round(R.t))<1e-7)R.t=Math.round(R.t);
+ if(!R.endless){S.routeTime+=dt*pace;S.seconds+=dt*pace}
  const m=Math.floor((R.t+.0000001)/60);
  if(m>R.min&&(m<=5||R.endless)){
   R.min=m;
@@ -405,6 +422,7 @@ function fountain(e){
 function harvest(e){
  if(e.dead)return;
  e.dead=true;corpse(e);S.kills++;R.kills++;G.combo++;G.comboT=2.5;sunKill(e);kill4(e);
+ if(!R.endless){R.recentKills??=[];R.recentKills.push(G.t);if(R.recentKills.length>400)R.recentKills.shift()}
  R.score+=e.boss?200:e.elite?30:1;
  if(e.boss){if(typeof storyOnBoss==='function')storyOnBoss(e)}
  else if(typeof storyBump==='function')storyBump('kill',1);

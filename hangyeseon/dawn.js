@@ -86,7 +86,7 @@ function trialHUD(){
  const inputs=[[4,'대시','Space','utility',2],[3,'궁극기',opts.alt?'R':'R · 4','skills',S.id*4+3],[5,'물약','F','utility',0],[8,'점화','B','runes',9]];
  hud.innerHTML='<div class="hudShade"></div><button class="vitals" data-do="inventory"><div class="disk">'+face(S.id)+'</div><div class="bars"><div class="lv"><b>'+H.name+'</b><span id="lv"></span></div><div class="hp"><i id="hpbar"></i><strong id="hp"></strong></div><div class="psy"><i id="mindBar"></i><strong id="mind"></strong></div><div class="xp"><i id="xpbar"></i></div><div id="state"></div></div></button>'+
  '<div class="topRight">'+button('runes',icon('runes',1)+'<span>룬</span>','runeKey')+button('inventory',icon('utility',3)+'<span id="bagCount"></span>','pack')+button('pause','<i></i><i></i>','pause')+'</div>'+
- '<button data-do="build" class="hourglass"><div class="clockTitle">'+(R.endless?'무한 심연 · ':'')+Z.name+'</div><div class="timeRow"><b id="elapsed"></b><span id="slain"></span></div><div id="stages">'+[1,2,3,4,5].map(j=>'<i><u id="step'+j+'"></u></i>').join('')+'</div><div id="until"></div></button>'+
+ '<button data-do="build" class="hourglass"><div class="clockTitle">'+(R.endless?'무한 심연 · ':'')+Z.name+'</div><div class="timeRow"><b id="elapsed"></b><span id="slain"></span><span id="paceBadge" hidden></span></div><div id="stages">'+[1,2,3,4,5].map(j=>'<i><u id="step'+j+'"></u></i>').join('')+'</div><div id="until"></div></button>'+
  '<button data-do="build" id="mapBox" aria-label="각성 도감"><canvas id="map" width="232" height="150"></canvas></button>'+
  '<div id="storyTracker" hidden></div>'+
  button('trader',icon('utility',7)+'<span id="shopOre"></span>','market')+
@@ -110,6 +110,8 @@ function updateTrialHUD(){
  set('state',P.wet?'물가 · 공격·이속 −20%':P.hide?'은신':P.guard?'수호 · 피해 절반':fire&&!fire.permanent?'화력 '+(fire.rank+1)+' · 공격 +18%':G.storm?'월식':R.magTime>0?'자석 · 전장 흡수':'');
  set('bagCount',S.bag.length||'');set('shopOre','상인 · '+S.ore);
  set('elapsed',timeText(R.t));set('slain',R.kills+' 처치');
+ const pb=$('paceBadge');
+ if(pb){const fast=!R.endless&&(R.pace||1)>1.15;pb.hidden=!fast;if(fast)set('paceBadge','×'+(R.pace||1).toFixed(1)+' 쾌속');else set('paceBadge','')}
  const t=R.endless?R.t%300:Math.min(300,R.t);
  for(let i=1;i<=5;i++)$('step'+i).style.width=pct(t-(i-1)*60,60);
  set('until',show?'':(R.endless?(depth()+1)+'층  ·  ':'')+((minute()===4?'수문장':'보물 정예')+' '+Math.ceil(60-t%60)+'초 전'));
