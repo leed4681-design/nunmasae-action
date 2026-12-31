@@ -1,22 +1,24 @@
 'use strict';
-/* 《한계선 · 심장이 내리는 밤》 v4.2.0 — 성우 음성 (선민 프롤로그 · 수문장 등장 · 엔딩)
+/* 《한계선 · 심장이 내리는 밤》 v4.2.1 — 성우 음성 (선민 프롤로그 4 · 수문장 등장 6 · 4인 엔딩 4 + 공통 fallback)
    sound.js가 만든 Web Audio 그래프(AudioContext · master gain · ambient 정책)를 그대로 쓴다.
    AudioBufferSourceNode만 사용하며 new Audio()나 <audio> 요소는 쓰지 않는다(iPhone 무음 스위치 호환).
    오디오가 아직 잠겨 있거나 파일을 읽지 못하면 아무 일 없이 조용히 지나간다.
    켜짐/꺼짐은 localStorage(hangyeseon_voice_v1)에 남고 기본은 켜짐이다. */
 const voice=(()=>{
  const VOICE_KEY='hangyeseon_voice_v1';
- const tracks={hero:[0,1,2,3],boss:[0,1,2,3,4,5],ending:['ending']};
+ const VOICE_Q='?v=4.2.1';                  // 새로 뽑은 음성·파일 주소를 바꿔 iPhone Safari 캐시를 피한다
+ const tracks={hero:[0,1,2,3],boss:[0,1,2,3,4,5],ending:[0,1,2,3]};
  const bank=new Map(),pending=new Map(),failed=new Set();
  let saved=read(VOICE_KEY);
  let enabled=!(saved&&saved.on===false);     // 기본 ON
  let current=null,seq=0;
  function remember(){try{write(VOICE_KEY,{on:enabled})}catch{}}
  function audio(){try{return typeof sound!=='undefined'&&sound.context?sound.context():null}catch{return null}}
- function trackName(kind,index){
-  if(kind==='ending')return 'ending';
+ function trackNames(kind,index){
   const list=tracks[kind];
-  return list&&list.includes(index)?kind+'_'+index:null
+  if(!list||!list.includes(index))return [];
+  if(kind==='ending')return ['ending_'+index,'ending'];   // 4인 엔딩이 없거나 실패하면 기존 공통 엔딩으로
+  return [kind+'_'+index]
  }
  function load(n){
   if(bank.has(n))return Promise.resolve(bank.get(n));
@@ -24,7 +26,7 @@ const voice=(()=>{
   const job=(async()=>{
    try{
     const ctx=audio();if(!ctx||typeof fetch!=='function')return null;
-    const res=await fetch('./assets/voice/'+n+'.mp3');
+    const res=await fetch('./assets/voice/'+n+'.mp3'+VOICE_Q);
     if(!res.ok)throw Error('voice '+res.status);
     const data=await res.arrayBuffer();
     const buf=await ctx.decodeAudioData(data);
@@ -49,11 +51,12 @@ const voice=(()=>{
   const mine=++seq;
   try{
    if(!enabled)return false;
-   const n=trackName(kind,index);if(!n)return false;
+   const names=trackNames(kind,index);if(!names.length)return false;
    const ctx=audio();if(!ctx||ctx.state!=='running')return false;   // 사용자 제스처로 열리기 전에는 조용히 지나간다
    if(typeof document!=='undefined'&&document.hidden)return false;
    stop(0);                                                          // 앞 음성이 남아 있으면 끊고 새로 읽는다(겹침 방지)
-   const buf=await load(n);
+   let buf=null,n=null;
+   for(const nm of names){const b=await load(nm);if(b){buf=b;n=nm;break}}
    if(!buf||mine!==seq||!enabled)return false;
    const live=audio();if(!live||live!==ctx||live.state!=='running')return false;
    const bus=typeof sound.voiceBus==='function'?sound.voiceBus():null;if(!bus)return false;
@@ -77,7 +80,7 @@ const voice=(()=>{
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(0)});
  return {play,stop,toggle,on:()=>enabled,label:()=>enabled?'성우 켜짐':'성우 꺼짐',
   status:()=>({on:enabled,playing:!!current,ctx:audio()?.state||'none',bus:!!(typeof sound!=='undefined'&&sound.voiceBus&&sound.voiceBus()),
-   loaded:[...bank.keys()],failed:[...failed],pending:[...pending.keys()]})}
+   loaded:[...bank.keys()],failed:[...failed],pending:[...pending.keys()],track:current?current.name:null})}
 })();
 function voicePlay(kind,index=0){try{return voice.play(kind,index)}catch{return false}}
 function voiceStop(){try{voice.stop(0)}catch{}}
@@ -90,5 +93,5 @@ function voiceAction(a){
   if(modal==='config')config();
   else if(modal==='storyScene'&&typeof storyPrologueDraw==='function'&&storyPrologueRace!=null)storyPrologueDraw()
  }
- return true
+ return true;
 }

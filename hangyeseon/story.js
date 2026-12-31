@@ -1,30 +1,54 @@
 'use strict';
-/* 《한계선 · 심장이 내리는 밤》 v4.1.0 — 던전 지도 · 스토리 · 퀘스트
+/* 《한계선 · 심장이 내리는 밤》 v4.2.1 — 던전 지도 · 스토리 · 퀘스트 · 4인 서사와 개별 엔딩
    모든 기록은 전용 키(hangyeseon_story_v1)에만 남긴다.
    캐릭터 저장(border.rain.survival.3.*)과 성소(hangyeseon_meta_v1)는 읽기만 하고 형식을 바꾸지 않는다. */
 const STORY_KEY='hangyeseon_story_v1', STORY_VER=1;
 
-// ── 선민의 서 (프롤로그: 종족마다 세 박자) ──────────────────────────────
+// ── 《눈물을 마시는 새》 고증 4인 — 이름 · 칭호 · 사연 ───────────────────
+// world.js는 건드리지 않고, 표시에 쓰는 heroes[]의 이름·직업·소개만 이 층에서 덮어쓴다.
+const STORY_CAST=[
+ {race:0,species:'인간',name:'서연',job:'방랑 검사',title:'나를 찾는 자',
+  wish:'동생의 웃음을 되찾으러 간다',
+  lore:'“나를 찾는 자”　하인샤의 북이 멎던 밤, 동생의 목소리가 끊겼다. 북을 되찾아 그 애의 웃음소리를 다시 들으러 간다.'},
+ {race:1,species:'레콘',name:'우륵',job:'잿빛 초소의 철수',title:'숙원: 젖은 길의 끝',
+  wish:'물이 무서워도 젖은 길을 건넌다',
+  lore:'“숙원: 젖은 길의 끝”　별철의 산이 무너진 뒤 “내가 딛는 곳마다 길이 되게 하마” 맹세했다. 물을 무서워하면서도 비 내리는 늪과 회랑을 건넌다.'},
+ {race:2,species:'도깨비',name:'들불',job:'즈믄불의 익살꾼',title:'피 냄새는 질색',
+  wish:'죽이는 대신 뜨뜻한 불로 겁만 준다',
+  lore:'“피 냄새는 질색”　피도 살생도 싫어하지만, 어르신들(도깨비불)과 하인샤의 등불이 꺼지는 꼴은 못 본다. 죽이는 대신 뜨뜻한 불로 겁만 줘서 쫓아낸다.'},
+ {race:3,species:'나가',name:'사야',job:'빈 가슴의 추격자',title:'니름을 쫓는 자',
+  wish:'낯선 박동의 주인을 찾는다',
+  lore:'“니름을 쫓는 자”　심장을 적출해 빈 가슴으로 살지만, 비 오는 밤마다 낯선 박동이 니름처럼 울려 주인을 찾으러 한계선을 넘었다.'}
+];
+(function storyApplyCast(){
+ if(typeof heroes==='undefined')return;
+ for(const c of STORY_CAST){
+  const h=heroes[c.race];if(!h)continue;
+  h.species=c.species;h.name=c.name;h.job=c.species+' · '+c.job;h.title=c.title;h.wish=c.wish;h.lore=c.lore;
+ }
+})();
+
+// ── 선민의 서 (프롤로그: 4인마다 세 박자) ─────────────────────────────┄
 const STORY_PROLOGUE=[
- {title:'목소리를 잃은 칼',beats:[
-  ['하인샤의 심장 북이 사라진 밤, 비가 내리기 시작했다.','아무도 치지 않은 북소리가 숲에서 들렸다.'],
-  ['목소리는 잊었다. 그런데도 귓가에 발소리가 남아 있다.','그 애의 발소리만은 기억한다.'],
-  ['한계선 너머, 늪의 안개 속에서 무언가가 사슴의 탈을 썼다.','이번에는 이 칼이 답한다.']
+ {title:'멈춘 목소리',beats:[
+  ['하인샤의 심장 북이 멎던 밤, 동생의 목소리가 끊겼다.','동생은 살아 숨 쉬지만, 그날 뒤로 한마디도 내지 못한다.'],
+  ['“나는 서연. 두려운 건 알지만, 그래도 걷는다.”','인간은 무서운 줄 알면서도 앞으로 나가는 자들이다.'],
+  ['“북을 되찾으면, 그 애의 웃음소리도 다시 돌아올까.”','한 자루 환도를 쥐고, 한계선 너머로 발을 들인다.']
  ]},
- {title:'길이 되마',beats:[
-  ['별철을 캐던 산이 무너진 뒤, 레콘은 이 땅을 떠나지 못했다.','무너진 초소와 굳은 맹세만 남았다.'],
-  ['북이 사라지고 길이 끊기자, 지나는 자마다 방향을 잃었다.','길을 아는 이는 이제 아무도 없다.'],
-  ['“발을 딛는 곳마다 길이 무너진다면, 내가 길이 되마.”','망치를 어깨에 얹고 잿빛 초소로 걸어간다.']
+ {title:'내가 길이 되마',beats:[
+  ['별철의 산이 무너진 뒤, 살아남은 레콘은 맹세 하나를 안고 산다.','“내가 딛는 곳마다 길이 되게 하마.”'],
+  ['“나는 우륵. 물이 무서워도, 비를 맞으며 걸어야 한다.”','무릎까지 차오르는 늪과 잠긴 회랑이 앞을 막는다.'],
+  ['“동무들이 못 간 젖은 길의 끝까지, 내가 닿겠다.”','젖은 망치를 어깨에 얹고, 한 발씩 길을 밟는다.']
  ]},
- {title:'첫불의 장난',beats:[
-  ['도깨비는 무서운 것을 모른다. 다만, 불이 꺼지는 꼴은 싫어한다.','하인샤의 등불이 하나씩 꺼지기 시작했다.'],
-  ['숲의 주술사들이 몸을 숨겼다. 남아 있는 건 이 늙은 도깨비 하나.','“무서워? 그럼 내 뒤에 붙어.”'],
-  ['“그림자까지 태워 줄게.”','불씨 하나면, 이 밤에 첫 균열을 낼 수 있다.']
+ {title:'피 냄새는 질색인데',beats:[
+  ['도깨비는 피도 살생도 딱 질색이다.','다만, 하인샤의 등불이 하나씩 꺼지는 꼴은 그냥 못 지나친다.'],
+  ['“아이고, 피 냄새는 딱 질색인데. 그래도 어르신들 등불이 꺼지는 꼴은 못 보지.”','어르신들(도깨비불)이 식어 가자, 들불은 참지 못했다.'],
+  ['“나는 들불. 죽이는 건 말고, 뜨뜻한 불로 밤을 데워 볼까?”','작은 불씨 하나로, 이 밤을 다시 데워 보자.']
  ]},
- {title:'빈 가슴의 노래',beats:[
-  ['가슴이 빈 자들은 강을 따라 내려와 이 땅에 남았다.','비가 오면 물 냄새가 따라온다. 누가 부르는 소리처럼.'],
-  ['“가슴은 비었는데, 왜 그 소리는 나를 따라오는가.”','비늘 쌍도를 고쳐 쥔다.'],
-  ['그 소리의 주인은 끝없는 밤의 제단에 있다.','허물을 벗는 달이 오르면, 그곳까지 닿는다.']
+ {title:'빈 가슴의 박동',beats:[
+  ['성인식에서 심장을 적출한 나가, 사야의 가슴은 비어 있다.','그런데 비 오는 밤마다, 그 빈 자리에서 낯선 박동이 울린다.'],
+  ['“나는 사야. 심장은 비었는데, 왜 이 소리는 나를 따라오는가.”','그 박동은 니름처럼, 한계선 너머의 제단을 가리킨다.'],
+  ['“그 주인이 누구인지, 직접 확인하러 가겠다.”','비늘 쌍도를 고쳐 쥐고, 안개 속으로 몸을 던진다.']
  ]}
 ];
 
@@ -35,7 +59,7 @@ const STORY_ENTRY=[
  ['탑이 뛴다. 천 개의 박동이 한 번씩 어긋난다.','가장 높은 곳에서, 탑의 어미가 아이를 부른다.'],
  ['물에 잠긴 향로 밑에서 젖은 발원문이 손등에 감겼다.','“내 아이의 심장이 그치는 날, 이 땅의 아침도 멈추게 하소서.”'],
  ['종은 깨진 지 오래다. 그런데도 아직 누군가 그것을 멘다.','백 년째 울리는 장송곡이 핏빛 황무지를 적신다.'],
- ['왕은 무릎에 빈 강보를 안고 있었다.','“한 번만 더 뛰면 된단다.” 천 개의 심장이 그 말에 맞춰 뛴다.']
+ ['왕은 무릎에 빈 강보를 안고 있었다. 이 밤은 악마의 저주가 아니라, 한 부모의 너무 큰 슬픔이었다.','“한 번만 더 뛰면 된단다.” 천 개의 심장이 그 말에 맞춰 뛴다.']
 ];
 
 // ── 수문장 대사 (등장 · 2단계 · 격파) ────────────────────────────────────
@@ -45,7 +69,7 @@ const STORY_BOSS=[
  {enter:'“천 명의 심장이 내 안에서 뛴다. 네 것은 몇 번째일까.”',rage:'탑의 맥박이 폭주한다. 붉은 비가 거세진다.',win:'갇혔던 박동들이 빗방울이 되어 돌아가기 시작했다.'},
  {enter:'“기도는 젖지 않는다. 그러니 아직 문을 닫을 수 없다.”',rage:'회랑의 물이 역류하며, 사천왕의 눈이 번쩍인다.',win:'젖은 발원문의 마지막 문장이 손등에 떠올랐다.'},
  {enter:'“종이 울려야 그 아이가 잠든다. 비켜라.”',rage:'끊어진 사슬이 다시 감기며, 종소리가 십자로 퍼진다.',win:'마지막 사슬이 끊겼다. 종 안쪽에서 검은 해가 떠올랐다.'},
- {enter:'“한 번만 더 뛰면 된단다. 그러니 오늘은 해가 지지 않는다.”',rage:'일식 — 별자리가 무너지며 제단이 어둠에 잠긴다.',win:'왕이 빈 강보를 내려놓았다. 새벽빛이 한계선을 넘었다.'}
+ {enter:'“한 번만 더 뛰면 된단다. 그러니 오늘은 해가 지지 않는다.”',rage:'일식 — 별자리가 무너지며 제단이 어둠에 잠긴다.',win:'왕이 빈 강보를 내려놓았다. 슬픔이 잦아들자, 새벽빛이 한계선을 넘었다.'}
 ];
 
 const STORY_ENDING={
@@ -58,6 +82,38 @@ const STORY_ENDING={
  ],
  foot:'여섯 구역의 밤이 끝났다. 악몽과 무한 심연은 여전히 새벽 너머에서 기다린다.'
 };
+
+// ── 4인 개별 엔딩 (여섯 구역 완주 · 성우 ending_{race}.mp3) ────────────────
+const STORY_ENDINGS=[
+ {race:0,kicker:'서연 · 나를 찾는 자　—　끝',title:'돌아온 웃음소리',
+  beats:[
+   '서연은 동생의 목소리가 돌아오지 않을 수도 있음을 받아들이며, 조용히 북을 울렸다.',
+   '북소리가 한계선 너머로 퍼지자, 멎었던 빗방울이 하나씩 제자리를 찾았다.',
+   '처마 끝 빗소리 사이로, 아주 작게 웃음소리가 스쳤다.'
+  ],
+  foot:'동생은 아직 말이 없다. 그러나 이제 서연은 그 침묵을 두려워하지 않는다.'},
+ {race:1,kicker:'우륵 · 숙원: 젖은 길의 끝　—　끝',title:'내려놓은 망치',
+  beats:[
+   '침수된 회랑을 건넌 우륵은, 더 이상 비를 피하지 않았다.',
+   '무릎까지 차오르던 늪은 어느새 발목 아래였고, 젖은 망치는 길을 가리키고 있었다.',
+   '이제 길은 열렸다. 숙원을 마친 레콘이, 처음으로 망치를 내려놓았다.'
+  ],
+  foot:'레콘은 더 이상 길을 찾지 않는다. 그가 딛는 곳이 곧 길이다.'},
+ {race:2,kicker:'들불 · 피 냄새는 질색　—　끝',title:'피 한 방울 없이',
+  beats:[
+   '들불은 제단의 마지막 불씨를 어르신의 등에 옮겨 붙였다.',
+   '피 한 방울 묻히지 않은 채, 한계선 전체에 따뜻한 연기가 피어올랐다.',
+   '꺼져 가던 등불들이 하나둘 도로 켜지고, 어둠은 제 발로 물러났다.'
+  ],
+  foot:'아무도 다치지 않은 밤. 도깨비는 그렇게 장난 한 번으로 새벽을 데웠다.'},
+ {race:3,kicker:'사야 · 니름을 쫓는 자　—　끝',title:'빈 가슴의 온기',
+  beats:[
+   '사야는 빈 가슴을 울리던 박동이 강보 속 아이의 마지막 니름이었음을 깨달았다.',
+   '제단 위에서, 멎지 않던 심장 소리가 서서히 잦아들었다.',
+   '추위를 견디며, 처음으로 가슴에 손을 얹고 조용히 눈을 감았다.'
+  ],
+  foot:'빈 가슴에도 박동은 남는다. 이제 사야는 그 소리를 뒤쫓지 않는다.'}
+];
 
 // ── 구역 첫 돌파 보상 ────────────────────────────────────────────────────
 const STORY_FIRST=[
@@ -105,7 +161,7 @@ function storyDefault(){
 }
 let storyState=null, storyReachMax=0, storyTab=0, storySelHero=0, storyConfirm=null;
 let storyPrologueRace=null, storyPrologueBeat=0, storyPrologueReplay=false, storyPendingPrologue=null;
-let storyEndReplay=false, storyRibbonQ=[], storyRibbonOn=false, storyRibbonT1=0, storyRibbonT2=0;
+let storyEndReplay=false, storyEndRace=0, storyRibbonQ=[], storyRibbonOn=false, storyRibbonT1=0, storyRibbonT2=0;
 let storyLastHud=0, storyDeepCarry=0;
 
 function storyLoad(){
@@ -264,9 +320,11 @@ function storyEndingGate(){
  storyEndReplay=false;storyShowEnding();
  return true;
 }
-function storyShowEnding(){
- const e=STORY_ENDING;
- if(typeof voicePlay==='function')voicePlay('ending');
+function storyShowEnding(race){
+ const r=race==null?((typeof S!=='undefined'&&S)?clamp(S.id,0,3):clamp(storySelHero||0,0,3)):clamp(+race||0,0,3);
+ const e=STORY_ENDINGS[r]||STORY_ENDINGS[0];
+ storyEndRace=r;
+ if(typeof voicePlay==='function')voicePlay('ending',r);
  const html='<div class="sceneKicker">'+e.kicker+'</div><h1>'+e.title+'</h1><div class="sceneRule"><i>◆</i></div>'+
   '<div class="endingBeats">'+e.beats.map(p=>'<p>'+p+'</p>').join('')+'</div>'+
   '<p class="endingFoot">'+e.foot+'</p>'+
@@ -449,6 +507,8 @@ function storyMapHtml(){
   h+='<button type="button" class="heroChip'+(on?' on':'')+'" data-do="storyHero:'+i+'" aria-pressed="'+on+'"><span class="heroChipFace">'+face(i)+'</span>'+heroes[i].name+'</button>';
  }
  h+='</div></div>';
+ const cast=STORY_CAST[h0]||STORY_CAST[0];
+ h+='<p class="mapHeroWish" style="margin:-2px 0 8px;padding:0 1px;font:500 11px var(--gothic);letter-spacing:.01em;color:#cbbf9f;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“'+cast.title+'”　'+cast.wish+'</p>';
  if(storyConfirm)h=storyConfirmHtml()+h;
  h+='<div class="mapPath">';
  for(let z=0;z<6;z++){
@@ -520,7 +580,7 @@ function storyCodexHtml(){
  let h='<div class="qSection"><h3 class="qGroup">선민의 서 <small>프롤로그</small></h3><div class="cxStoryList">';
  for(let i=0;i<4;i++){
   const p=STORY_PROLOGUE[i],seen=!!storyState.prologue[i];
-  h+='<div class="codexHero'+(seen?' seen':'')+'"><span class="heroChipFace">'+face(i)+'</span><div><b>'+heroes[i].name+' <small>'+heroes[i].job+'</small></b><p>'+(seen?'「'+p.title+'」':'아직 그 길을 읽지 않았다.')+'</p></div>'+
+  h+='<div class="codexHero'+(seen?' seen':'')+'"><span class="heroChipFace">'+face(i)+'</span><div><b>'+heroes[i].name+' <small>'+heroes[i].job+' · '+heroes[i].title+'</small></b><p>'+(seen?'「'+p.title+'」':'아직 그 길을 읽지 않았다.')+'</p></div>'+
    button('storyReplay:'+i,seen?'다시 보기':'읽기','slim'+(seen?'':' claimBtn'))+'</div>';
  }
  h+='</div></div><div class="qSection"><h3 class="qGroup">여섯 구역 <small>'+STORY_NUM.filter((_,z)=>storyZoneCleared(z)).length+' / 6 돌파</small></h3><div class="cxStoryList">';
@@ -533,7 +593,13 @@ function storyCodexHtml(){
   h+='</div>';
  }
  h+='</div></div>';
- if(storyState.ending)h+='<div class="qSection"><h3 class="qGroup">끝 <small>'+STORY_ENDING.title+'</small></h3><div class="codexEnd"><p>'+STORY_ENDING.beats[0]+'</p>'+button('storyReplayEnd','에필로그 다시 보기','slim')+'</div></div>';
+ if(storyState.ending){
+  h+='<div class="qSection"><h3 class="qGroup">끝 <small>4인의 새벽</small></h3><div class="cxStoryList">';
+  for(const e of STORY_ENDINGS){
+   h+='<div class="codexHero seen"><span class="heroChipFace">'+face(e.race)+'</span><div><b>'+heroes[e.race].name+' <small>'+heroes[e.race].title+'</small></b><p>「'+e.title+'」</p></div>'+button('storyReplayEnd:'+e.race,'다시 보기','slim')+'</div>';
+  }
+  h+='</div></div>';
+ }
  return h;
 }
 
@@ -630,7 +696,7 @@ function storyAction(a){
   case 'storyFire1':storyCampfirePick(1);return true;
   case 'storyFire2':storyCampfirePick(2);return true;
   case 'storyEndClose':storyEndClose();return true;
-  case 'storyReplayEnd':if(storyState.ending){storyEndReplay=true;storyShowEnding()}return true;
+  case 'storyReplayEnd':if(storyState.ending){storyEndReplay=true;storyShowEnding(storyEndRace)}return true;
  }
  let m=a.match(/^storyHero:([0-3])$/);
  if(m){storySelHero=+m[1];storyRender();return true}
@@ -638,6 +704,8 @@ function storyAction(a){
  if(m){storyRequestLaunch(+m[1],+m[2],m[3]);return true}
  m=a.match(/^storyReplay:([0-3])$/);
  if(m){storyPrologueOpen(+m[1],true);return true}
+ m=a.match(/^storyReplayEnd:([0-3])$/);
+ if(m){if(storyState.ending){storyEndReplay=true;storyShowEnding(+m[1])}return true}
  m=a.match(/^storyClaimMain:([0-6])$/);
  if(m){storyClaimMain(+m[1]);return true}
  m=a.match(/^storyClaimBounty:([a-z]+)$/);
@@ -646,3 +714,19 @@ function storyAction(a){
 }
 
 storyLoad();
+
+// ── 표시 버전(4.2.1) — interface.js·main.js는 손대지 않고 이 층에서만 덮어쓴다 ──
+(function storyVersionLayer(){
+ try{
+  if(typeof title==='function'){
+   const base=title;
+   title=function(){const r=base.apply(this,arguments);try{const v=document.querySelector('.version');if(v)v.textContent='4.2.1'}catch(e){}return r};
+  }
+ }catch(e){}
+ try{
+  let api;
+  Object.defineProperty(window,'HangyeseonV4',{configurable:true,enumerable:true,
+   get(){return api},
+   set(v){api=(v&&typeof v==='object')?Object.freeze(Object.assign({},v,{version:'4.2.1'})):v}});
+ }catch(e){}
+})();
