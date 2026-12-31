@@ -18,7 +18,7 @@ function initMotion(){
  P.pose=heroPose(P)
 }
 function footprint(p,force=1){
- if(G.dust.length>230)return;
+ if(G.dust.length>(opts.low?60:112))return;
  const wet=P.wet||S.zone===3||G.pools.some(a=>dist(a,p)<a.w*.4);
  let start=pos(p,p.bearing+Math.PI*.5,Math.floor(p.step/4)%2?9:-9);
  if(wet)effect(start,7,67*force,.31,0,true);
@@ -31,7 +31,7 @@ function footprint(p,force=1){
 function stride(dt,angle,manual=false){
  const v=Math.hypot(P.vx,P.vy);
  const speedFactor=manual&&Math.hypot(stick.x,stick.y)>.12?Math.min(1,.24+.76*Math.hypot(stick.x,stick.y)):1;
- let max=angle===null||P.spell>0&&!(R&&P.autoSpell)?0:H.speed*speedFactor*(1+G.windBoost*!!G.wind)*(1+A.speed/100)*(P.wet?.8:1)*(P.hide?1.58:1)*(P.swing>0?(R?.94:.56):1);
+ let max=angle===null||P.spell>0&&!(R&&P.autoSpell)?0:H.speed*speedFactor*(1+G.windBoost*!!G.wind)*(1+A.speed/100)*(P.wet?.8:1)*(P.hide?1.58:1)*(P.swing>0?(R?.94:.56):1)*(R&&typeof juiceMoveMul==='function'?juiceMoveMul():1);
  if(!manual&&P.goal)max=Math.min(max,16*dist(P.goal,P));
  const response=R&&manual?28:(max?(v>10&&Math.cos(angle-Math.atan2(P.vy,P.vx))<-.1?26:17):26)/mass[S.id];
  P.vx=damp(P.vx,max*Math.cos(angle||0),response,dt);P.vy=damp(P.vy,max*Math.sin(angle||0),response,dt);
@@ -162,10 +162,12 @@ function paintHero(p,ghost){
  }
  c.translate(x,y+1);
  if(p.hide>0)c.globalAlpha*=.49;
- if(p.hurt>.105&&!ghost)c.filter='brightness(1.72) sepia(.42)';
+ // v4.7.0 성능 — 메인 캔버스의 ctx.filter(피격 시마다 프레임 필터)를 제거하고 가산 혼합 한 번으로 피격 섬광을 낸다.
+ const flash=p.hurt>.105&&!ghost;
  const blend=p.old&&!ghost&&!opts.low?ease(unit(p.animAge/pose.fade)):1;
  if(blend<1)poseFrame(p.old,Math.min(1,(1-blend)*1.26));
  poseFrame(pose,Math.min(1,blend*1.31));
+ if(flash){c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=.52;poseFrame(pose,Math.min(1,blend*1.31));c.restore()}
  c.restore();
  if(!ghost&&p.swing>0&&p.wind<=0&&p.hurt<.09){
   const u=unit((p.timeAtk-p.hitDelay)/Math.max(.011,p.swingTotal-p.hitDelay));

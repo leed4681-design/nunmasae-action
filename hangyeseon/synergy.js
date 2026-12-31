@@ -109,9 +109,11 @@ let synPopTimer=0,synRailWait=null;
 function synPopShow(def,echo){
  const el=document.getElementById('rxPop');if(!el)return;
  el.style.setProperty('--rx',def.color);
- el.innerHTML='<b>'+def.name+(echo?' <em>메아리</em>':'')+'</b><span>'+def.a+' + '+def.b+'</span>';
+ // v4.7.0 — 원소 반응(a + b)과 다른 호출(열기·전→후 변화)도 같은 칸을 쓴다.
+ const sub=def.sub!=null?def.sub:(def.b!=null?def.a+' + '+def.b:(def.a||''));
+ el.innerHTML='<b>'+def.name+(echo?' <em>메아리</em>':'')+'</b>'+(sub?'<span>'+sub+'</span>':'');
  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
- clearTimeout(synPopTimer);synPopTimer=setTimeout(()=>el.classList.remove('show'),1100);
+ clearTimeout(synPopTimer);synPopTimer=setTimeout(()=>el.classList.remove('show'),1180);
 }
 function synCallout(def,echo){
  if(typeof G==='undefined'||!G)return;

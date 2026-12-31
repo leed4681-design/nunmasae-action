@@ -7,14 +7,14 @@
 
 | 구분 | 파일 | 덧씌우기 시 |
 |---|---|---|
-| **ChatGPT(아트·전투) 소유** | `art.js`, `combat.js`, `survival.js`, `dawn.js`, `world.js`, `runes.js`, `sound.js`, `assets/art/*.webp`, `favicon-32.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `assets/mix/*` | 새 버전으로 **덮어써도 됨** |
+| **ChatGPT(아트·전투) 소유** | `art.js`, `combat.js`, `survival.js`, `dawn.js`, `world.js`, `runes.js`, `sound.js`, `assets/art/*.webp`(v4.7.0 `ink-combat-vfx.webp`·`.json` 포함), `favicon-32.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `assets/mix/*` | 새 버전으로 **덮어써도 됨** |
 | **우리 소유 — 스토리·성우 (지우지 말 것)** | `story.js`, `voice.js`, `assets/voice/*.mp3`(19개), `LAYER_OWNERSHIP.md`, `README.md` | **유지**. 새 버전 ZIP에 같은 이름이 있으면 ChatGPT 것이 아니라 우리 것인지 확인 |
-| **공유 — 연결 계약** | `index.html` | ChatGPT가 새 `index.html`을 주면 ① `?v=` 캐시 문자열을 새 버전으로 맞추고 ② 아래 스크립트 순서를 복원 |
+| **공유 — 연결 계약** | `index.html`, `juice.js`(v4.7.0 도파민·온보딩·성장체감·저스트 대시) | ChatGPT가 새 `index.html`을 주면 ① `?v=` 캐시 문자열을 새 버전으로 맞추고 ② 아래 스크립트 순서를 복원 |
 | **공유 — UI/테마 (이번 패치에서 수정 안 함)** | `interface.js`, `main.js`, `meta.js`, `meta.css`, `story.css`, `theme-a.css`, `style.css`, `touch.css`, `survival.css`, `camp.js`, `motion.js`, `grimoire.js`, `vortex.js`, `night.js`, `manifest.webmanifest`, `.nojekyll` | ChatGPT가 갱신해도 무방. 우리 패치는 `story.js`가 런타임에 덮어쓴다 |
 
 ## `index.html` 스크립트 순서 (연결 계약)
 
-`world.js` → `night.js` → `runes.js` → `sound.js` → `voice.js` → `combat.js` → `art.js` → `interface.js` → `camp.js` → `motion.js` → `survival.js` → `grimoire.js` → `meta.js` → `vortex.js` → `dawn.js` → **`story.js`** → `main.js`
+`world.js` → `night.js` → `runes.js` → `sound.js` → `voice.js` → `combat.js` → `art.js` → `interface.js` → `camp.js` → `motion.js` → `survival.js` → `grimoire.js` → `meta.js` → `vortex.js` → `dawn.js` → **`story.js`** → `synergy.js` → `rail.js` → **`juice.js`** → `main.js`
 (`voice.js`는 `sound.js` 뒤, `story.js`는 `interface.js`·`world.js` 뒤·`main.js` 앞이어야 한다.)
 
 ## `story.js`가 런타임에 덮어쓰는 것 (UI 파일 수정 없이)

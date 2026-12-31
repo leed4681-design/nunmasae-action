@@ -178,7 +178,7 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 async function boot(){
- resize();let images='cover logo portraits back enemy lunge boss props pool terrain items skills magic utility marsh fort heart cloister belfry altar relics paving fiends raid titans runes legendary sword hammer flame fang idle retreat abyss newfoes invocations vault stones'.split(' '),done=0;
+ resize();let images='cover logo portraits back enemy lunge boss props pool terrain items skills magic utility marsh fort heart cloister belfry altar relics paving fiends raid titans runes legendary sword hammer flame fang idle retreat abyss newfoes invocations vault stones ink-combat-vfx'.split(' '),done=0;
  try{
   await Promise.all(images.map(k=>new Promise((ok,fail)=>{
    let m=new Image();pics[k]=m;m.onload=()=>{$('progress').value=++done/images.length;ok()};m.onerror=()=>fail(k);m.src=art(k)
@@ -869,14 +869,65 @@ function lockPreview4(){
  if(!R.lock)return '';
  return cardInfo(R.lock)[1]+' 고정'
 }
+// v4.7.0 — 레벨업 드래프트 추천 배지. 카드마다 한 단어 배지로 선택 피로를 줄인다.
+const BADGE_TAG=[0,1,2,3,4,5,6,7,8,9,10,11];
+const BADGE_ELEM=['','shock','burn','bleed','poison','sound','chill','','curse','','','burn'];
+function badgeOwnedElems(){
+ const set={};
+ const heroElem=[ 'bleed','', 'burn','poison'][S.id];if(heroElem)set[heroElem]=1;
+ for(let i=0;i<R.spells.length;i++)if(R.spells[i]>0){const e=BADGE_ELEM[BADGE_TAG[i]];if(e)set[e]=1}
+ return set
+}
+function badgeSynergy(i){
+ const el=BADGE_ELEM[BADGE_TAG[i]];if(!el)return false;
+ const own=badgeOwnedElems();
+ if(el==='curse')return true;
+ if(el==='burn')return !!(own.poison||own.sound);
+ if(el==='poison')return !!own.burn;
+ if(el==='shock')return !!own.chill;
+ if(el==='chill')return !!(own.shock||own.bleed);
+ if(el==='bleed')return !!(own.chill||S.id===0);
+ if(el==='sound')return !!own.burn;
+ return false
+}
+function cardBadge4(id){
+ const type=id[0],i=+id.slice(1),n=R.spells[i]||0;
+ if(type==='s'){
+  if(n+1===4&&qualifies(i))return {text:'★ 즉시 각성',cls:'awake',kind:'awake'};
+  if(qualifies(i))return {text:'⚡ 각성 짝',cls:'pair',kind:'pair'};
+  if(badgeSynergy(i))return {text:'🔥 시너지',cls:'syn',kind:'syn'};
+  return {text:'추천',cls:'pick',kind:'pick'}
+ }
+ if(type==='p'){
+  if(n===4&&!R.awake[i])return {text:'★ 즉시 각성',cls:'awake',kind:'awake'};
+  if(n>0)return {text:'⚡ 각성 짝',cls:'pair',kind:'pair'};
+  return {text:'추천',cls:'pick',kind:'pick'}
+ }
+ if(type==='r')return {text:'💥 규칙 파괴',cls:'rule',kind:'rule'};
+ return {text:'추천',cls:'pick',kind:'pick'}
+}
+function cardScore4(id){
+ const type=id[0],i=+id.slice(1),slots=R.spells.filter(Boolean).length;
+ if(type==='s')return slots<3&&!R.spells[i]?5:3.4+(R.spells[i]||0)*.3;
+ if(type==='p')return R.spells[i]?3.2:1.1;
+ if(type==='m')return 2+(R.mods[i]||0)*-.5;
+ if(type==='a')return 1.7;
+ if(type==='r')return 2.4;
+ return .6
+}
 function hand4(){
+ const badges=R.cards.map(id=>cardBadge4(id));
+ let best=-1,bestScore=-1;
+ R.cards.forEach((id,j)=>{if(badges[j].kind==='pick'){const s=cardScore4(id);if(s>bestScore){bestScore=s;best=j}}});
  const curr=R.cards.map((id,j)=>{
   let [type,name,desc,stat,link,img,tone,aw]=cardInfo(id);
   const pinned=R.lock===id;
+  const bd=badges[j],top=j===best;
+  const badge='<span class="cardBadge '+bd.cls+(top?' top':'')+'">'+(top&&bd.kind==='pick'?'★ ':'')+bd.text+'</span>';
   const lock=button('hold4'+j,pinned?'고정 해제':'고정',pinned?'kept':'').replace('type="button"','type="button" aria-pressed="'+pinned+'" aria-label="'+name+' 고정"');
   let ban=button('ban4'+j,'금지').replace('type="button"','type="button" aria-label="'+name+' 금지"');
   if(id[0]==='b'||R.bans.length>=3||pinned)ban=ban.replace('<button','<button disabled');
-  return '<div class="drawPart'+(pinned?' pinned':'')+'">'+button('draft'+j,'<div class="aura" style="--tone:'+tone+'"><div class="frameArt">'+img+'</div><div class="poem"><small>'+type+'　·　'+tag4(id)+'</small><h2>'+name+'</h2><p>'+desc+'</p><strong>'+stat+'</strong></div><div class="recipe">'+link+'</div><kbd>'+(j+1)+'</kbd></div>','drawCard'+(aw?' evolve':'')+(id[0]==='r'?' ruleBreak':'')).replace('type="button"','type="button" data-card="'+id+'"')+'<div class="fateBtns">'+lock+ban+'</div></div>'
+  return '<div class="drawPart'+(pinned?' pinned':'')+'">'+button('draft'+j,'<div class="aura" style="--tone:'+tone+'"><div class="frameArt">'+img+'</div><div class="poem">'+badge+'<small>'+type+'　·　'+tag4(id)+'</small><h2>'+name+'</h2><p>'+desc+'</p><strong>'+stat+'</strong></div><div class="recipe">'+link+'</div><kbd>'+(j+1)+'</kbd></div>','drawCard'+(aw?' evolve':'')+(id[0]==='r'?' ruleBreak':'')).replace('type="button"','type="button" data-card="'+id+'"')+'<div class="fateBtns">'+lock+ban+'</div></div>'
  }).join('');
  show('draft','<div class="draftHead"><small>'+timeText(R.t)+'　·　'+R.kills+' 처치</small><h1>레벨 '+R.level+'　<span>힘을 고르세요</span></h1></div><div class="drawThree">'+curr+'</div>'+
  '<footer><small><b>금지 '+(3-R.bans.length)+'회</b>　'+(lockPreview4()||'고정은 다시 뽑을 때 유지')+'</small>'+button('reshuffle','다시 뽑기 '+R.reroll+'회','slim')+'</footer>','draftWindow fateWindow');
@@ -1058,7 +1109,7 @@ function openCatalog4(tab=0){
  show('catalog4',head('밤의 도감',S?'pause':'close')+'<div class="point4"><b>발견 '+all.filter(t=>t.found).length+' / '+all.length+'</b><span>'+(tab===8?'전투 중 멈춤 메뉴에서 한 번씩 수령':'빛을 되찾은 그림이 발견한 항목입니다.')+'</span></div><nav class="book4">'+tabs+'</nav><div class="list4 scroll4">'+html+'</div>','wide4')
 }
 function publish4(){
- const api=Object.freeze({version:'4.6.1',catalog:registry4,openBook:openCatalog4,known:id=>!!bookState4.known[id]});
+ const api=Object.freeze({version:'4.7.0',catalog:registry4,openBook:openCatalog4,known:id=>!!bookState4.known[id]});
  window.HangyeseonV4=api;
  window.dispatchEvent(new CustomEvent('hangyeseon:catalog',{detail:api}));
  // Attach to the existing sanctuary only where an independent overlay is present.

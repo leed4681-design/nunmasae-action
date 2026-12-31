@@ -144,11 +144,13 @@ function nightTick(dt){
  G.siphon=Math.min(A.hp*.14,G.siphon+dt*A.hp*(S.zone<3?.089:.062));
  const lit=inLight(P);P.lit=!!lit;
  if(!G.cleared){
-  const loss=(wornPower(25)?.6:1)*(hasSeal(7)?1.32:1)*(2.55+S.zone*.27+Math.min(1,S.cycle*.17))*Math.pow(.8,talent(9))*(opts.relax?.32:1);
+  // v4.7.0 초반 45초 보호막 — 첫 5분 돌파의 초반에는 어둠 정신력 소모를 75% 줄인다.
+  const grace=typeof earlyGrace==='function'&&earlyGrace()?.25:1;
+  const loss=(wornPower(25)?.6:1)*(hasSeal(7)?1.32:1)*(2.55+S.zone*.27+Math.min(1,S.cycle*.17))*Math.pow(.8,talent(9))*(opts.relax?.32:1)*grace;
   S.mind=clamp(S.mind+(lit?9*(1+.25*talent(9)):-loss)*dt,0,100);
   if(lit&&G.active)heal(A.hp*(R?(lit.permanent?.002:.006+lit.rank*.003):lit.permanent?.009:0)*dt);
  }
- let haunt=!lit&&S.mind<35&&!G.cleared;
+ let haunt=!lit&&S.mind<35&&!G.cleared&&!(typeof earlyGrace==='function'&&earlyGrace());
  if(haunt&&G.nextWhisper<=0){
   G.nextWhisper=12; sound.play('whisper');
   if(!G.haunt)say('정신력이 낮습니다. 불씨를 밝히세요.','#dbc6ff')

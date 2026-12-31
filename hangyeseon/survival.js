@@ -15,7 +15,7 @@ function blankTrial(endless=false){
  return {endless,zone:S.zone,cycleAtStart:S.cycle,t:0,min:0,kills:0,boxes:0,hoards:0,guardians:0,level:1,xp:0,
   spells:Array(chants.length).fill(0),passives:Array(blessings.length).fill(0),mods:[0,0,0,0],awake:Array(chants.length).fill(false),
   arts:Array(arts.length).fill(0),gain:0,reroll:3+metaReroll(),cards:null,cool:Array(chants.length).fill(0),orbit:0,
-  next:1.6,surround:16,hazard:22,sequence:0,elite:39,magnet:34,cycle:0,magTime:0,
+  next:1.6,surround:16,hazard:22,sequence:0,elite:endless?39:26,magnet:endless?34:22,minibox:endless?0:18,cycle:0,magTime:0,
   bagAtStart:S.bag.length,spawned:0,peaks:0,score:0,gold:0,status:'play',drops:[],loose:[],flames:[],crowd:[],
   hp:null,mind:100,spent:false,potions:3+metaSeedPotions(),spellCount:0,pace:1,recentKills:[],
   rules:[0,0,0,0,0,0],reactions:{total:0,echoes:0,byId:[0,0,0,0,0,0],seen:[false,false,false,false,false,false]},ruleDashKills:0};
@@ -52,7 +52,7 @@ function launch(endless){
  S.zone=S.routeZone;S.cycle=S.routeCycle;
  R=S[endless?'deep':'trial']||blankTrial(endless);
  if(R.status==='lost')R=blankTrial(endless);
- R.pace??=1;R.recentKills??=[];
+ R.pace??=1;R.recentKills??=[];R.minibox??=0;   // v4.6 이하 저장 도전은 진행 중상자를 다시 넣지 않는다(새 도전은 blankTrial 이 18초로 시작)
  S.zone=R.zone;S.cycle=R.cycleAtStart;
  S.step=0;S.ground=R.drops;S.fires=R.flames;S.spent=R.spent;
  S.hp=R.hp??Number.MAX_SAFE_INTEGER;S.potions=R.potions;S.mind=R.mind;
@@ -96,9 +96,12 @@ function deployTrial(){
   if(boss)G.boss=e;
  }
  if(R.t===0&&!G.enemies.length){
-  for(let i=0;i<20;i++)summon(i%5?0:1,i*TAU/20+rand(-.12,.12),rand(264,480));
-  R.spawned=20
+  for(let i=0;i<14;i++)summon(i%5?0:1,i*TAU/14+rand(-.12,.12),rand(264,480));
+  R.spawned=14
  }
+ // v4.7.0 — 서바이벌 진입 즉시 모바일 DPR 상한(1.25)을 적용한다(타이틀의 DPR 2가 남지 않게).
+ if(typeof resize==='function')resize();
+ if(typeof juiceDeploy==='function')juiceDeploy();
 }
 function afterDeploy(){
  if(R.status==='won')return trialWin();
@@ -120,7 +123,9 @@ function minute(){return Math.min(4,Math.floor((R.endless?R.t%300:R.t)/60))}
 function scaleMob(e){
  const k=e.kind,t=minute(),deep=depth(),early=R.t<30?.8:1;
  const base=(e.boss?[14880,18100,20700,23800,27000,31600][S.zone]:e.elite?368:[36,26,32][k]);
- const growth=e.boss?1:early*(1+.32*t+.154*t*t);
+ // v4.7.0 — 1~3분 적 HP 성장 곡선 완화(5분 돌파). 빌드가 맞물리면 잡몹이 시원하게 갈려 나가는 무쌍 구간을 만든다.
+ // 수문장(e.boss)은 성장 1 그대로, 무한 심연은 기존 0.154 곡선을 유지해 도전성을 보존한다.
+ const growth=e.boss?1:early*(1+.30*t+(R.endless?.154:.105)*t*t);
  e.max=e.hp=Math.round(base*risk()*growth*Math.pow(1.67,deep));
  e.power=(e.boss?39:e.elite?18:k===2?7:10)*(1+S.zone*.25+S.cycle*.56)*(1+t*.12)*Math.pow(1.34,deep);
  e.speed=(e.boss?116:e.elite?98:[91,157,81][k])*(1+t*.075+S.zone*.03+Math.min(.6,deep*.07));
@@ -143,15 +148,16 @@ function mobKind(index){
  return a<ranged+fast?1:0
 }
 function packTick(){
- const m=minute(),cap=91+11*m+Math.min(13,depth()*4),k=[5,7,9,11,14][m]+Math.min(3,depth());
+ const m=minute(),cap=36+5*m+Math.min(8,depth()*3),k=[3,4,5,6,7][m]+Math.min(3,depth());   // v4.7.0 몹 수 다이어트 — 91~135+ → 36~56
  let a=rand(0,TAU);
  G.ranged=G.enemies.filter(e=>e.kind===2).length;
- for(let j=0;j<(G.boss?2:k)&&G.enemies.length<cap;j++){
+ for(let j=0;j<(G.boss?1:k)&&G.enemies.length<cap;j++){
   let kind=mobKind(j);
   let ang=[a+j*2.4,Math.PI*(j%2)+Math.PI/2*(R.sequence%2)+rand(-.22,.22),a+j*.47,Math.PI*.5*(j%4)+a,a+Math.PI*(j%2)+j*.15,a+j*TAU/k][S.zone];
   if(m===3)ang=a+j*TAU/k;
   if(m===1&&j===0)kind=1;
-  const special=R.t>8&&(Math.random()<.235+m*.025||j===1&&R.sequence%3===0);
+  // 몹이 줄어든 만큼 특수 몹 비중을 살짝 올려 한 마리 한 마리의 존재감을 높인다.
+  const special=R.t>8&&(Math.random()<.30+m*.03||j===1&&R.sequence%2===0);
   if(special)kind=0;
   const e=summon(kind,ang);
   if(special)specialize4(e,S.zone*3+(R.sequence+j+S.zone)%3);
@@ -163,8 +169,8 @@ function packTick(){
  R.next+=G.boss?1.7:[1.14,1.05,1.01,.92,.86][m]/(1+.05*Math.min(5,depth()));
 }
 function enclosure(){
- const a=rand(0,TAU),m=minute(),n=18+m*4;
- for(let j=0;j<n&&G.enemies.length<122;j++){
+ const a=rand(0,TAU),m=minute(),n=10+m*2,cap=36+5*m+Math.min(8,depth()*3)+4;
+ for(let j=0;j<n&&G.enemies.length<cap;j++){
   // One opening between the two horns of the encirclement.
   const angle=a+j*TAU/(n+2);
   let e=summon((j+S.zone)%3===0?1:0,angle,rand(357,415));
@@ -178,7 +184,7 @@ function spawnElite(chest=false){
  const e=summon(3,rand(0,TAU),chest?316:426,true);
  if(chest){
   e.hoard=true;e.variant=(R.min+S.zone)%4;
-  e.name=['철갑 대장','보물 도깨비','흑월 추격자','황금 파수꾼'][e.variant];e.size=165;
+  e.name=['철갑 대장','보물 도깨비','흑월 추격자','황금 파수꾼'][e.variant];e.size=176;
   e.max=e.hp=Math.round(e.max*(3.55+R.min%5*.26));e.power*=1.31;e.speed*=1.15;
   announce(e.name+'  ·  전리품 사냥',2.05);sound.play('warn');
   effect(e,7,360,.9,0,true);spark(e,'#ffda88',31)
@@ -193,7 +199,7 @@ function spawnElite(chest=false){
  return e
 }
 function wardenMove(e,a){
- e.wind=.79;e.atk=2.95;sound.play('warn');
+ e.wind=.9;e.atk=3.08;sound.play('warn');
  if(e.variant===0)warning(e,e,160,.79,e.power,8,{a,fan:8});
  if(e.variant===1)for(let j=-1;j<=1;j++)warning(e,pos(P,a+Math.PI/2,j*112),73,.87+.11*j,e.power,3);
  if(e.variant===2)warning(e,e,61,.79,e.power,1,{line:385,a,charge:true});
@@ -296,10 +302,19 @@ function waveTick(dt){
  if(!G.boss&&R.t>=R.surround)enclosure();
  if(R.t>=R.hazard&&(!G.boss||R.endless))zoneEvent();
  if(R.t>=R.elite&&!G.boss&&R.t%60>8&&R.t%60<53){
-  spawnElite();R.elite=R.t+(G.haunt?17:rand(31,42))
+  spawnElite();R.elite=R.t+(G.haunt?17:rand(24,34))
  }
+ if(R.minibox&&R.t>=R.minibox){R.minibox=0;spawnMiniBox()}
  if(R.t>=R.magnet){soul(bound(pos(P,rand(0,TAU),rand(150,207))),'magnet');R.magnet=R.t+rand(46,58)}
  R.peaks=Math.max(R.peaks,G.enemies.length)
+}
+// v4.7.0 — 첫 판 18초 미니 보물함: 초반 30초 훅(보물함 → 별철·다시 뽑기·포효 연출).
+function spawnMiniBox(){
+ const p=bound(pos(P,rand(0,TAU),rand(148,192)));
+ soul(p,'box',1,6);
+ const o=G.souls.at(-1);if(o){o.sx=p.x;o.sy=p.y;o.pull=false}
+ effect(p,7,236,.62,0,true);spark(p,'#ffda88',22,180);
+ announce('보물함 등장  ·  다가가 열기',1.7);sound.play('rune')
 }
 function hashGrid(){
  const g=G.grid;g.clear();
@@ -327,6 +342,7 @@ function fieldSlow(e){
 }
 function tickTrial(dt){
  metaTickTrial(dt);
+ if(typeof juiceTick==='function')juiceTick(dt);
  G.storm=Math.max(0,G.storm-dt);G.thrill=Math.max(0,G.thrill-dt);
  G.pickSound-=dt;
  if(!G.chest.opened&&dist(P,G.chest)<96)openChest();
@@ -413,18 +429,22 @@ function fountain(e){
  const a=rand(0,TAU);
  for(let [j,k] of ['magnet','box','ore','heal'].entries()){
   const p=bound(pos(e,a+Math.PI*.5*j,116));
-  soul(p,k,k==='ore'?(boss?14:7):1,5);
+  soul(p,k,k==='ore'?(boss?20:11):1,5);
   const o=G.souls.at(-1);o.sx=e.x;o.sy=e.y
  }
- for(let j=0;j<9;j++)soul(e,'xp',3,165);
- effect(e,7,380,.71,0,true);spark(e,'#f7c375',46,277);impact(7);G.flash=.21;
+ for(let j=0;j<9;j++)soul(e,'xp',6,165);
+ // v4.7.0 — 보물 정예 처치의 임팩트 파동·전설/제련 음을 확실히 살린다.
+ effect(e,7,380,.71,0,true);effect(e,8,492,.66,0,true);effect(e,4,264,.5);
+ spark(e,'#f7c375',46,277);impact(9);G.flash=Math.max(G.flash,.27);hitstop(.034);
+ sound.play('forge');sound.play('legend');
  if(!boss)announce('보물 정예 처치  ·  전설 발견',1.82)
 }
 function harvest(e){
  if(e.dead)return;
  e.dead=true;corpse(e);if(typeof synOnKill==='function')synOnKill(e);S.kills++;R.kills++;G.combo++;G.comboT=2.5;sunKill(e);kill4(e);
+ if(typeof juiceOnKill==='function')juiceOnKill(e);   // v4.7.0 연쇄 열기(Fever) 15/35/60/100
  if(!R.endless){R.recentKills??=[];R.recentKills.push(G.t);if(R.recentKills.length>400)R.recentKills.shift()}
- R.score+=e.boss?200:e.elite?30:1;
+ R.score+=e.boss?200:e.elite?30:2;
  if(e.boss){if(typeof storyOnBoss==='function')storyOnBoss(e)}
  else if(typeof storyBump==='function')storyBump('kill',1);
  if(e.boss){
@@ -452,16 +472,17 @@ function harvest(e){
    }
    if(e.mutant==='폭발')warning({},e,132,.95,e.power,3);
    if(!R.stone||Math.random()<.22){stoneDrop(e,0);R.stone=true}
-   soul(e,'ore',3);soul(e,'xp',9);if(Math.random()<.42)dropItem(e,2);
+   soul(e,'ore',5);soul(e,'xp',18);if(Math.random()<.56)dropItem(e,2);
   }
  }else{
-  soul(e,'xp',e.shade?4:e.kind===2?2:1,38);
+  // v4.7.0 — 몹 수가 절반으로 줄어든 만큼 경험치·별철 가치를 2배로 보정해 레벨업·열기 템포를 유지한다.
+  soul(e,'xp',e.shade?8:e.kind===2?4:2,38);
   if(R.kills===1)dropItem(e,1,0);
-  else if(Math.random()<.0022)dropItem(e,1);
-  if(R.kills%110===0&&S.potions<3){S.potions++;pop(P,'물약 +1','#ffbbb0')}
-  if(R.kills%107===0)soul(e,'ore',1);
-  if(R.kills%319===0)soul(e,'magnet',1,44);
-  if(R.kills%281===0)soul(e,'heal');
+  else if(Math.random()<.0044)dropItem(e,1);
+  if(R.kills%55===0&&S.potions<3){S.potions++;pop(P,'물약 +1','#ffbbb0')}
+  if(R.kills%54===0)soul(e,'ore',1);
+  if(R.kills%160===0)soul(e,'magnet',1,44);
+  if(R.kills%140===0)soul(e,'heal');
   if(S.id===2&&e.dot>0){
    for(let o of G.enemies)if(!o.dead&&dist(o,e)<117)o.dot=Math.max(1.48,o.dot)
   }

@@ -1365,3 +1365,80 @@ body:not(.compact) #hud #hint{font-size:12px;padding:4px 12px}
 .compact #panel .window .salvageTier{min-height:50px;padding:4px 5px}
 .compact #panel .window .salvageTier b{font-size:12.5px}
 .compact #panel .window .salvageTier small{font-size:10.5px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEME A · v4.7.0 — 도파민 · 온보딩 · 성장체감 · 저스트 대시
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 연쇄 열기(Fever) — 은은한 주홍 맥박 테두리 ─────────────────────── */
+/* 큰 blur 그림자 대신 가장자리 띠 그라데이션만 — 저사양에서도 합성 비용이 작다 */
+#feverFrame{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .28s ease-out;border:2px solid rgba(212,85,61,.55);
+ background:linear-gradient(to bottom,rgba(196,66,44,.26),rgba(196,66,44,0) 6.5%),linear-gradient(to top,rgba(196,66,44,.22),rgba(196,66,44,0) 6%),
+ linear-gradient(to right,rgba(196,66,44,.2),rgba(196,66,44,0) 5%),linear-gradient(to left,rgba(196,66,44,.2),rgba(196,66,44,0) 5%)}
+#feverFrame.on{opacity:1;animation:feverPulse 1.02s ease-in-out infinite}
+#feverFrame.on[data-tier="2"]{border-color:rgba(222,96,64,.68)}
+#feverFrame.on[data-tier="3"]{border-width:3px;border-color:rgba(232,110,72,.76)}
+#feverFrame.on[data-tier="4"]{border-width:3px;border-color:rgba(244,140,92,.86);animation-duration:.82s}
+@keyframes feverPulse{0%,100%{opacity:.58}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#feverFrame.on{animation:none;opacity:.85}}
+
+/* ── 실시간 3초 평균 DPS (spellTray 안) ─────────────────────────────── */
+#hud .dpsMeter{margin-left:2px;padding-left:7px;border-left:1px solid rgba(232,226,212,.22);font-family:Georgia,serif;font-size:12px;line-height:1.1;color:var(--ta-ash);letter-spacing:.04em;white-space:nowrap;text-shadow:none}
+#hud .dpsMeter b{font-weight:400;color:var(--ta-bone)}
+#hud .dpsMeter.hot b{color:#f0876c}
+.survival.compact #hud .dpsMeter{font-size:10px;padding-left:5px;margin-left:0}
+.survival.compact.portrait #hud .spellTray .trayLabel{display:none}
+.survival.compact.portrait #hud .dpsMeter{font-size:9.5px;padding-left:4px}
+
+/* ── 첫 판 4단계 길잡이 (상단 안전 띠를 해치지 않는 하단 컴팩트 칩) ──── */
+#onboardChip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 152px);display:flex;align-items:center;gap:6px;
+ max-width:min(92vw,460px);padding:4px 6px 4px 5px;background:rgba(13,12,11,.86);border:1px solid rgba(232,226,212,.2);border-left:2px solid var(--ta-red);
+ color:var(--ta-bone);font-family:var(--gothic);font-size:12px;letter-spacing:.02em;text-shadow:none;white-space:nowrap;pointer-events:auto;z-index:1}
+#onboardChip[hidden]{display:none!important}
+#onboardChip .obMark{flex:none;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--ta-red);color:#f1c9bb;font:400 10.5px/1 Georgia,serif;font-style:normal;background:rgba(178,58,44,.16)}
+#onboardChip b{font-weight:400;color:var(--ta-bone);overflow:hidden;text-overflow:ellipsis}
+#onboardChip em{font-style:normal;color:#e7a58f;font-family:Georgia,serif;font-size:11px}
+#onboardChip small{font-size:10px;color:var(--ta-ash);letter-spacing:.08em}
+#onboardChip button{flex:none;width:26px;height:26px;min-height:0;padding:0;background:none;border:1px solid rgba(232,226,212,.18);color:var(--ta-dim);font:16px/1 Georgia,serif;border-radius:0;box-shadow:none}
+#onboardChip button:hover{border-color:rgba(232,226,212,.5);color:var(--ta-bone)}
+#onboardChip.done{border-left-color:#e5a44c;background:rgba(48,30,16,.92)}
+#onboardChip.done .obMark{background:var(--ta-red);border-color:var(--ta-red);color:#f7efe0;animation:obCheck .42s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes obCheck{0%{transform:scale(.5);opacity:.4}60%{transform:scale(1.22);opacity:1}100%{transform:scale(1);opacity:1}}
+.survival.compact.portrait #onboardChip{bottom:calc(var(--bottom) + 174px);max-width:calc(100vw - var(--left) - var(--right) - 10px);font-size:11.5px;padding:3px 4px 3px 4px}
+.survival.compact.portrait #onboardChip button{width:28px;height:28px}
+.survival.compact.portrait #onboardChip b{white-space:normal;line-height:1.25;text-align:left}
+.survival.compact #onboardChip{bottom:calc(var(--bottom) + 96px)}
+.survival.compact.portrait #onboardChip{bottom:calc(var(--bottom) + 174px)}
+@media (orientation:landscape) and (max-height:525px){.survival.compact #onboardChip{bottom:calc(var(--bottom) + 84px)}}
+
+/* ── 카드 추천 배지 ─────────────────────────────────────────────────── */
+#panel .window .drawCard .cardBadge{display:inline-block;align-self:center;margin:0 0 5px;padding:1px 8px 2px;border:1px solid var(--ta-line3);background:rgba(20,19,17,.8);
+ font-family:var(--gothic);font-weight:400;font-size:11px;line-height:1.35;letter-spacing:.08em;color:var(--ta-dim);white-space:nowrap;border-radius:0}
+#panel .window .drawCard .cardBadge.awake{border-color:#e08a5c;background:rgba(178,58,44,.24);color:#ffe6d2}
+#panel .window .drawCard .cardBadge.pair{border-color:#c9a35c;background:rgba(120,84,32,.3);color:#f3d79a}
+#panel .window .drawCard .cardBadge.syn{border-color:#c96a3c;background:rgba(140,58,22,.28);color:#ffc79a}
+#panel .window .drawCard .cardBadge.rule{border-color:var(--ta-red);background:rgba(178,58,44,.3);color:#ffd9c9}
+#panel .window .drawCard .cardBadge.pick{border-color:var(--ta-line);background:rgba(20,19,17,.6);color:var(--ta-ash)}
+#panel .window .drawCard .cardBadge.pick.top{border-color:var(--ta-red);background:rgba(178,58,44,.2);color:#f6d7c8}
+.portrait #panel .window .drawCard .cardBadge{align-self:flex-start;margin-bottom:3px}
+.compact #panel .window .drawCard .cardBadge{font-size:9.5px;padding:0 5px 1px;margin-bottom:2px;letter-spacing:.02em}
+
+/* ── 결과창 성장 리포트 ─────────────────────────────────────────────── */
+#panel .window .growthReport{margin:14px auto 4px;padding-top:11px;border-top:1px solid var(--ta-line2);max-width:460px}
+#panel .window .growthReport h4{font-family:var(--gothic);font-weight:400;font-size:11.5px;letter-spacing:.24em;color:var(--ta-ash);margin:0 0 7px}
+#panel .window .growthReport .grRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#panel .window .growthReport .grRow div{font-family:var(--gothic);font-size:10.5px;line-height:1.3;color:var(--ta-ash);letter-spacing:.02em}
+#panel .window .growthReport .grRow b{display:block;font-family:Georgia,serif;font-weight:400;font-size:20px;line-height:1.15;color:var(--ta-bone)}
+#panel .window .growthReport .grTotals{margin:8px 0 0;font-size:12px;color:var(--ta-dim);letter-spacing:.04em}
+.compact #panel .window .growthReport{margin:8px auto 2px;padding-top:7px}
+.compact #panel .window .growthReport .grRow b{font-size:16px}
+.compact #panel .window .growthReport .grRow div{font-size:9.5px}
+.compact #panel .window .growthReport .grTotals{font-size:10.5px;margin-top:4px}
+
+/* ── 일시정지 메뉴 그룹화 — 핵심 5개 + 더 보기 ───────────────────────── */
+#panel .window .choices.pauseMain{gap:8px}
+#panel .window .choices.pauseMore{margin-top:8px;padding-top:9px;border-top:1px solid var(--ta-line2)}
+#panel .window .choices.pauseMore[hidden]{display:none!important}
+#panel .window .choices .pauseMoreBtn{border-style:dashed;color:var(--ta-dim);letter-spacing:.1em}
+#panel .window .choices .pauseMoreBtn.open{border-style:solid;border-color:var(--ta-line3);color:var(--ta-bone)}
+.compact .window:has(.pauseStats) .choices.pauseMore button:first-child{grid-column:auto}

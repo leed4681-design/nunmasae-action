@@ -1,0 +1,619 @@
+{
+  "version": "4.7.0",
+  "image": "ink-combat-vfx.webp",
+  "width": 1280,
+  "height": 1280,
+  "rows": 4,
+  "cols": 4,
+  "cellWidth": 320,
+  "cellHeight": 320,
+  "indexBase": 0,
+  "order": "row-major",
+  "format": "RGBA8",
+  "encoding": "WebP lossless",
+  "alphaMode": "straight",
+  "palette": {
+    "ink": "#141311",
+    "hanji": "#e8e2d4",
+    "seal": "#b23a2c"
+  },
+  "blendMode": "source-over",
+  "units": {
+    "x_y": "atlas px, top-left",
+    "pivotPx": "cell px, top-left",
+    "anchor": "normalized pivot, top-left",
+    "recommendedSize": "CSS px, full cell, before DPR",
+    "bounds": "cell px, nontransparent"
+  },
+  "sequences": {
+    "justDash": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationMs": [
+        35,
+        45,
+        55,
+        85
+      ],
+      "playback": "once",
+      "direction": "+x",
+      "note": "인장 중심을 대시 위치에 둡니다. 진행 방향에 맞춰 회전하고 마지막 잔영을 서서히 지웁니다."
+    },
+    "eliteWarning": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "phaseStart": [
+        0,
+        0.4,
+        0.72,
+        0.9
+      ],
+      "playback": "normalized",
+      "radiusPx": 136,
+      "note": "기존 전조 시간의 진행률에 맞춥니다. 붓선의 기준 반지름은 136px입니다. 그리기 폭과 높이는 각각 화면 판정 지름 × 320/272로 맞춥니다. 판정은 게임 쪽 값을 유지합니다."
+    },
+    "comboFever": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "playback": "stage",
+      "comboThresholds": [
+        15,
+        35,
+        60,
+        100
+      ],
+      "note": "콤보 단계에 맞는 한 셀을 유지합니다. 인장 위치는 4단계가 같습니다."
+    },
+    "reward": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "playback": "once",
+      "variants": {
+        "levelUp": {
+          "frames": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "durationMs": [
+            65,
+            100,
+            145,
+            210
+          ],
+          "sizePx": 196
+        },
+        "awakening": {
+          "frames": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "durationMs": [
+            80,
+            145,
+            215,
+            285
+          ],
+          "sizePx": 264
+        },
+        "legendaryDrop": {
+          "frames": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "durationMs": [
+            95,
+            205,
+            380,
+            270
+          ],
+          "sizePx": 180
+        }
+      },
+      "note": "바닥 인장 중심을 발생 위치에 고정합니다. 전설 드랍의 지속 표식으로 13번을 사용할 수 있습니다."
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "group": "justDash",
+      "usage": "완벽 회피 · 응축",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.8,
+        "y": 0.5
+      },
+      "pivotPx": {
+        "x": 256,
+        "y": 160
+      },
+      "recommendedSize": {
+        "width": 196,
+        "height": 196
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 82,
+        "y": 94,
+        "w": 199,
+        "h": 132
+      }
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "group": "justDash",
+      "usage": "완벽 회피 · 가속",
+      "x": 320,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.8,
+        "y": 0.5
+      },
+      "pivotPx": {
+        "x": 256,
+        "y": 160
+      },
+      "recommendedSize": {
+        "width": 196,
+        "height": 196
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 30,
+        "y": 95,
+        "w": 258,
+        "h": 163
+      }
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "group": "justDash",
+      "usage": "완벽 회피 · 파동",
+      "x": 640,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.8,
+        "y": 0.5
+      },
+      "pivotPx": {
+        "x": 256,
+        "y": 160
+      },
+      "recommendedSize": {
+        "width": 196,
+        "height": 196
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 17,
+        "y": 57,
+        "w": 288,
+        "h": 230
+      }
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "group": "justDash",
+      "usage": "완벽 회피 · 잔영",
+      "x": 960,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.8,
+        "y": 0.5
+      },
+      "pivotPx": {
+        "x": 256,
+        "y": 160
+      },
+      "recommendedSize": {
+        "width": 196,
+        "height": 196
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 31,
+        "y": 98,
+        "w": 246,
+        "h": 149
+      }
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "group": "eliteWarning",
+      "usage": "정예·보스 · 전조 시작",
+      "x": 0,
+      "y": 320,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 160
+      },
+      "recommendedSize": {
+        "width": 324,
+        "height": 216
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 17,
+        "y": 17,
+        "w": 286,
+        "h": 287
+      }
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "group": "eliteWarning",
+      "usage": "정예·보스 · 경고 강화",
+      "x": 320,
+      "y": 320,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 160
+      },
+      "recommendedSize": {
+        "width": 324,
+        "height": 216
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 20,
+        "y": 16,
+        "w": 283,
+        "h": 291
+      }
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "group": "eliteWarning",
+      "usage": "정예·보스 · 공격 임박",
+      "x": 640,
+      "y": 320,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 160
+      },
+      "recommendedSize": {
+        "width": 324,
+        "height": 216
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 19,
+        "y": 20,
+        "w": 282,
+        "h": 284
+      }
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "group": "eliteWarning",
+      "usage": "정예·보스 · 타격 직전",
+      "x": 960,
+      "y": 320,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 160
+      },
+      "recommendedSize": {
+        "width": 324,
+        "height": 216
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 20,
+        "y": 19,
+        "w": 281,
+        "h": 280
+      }
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "group": "comboFever",
+      "usage": "콤보 열기 1단",
+      "x": 0,
+      "y": 640,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.83125
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 266
+      },
+      "recommendedSize": {
+        "width": 88,
+        "height": 88
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 67,
+        "y": 146,
+        "w": 182,
+        "h": 158
+      }
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "group": "comboFever",
+      "usage": "콤보 열기 2단",
+      "x": 320,
+      "y": 640,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.83125
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 266
+      },
+      "recommendedSize": {
+        "width": 88,
+        "height": 88
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 45,
+        "y": 109,
+        "w": 225,
+        "h": 190
+      }
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "group": "comboFever",
+      "usage": "콤보 열기 3단",
+      "x": 640,
+      "y": 640,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.83125
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 266
+      },
+      "recommendedSize": {
+        "width": 88,
+        "height": 88
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 36,
+        "y": 52,
+        "w": 226,
+        "h": 249
+      }
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "group": "comboFever",
+      "usage": "콤보 열기 4단",
+      "x": 960,
+      "y": 640,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.83125
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 266
+      },
+      "recommendedSize": {
+        "width": 88,
+        "height": 88
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 23,
+        "y": 45,
+        "w": 274,
+        "h": 261
+      }
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "group": "reward",
+      "usage": "보상 · 인장 폭발",
+      "x": 0,
+      "y": 960,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8625
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 276
+      },
+      "recommendedSize": {
+        "width": 216,
+        "height": 216
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 45,
+        "y": 191,
+        "w": 222,
+        "h": 110
+      }
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "group": "reward",
+      "usage": "보상 · 빛기둥 상승",
+      "x": 320,
+      "y": 960,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8625
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 276
+      },
+      "recommendedSize": {
+        "width": 216,
+        "height": 216
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 44,
+        "y": 35,
+        "w": 232,
+        "h": 266
+      }
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "group": "reward",
+      "usage": "보상 · 각성 절정",
+      "x": 640,
+      "y": 960,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8625
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 276
+      },
+      "recommendedSize": {
+        "width": 216,
+        "height": 216
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 28,
+        "y": 36,
+        "w": 261,
+        "h": 266
+      }
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "group": "reward",
+      "usage": "보상 · 한지 파편",
+      "x": 960,
+      "y": 960,
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8625
+      },
+      "pivotPx": {
+        "x": 160,
+        "y": 276
+      },
+      "recommendedSize": {
+        "width": 216,
+        "height": 216
+      },
+      "blendMode": "source-over",
+      "bounds": {
+        "x": 55,
+        "y": 40,
+        "w": 211,
+        "h": 261
+      }
+    }
+  ]
+}

@@ -24,18 +24,45 @@ function near(p=P,max=Infinity,skip=[]){
 function target(){return P.lock&&!P.lock.dead?P.lock:near()}
 function spot(){return camps[S.zone][S.step]}
 function later(t,run){G.timers.push({t,run})}
+// v4.7.0 성능 — 대형 스킬 포함 이펙트 하드캡(36 · 절전 22). 가득 차면 오래된/작은 것부터 교체한다.
 function effect(p,id,r,life=.4,a=0,ground=false){
- if(R&&G.fx.length>52&&r<200)return;
+ if(R){
+  const cap=opts.low?22:36;
+  if(G.fx.length>=cap){
+   let idx=0,worst=Infinity;
+   for(let i=0;i<G.fx.length;i++){const f=G.fx[i],score=f.r+(f.t/Math.max(.01,f.life))*24;if(score<worst){worst=score;idx=i}}
+   const old=G.fx[idx];
+   if(old.r>r*1.7&&old.t>life)return;
+   G.fx.splice(idx,1)
+  }
+ }
  G.fx.push({x:p.x,y:p.y,id,r,t:life,life,a,ground})
 }
 function spark(p,c,n=12,force=110){
  if(opts.low)n=Math.floor(n*.5);
- for(let i=0;i<n&&G.dust.length<260;i++){
+ const cap=opts.low?70:130;
+ for(let i=0;i<n&&G.dust.length<cap;i++){
   const a=rand(0,TAU),speed=rand(.3,1)*force;
   G.dust.push({x:p.x,y:p.y,h:rand(20,55),vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,vz:rand(20,175),t:rand(.18,.47),c})
  }
 }
-function pop(p,str,c='#fff1d5',big=false,h=74){if(R&&G.nums.length>=(opts.low?12:25)){if(typeof str==="string"&&!/^\d/.test(str))G.nums.shift();else return}G.nums.push({x:p.x+rand(-18,18),y:p.y,h,str,c,big,t:big?.98:.76})}
+// v4.7.0 — 데미지 숫자 하드캡 18(절전 10). 틱 피해 같은 낮은 중요도 숫자는 자리가 없으면 합치지 않고 건너뛴다.
+function pop(p,str,c='#fff1d5',big=false,h=74,low=false){
+ if(R){
+  const cap=opts.low?10:18;
+  if(G.nums.length>=cap){
+   if(typeof str==='string'&&!/^\d/.test(str))G.nums.shift();
+   else if(low&&!big)return;
+   else{
+    const weak=G.nums.findIndex(n=>n.small);
+    if(weak>=0)G.nums.splice(weak,1);
+    else if(!big)return;
+    else G.nums.shift()
+   }
+  }
+ }
+ G.nums.push({x:p.x+rand(-18,18),y:p.y,h,str,c,big,t:big?.98:.76,small:!!low})
+}
 function impact(power){G.shake=Math.max(G.shake,power);if(!R||power>=7)G.stop=Math.max(G.stop,Math.min(R?HADES.stopMax:.075,power*(R?.0042:.006)))}
 // 하데스식 마이크로 히트스톱 — 28~50ms만 멈춰 타격의 무게를 남기고 모바일 프레임은 지킨다.
 function hitstop(sec){if(G&&sec>0)G.stop=Math.max(G.stop,Math.min(HADES.stopMax,sec))}
@@ -75,7 +102,7 @@ function enemy(kind,p,elite=false,boss=false){
  const z=S.zone,tier=1+z*.63+z*z*.17;
  const max=Math.round((boss?[2560,5700,9600,14500,21700,30600][z]:elite?465:[72,54,57][kind])*(boss?1:tier)*(1+S.cycle*(boss?2.15:1.7)+S.cycle*S.cycle*.42));
  let e={...bound(p),uid:++G.serial,hp:max,max,kind,boss,elite,r:boss?57:elite?37:20,walk:Math.random()*5,running:false,
-  size:boss?[241,218,235,249,255,276][z]:elite?137:[80,88,78][kind],hurt:0,dead:false,knock:0,stun:0,
+  size:boss?[241,218,235,249,255,276][z]:elite?150:[80,88,78][kind],hurt:0,dead:false,knock:0,stun:0,
   atk:boss?1.15:rand(.23,1.36),wind:0,swing:0,phase:1,index:0,right:p.x<P.x,
   speed:(boss?103:elite?96:[119,169,89][kind])*(1+z*.075+Math.min(.25,S.cycle*.05)),dot:0,tick:0,
   power:(boss?46:elite?25:[11,9,13][kind])*(1+z*.36)*(1+.48*S.cycle),a:dir(p,P),
@@ -102,10 +129,17 @@ function encounter(){
 function dropItem(p,min=0,slot){
  const it=item(min,slot);
  let pos0=bound(pos(p,rand(0,TAU),rand(24,68)));
- for(let j=0;j<8&&G.drops.some(d=>dist(d,pos0)<72);j++)pos0=bound(pos(p,j*2.4,75+j*11));
- G.drops.push({...pos0,it,t:0});sound.play(it.grade===3?'legend':'loot',it.grade);
+ for(let j=0;j<8&&G.drops.some(d=>dist(d,pos0)<72);j++)pos0=bound(pos(p,j*2.4,75+j*11)); G.drops.push({...pos0,it,t:0});sound.play(it.grade===3?'legend':'loot',it.grade);
  spark(pos0,colors[it.grade],it.grade===3?35:9,85);
- if(it.grade===3){S.legends++;if(typeof metaLegend==='function')metaLegend(it);say('전설 발견   ·   '+it.name,colors[3])}
+ if(it.grade===3){
+  S.legends++;if(typeof metaLegend==='function')metaLegend(it);say('전설 발견   ·   '+it.name,colors[3]);
+  // v4.7.0 — 전설 드랍 시 짧은 임팩트 파동과 전설 음을 확실히 남긴다.
+  if(R){
+   effect(pos0,8,436,.58,0,true);effect(pos0,4,244,.46);spark(pos0,'#ffd27a',28,220);impact(6);G.flash=Math.max(G.flash,.2);
+   if(typeof juiceReward==='function')juiceReward('legendaryDrop',pos0);   // 수목 VFX 4행 — 전설 빛기둥·한지 파편
+   juicePop({name:'전설 발견',sub:it.name,color:'#e0a34e'})
+  }
+ }
 }
 function pickup(d,quiet=false){
  if(!d||!G.drops.includes(d))return false;
@@ -178,8 +212,10 @@ function strike(e,mult,extra={}){
  if(e.dead||e.transition>0)return;
  if(R&&typeof synPreStrike==='function')synPreStrike(e);   // v4.6.0 — 타격 전 원소 상태 스냅숏(이번 타격이 붙인 상태로 제 반응이 터지지 않게)
  extra={...extra};const bonus=runeDamage(e,extra,mult);
- let crit=!extra.tick&&!synNoCrit()&&(extra.crit||Math.random()<(A.crit+(extra.sun||0)+(extra.critBonus||0)+(wornPower(28)&&P.lit?15:0)+(branch(0,2,2)&&e.elite?18:0)+(S.id===0&&e.dot>0?18:0))/100);
+ const jc=R&&!extra.tick&&!extra.rx&&typeof juiceJustCrit==='function'&&juiceJustCrit();   // v4.7.0 저스트 대시 — 다음 일격 확정 치명 ×1.6
+ let crit=jc||!extra.tick&&!synNoCrit()&&(extra.crit||Math.random()<(A.crit+(extra.sun||0)+(extra.critBonus||0)+(wornPower(28)&&P.lit?15:0)+(branch(0,2,2)&&e.elite?18:0)+(S.id===0&&e.dot>0?18:0))/100);
  let f=A.atk*mult*(P.wet?.8:1)*rand(.91,1.09)*(crit?1.82+talent(15)*.28+(R?R.passives[3]*.2:0):1)*bonus;
+ if(jc)f*=1.6;
  f*=battleFactor(e,extra,crit);if(R)f*=trialDamage(e,extra);
  if(R)f*=synDamageMul(e,extra);   // v4.6.0 — 배수진·서리 봉인·반응·규칙 파괴 배율
  if(P.lit)f*=1+.22*talent(10);
@@ -209,16 +245,28 @@ function strike(e,mult,extra={}){
   if(extra.force){e.knock=extra.force*(e.elite?.33:1);e.ka=dir(P,e)}
   if(extra.stun)e.stun=Math.max(e.stun,extra.stun*(e.elite?.45:1))
  }
- let amount=Math.max(1,Math.round(f));e.hp-=amount;
- pop(e,amount+(crit?'!':''),extra.affliction?({bleed:'#f1877f',burn:'#ffb26e',poison:'#91de93'})[extra.affliction]:extra.tick?H.color:crit?'#ffdc72':'#f8f5e9',crit||amount>=250,e.size*.83+rand(0,20));
+ let amount=Math.max(1,Math.round(f));const dealt=Math.min(amount,Math.max(1,e.hp));e.hp-=amount;
+ if(R&&typeof juiceDamage==='function')juiceDamage(dealt);   // v4.7.0 — 3초 평균 DPS 계측(오버킬 제외)
+ // 틱 피해는 숫자가 북적일 때 건너뛰어 캔버스 텍스트 렌더를 줄인다.
+ if(!extra.tick||crit||amount>=120||G.nums.length<(opts.low?7:12))
+  pop(e,amount+(crit?'!':''),extra.affliction?({bleed:'#f1877f',burn:'#ffb26e',poison:'#91de93'})[extra.affliction]:extra.tick?H.color:crit?'#ffdc72':'#f8f5e9',crit||amount>=250,e.size*.83+rand(0,20),!!extra.tick);
  if(!extra.tick){
   e.hurt=.125;e.hitFlash=Math.max(e.hitFlash||0,extra.dashStrike?.16:crit?.12:.085);
   spark(e,H.color,crit?11:5);effect(e,2,crit?112:73,.21,rand(-.8,.8));
   sound.play('hit');
   if(!R)impact(crit?4:1.7);
-  else if(extra.dashStrike)hitstop(crit?HADES.stopDash+.004:HADES.stopDash);
-  else if(crit)hitstop(e.elite||e.boss?HADES.stopCritElite:HADES.stopCrit);
-  else if(extra.heavy)hitstop(HADES.stopHeavy)
+  else{
+   if(extra.dashStrike)hitstop(crit?HADES.stopDash+.004:HADES.stopDash);
+   else if(crit)hitstop(e.elite||e.boss?HADES.stopCritElite:HADES.stopCrit);
+   else if(extra.heavy)hitstop(HADES.stopHeavy);
+   // v4.7.0 — 서바이벌에서도 치명타·대시 일격·강타의 미세 화면 흔들림을 복원(과하지 않게 2~3.4)
+   if(opts.shake&&!opts.low){
+    if(extra.dashStrike)impact(3.4);
+    else if(crit)impact(2.3);
+    else if(extra.heavy)impact(2.5)
+   }
+  }
+  if(jc&&typeof juiceJustCritDone==='function')juiceJustCritDone(e)
  }
  if(R){if(typeof synOnStrike==='function')synOnStrike(e,extra);if(e.hp<=0)fallen(e);else if(e.boss)rageShift(e);return}
  if(e.boss&&e.phase===1&&e.hp<=e.max*.5){
@@ -237,7 +285,11 @@ function area(p,r,m,o={},a=null,arc=Math.PI){
 }
 function reduceCD(t){for(let j=0;j<4;j++)P.cd[j]=Math.max(0,P.cd[j]-t)}
 function hurt(amount){
- if(P.inv>0||P.hide>0||P.hp<=0||G.cleared)return;
+ if(P.inv>0||P.hide>0||P.hp<=0||G.cleared){
+  // v4.7.0 저스트 대시(완벽 회피) — 대시 무적/대시 직후 창에 위험을 아슬아슬하게 비끼면 발동
+  if(R&&P.dash>0&&P.hp>0&&!G.cleared&&typeof justDash==='function')justDash();
+  return;
+ }
  let v=Math.round(amount*(wornPower(21)&&P.hp<A.hp*.45?.60:1)*(wornPower(25)&&!P.lit?.8:1)*(R?wardFactor():1)*rampage()*(P.guard>0?.5:1)*(1-A.armor/100)*(1-metaGuard())*(P.lit?(wornPower(5)?.69:.88):1)*(R?synHurtMul():1));   // v4.6.0 유리칼의 맹세 +35%
  if(P.hp<=v&&wornPower(13)&&!S.spent){
   S.spent=true;P.hp=A.hp*.5;S.mind=Math.max(S.mind,50);P.inv=2;effect(P,3,324);say('불사조의 깃갑 · 다시 타오른 생명');sound.play('ignite');save();return
@@ -266,7 +318,7 @@ function attack(){
  // 대시 일격 — 대시가 끝난 뒤 0.28초 안의 첫 공격
  const ds=P.dashArmed&&G.t<=P.dashUntil;
  P.dashArmed=false;P.bufAtk=0;P.dashStrikeT=ds?G.t:-9;
- P.atk=H.delay/(1+(A.haste+(R?synAtkSpeed():0))/100);P.chain=(P.chain+1)%3;
+ P.atk=H.delay/(1+(A.haste+(R?synAtkSpeed():0)+(R&&typeof juiceHaste==='function'?juiceHaste():0))/100);P.chain=(P.chain+1)%3;
  const t=Math.min(.42,P.atk*.92),w=t*.29;attackAnim(a,t,w);
  sound.play(['blade','heavy','fire','blade'][S.id]);
  if(ds)sound.play('dash');
@@ -321,6 +373,7 @@ function tapSkill(k,auto=false){
   P.dash=.2;P.dashAngle=P.a;P.inv=Math.max(P.inv,.43);P.slide=0;P.vx=P.vy=0;P.dashCD=0;P.bearing=P.a;P.flip=P.facing=Math.cos(P.a)<0?-1:1;footprint(P,1.8);P.swing=P.wind=0;P.pose=heroPose(P);P.animType='evade';P.old=null;P.goal=null;P.lock=null;P.cd[4]=P.cool[4]=H.dodge*(1-.12*blessing(10))*synDashCdMul();dash4();if(R)synDashMark();
   // 대시 직후 0.28초 안의 첫 공격은 대시 일격으로 보강된다.
   P.dashUntil=G.t+.2+HADES.dashWindow;P.dashArmed=true;
+  if(R)P.justUntil=G.t+.32;   // v4.7.0 — 대시 직후 짧은 완벽 회피 창
   if(hasLeg(1))heal(A.hp*.05,true);G.dodgeBlast=wornPower(9);if(R)dashArt();sound.play('dash');return
  }
  if(S.id===3&&P.hide>0&&k===2){const e=near(P,476*(P.hiddenCast?.sz||1));if(e)ambush(e);return}
@@ -399,7 +452,7 @@ function resolveDanger(z){
  e.attackLength=e.swing=.4;if(e.elite||e.boss){impact(4);sound.play(z.style===3?'fire':'heavy')}
 }
 function bossMove(e){
- const phase=e.phase,fast=phase===2,n=e.index++%3,z=S.zone,time=(fast?.89:1.12)*(S.cycle?.94:1);
+ const phase=e.phase,fast=phase===2,n=e.index++%3,z=S.zone,time=(fast?.97:1.22)*(S.cycle?.94:1);
  e.wind=time;e.atk=time+(fast?1.31:1.76);
  e.a=dir(e,P);e.right=P.x>e.x;
  G.callout=Z.warnings[n];G.callT=time; sound.play('warn');
@@ -454,7 +507,7 @@ function tickFoe(e,dt){
  if(d>reach+20)return;
  if(R&&e.hoard)return wardenMove(e,a);
  if(e.elite){
-  e.wind=.82;e.atk=2.4;
+  e.wind=.94;e.atk=2.58;   // v4.7.0 — 몹이 적어진 전장에서 전조를 읽을 시간을 조금 더 준다.
   if(S.zone===3)warning(e,P,145,.86,e.power,7,{fan:7,a});
   else if(S.zone===4)warning(e,e,79,.88,e.power,3,{line:340,a,charge:true});
   else if(S.zone===5)warning(e,e,262,.86,e.power,4,{inner:87,fan:9,a});
@@ -500,7 +553,7 @@ function tickPlayer(dt){
  if(P.bufSkill){const b=P.bufSkill;if(G.t>b.exp)P.bufSkill=null;else if(P.cd[b.k]<=0&&P.spell<=0&&P.dash<=0){P.bufSkill=null;tapSkill(b.k)}}
  if(P.bufAtk&&G.t>P.bufAtk)P.bufAtk=0;
  P.lastHit+=dt;P.running=false;moveThrough(dt);
- P.wet=S.id===1&&G.pools.some(z=>dist(z,P)<z.w*.53);
+ P.wet=!(typeof earlyGrace==='function'&&earlyGrace())&&S.id===1&&G.pools.some(z=>dist(z,P)<z.w*.53);   // v4.7.0 초반 45초 보호막 — 물가 페널티 면제
  if(!G.active&&P.lastHit>4)heal(A.hp*.023*dt);
  if(P.dash>0){
   if((P.dashCD-=dt)<=0){

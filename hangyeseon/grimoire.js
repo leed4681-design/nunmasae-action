@@ -27,7 +27,8 @@ const spellName=i=>chants[i][+R.awake[i]];
 const spellIcon=i=>spirit4(i,R.awake[i]);
 const matchingRune=i=>S.runes.some(a=>a.includes(chants[i][2]));
 const qualifies=i=>R.passives[i]>0||matchingRune(i);
-const xpGoal=()=>Math.floor(4+R.level*5.4+R.level*R.level*.59);
+// v4.7.0 — 초반 템포 압축: Lv.1~5는 완만하게(첫 판 15~20초 안에 여러 번 레벨업), Lv.6부터 기존 곡선.
+const xpGoal=()=>{const l=R.level;if(l<=5)return Math.floor(2.5+l*3.4+l*l*.46);return Math.floor(4+l*5.4+l*l*.59)};
 function trialStats(a){
  const b=R.passives;
  a.haste+=16*b[0];a.speed+=8*b[0];a.amp+=16*b[2];a.crit+=9*b[3];a.hp=Math.round(a.hp*(1+.16*b[4]));
@@ -100,13 +101,16 @@ function deal(){return deal4()}
 function draft(){
  if(!R.cards){
   R.xp-=xpGoal();R.level++;R.cards=deal();recalc();
-  heal(A.hp*.06);sound.play('level');save()
+  heal(A.hp*.06);sound.play('level');
+  if(typeof juiceReward==='function')juiceReward('levelUp',P);   // 수목 VFX 4행 — 레벨업 인장 폭발·빛기둥
+  save()
  }
  drawDraft()
 }
 function chooseCard(j){
  if(modal!=='draft'||!R.cards?.[j])return;
  const id=R.cards[j],i=+id.slice(1);R.cards=null;R.lock=null;
+ const before=typeof juiceCardBefore==='function'?juiceCardBefore():null;
  if(id[0]==='s'){R.spells[i]++;R.cool[i]=0}
  if(id[0]==='p')R.passives[i]++;
  if(id[0]==='m'){R.mods[i]++;P.cd[i]=0}
@@ -117,6 +121,7 @@ function chooseCard(j){
  if(id==='b2'){S.mind=100;P.cd.fill(0);R.cool.fill(0)}
  recalc();evolveAll();P.inv=Math.max(P.inv,.76);
  effect(P,7,281,.55,0,true);spark(P,'#ffe3ac',18);sound.play('inscribe');
+ if(typeof juiceCardPick==='function')juiceCardPick(id,before);   // v4.7.0 — 전→후 변화 + 강화 열기 버스트
  save();updateBar();hide();
 }
 function rerollDraft(){
@@ -130,7 +135,10 @@ function evolveAll(){
  for(let i=0;i<chants.length;i++){
   if(R.spells[i]!==4||R.awake[i]||!qualifies(i))continue;
   R.awake[i]=true;R.cool[i]=0;R.award='각성  ·  '+chants[i][1];G.thrill=1.14;
-  G.flash=.38;P.inv=Math.max(P.inv,1.75);effect(P,7,777,1.04,.1,true);spark(P,glowColors[i],75,343);
+  G.flash=.38;P.inv=Math.max(P.inv,1.75);effect(P,7,777,1.04,.1,true);effect(P,8,560,.7,0,true);effect(P,4,300,.55);spark(P,glowColors[i],75,343);
+  sound.play('legend');
+  if(typeof juiceReward==='function')juiceReward('awakening',P);   // 수목 VFX 4행 — 각성 절정
+  if(typeof juicePop==='function')juicePop({name:'각성! · '+chants[i][1],sub:chants[i][0]+' → '+chants[i][1],color:glowColors[i]});
   if(i<6)sigilFlash(P,i+6,341,.96);else emblem4(P,i,318,.96);
   for(let j=0;j<9;j++)later(j*.06,()=>{
    const p=pos(P,j*TAU/9,221);

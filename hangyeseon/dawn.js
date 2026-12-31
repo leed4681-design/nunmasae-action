@@ -17,6 +17,7 @@ function trialAction(a){
  case 'build':buildBook();break;
  case 'reserve':takeReserve();break;
  case 'beyond':goForward();break;
+ case 'pauseMore':togglePauseMore();break;
  
  case 'goDeep':if(R.status==='won')settleTrial();save();launch(true);break;
  
@@ -44,12 +45,28 @@ function buildBook(){
  (typeof synCodexHTML==='function'?synCodexHTML():'')+
  '<footer><small>자동 기술 '+R.spells.filter(Boolean).length+' / 3　·　각성 '+countAwake()+'</small>'+button('runes','룬 장착　›','slim')+'</footer>','bookWindow')
 }
+let pauseMoreOpen=false;
+function togglePauseMore(){
+ pauseMoreOpen=!pauseMoreOpen;
+ const box=panel.querySelector('.pauseMore'),btn=panel.querySelector('[data-do="pauseMore"]');
+ if(box){box.hidden=!pauseMoreOpen;box.classList.toggle('open',pauseMoreOpen)}
+ if(btn){btn.textContent=pauseMoreOpen?'더 보기 접기 ▴':'더 보기 ▾';btn.classList.toggle('open',pauseMoreOpen);btn.setAttribute('aria-expanded',pauseMoreOpen?'true':'false')}
+ sound.play('ui')
+}
 function trialPause(){
  save();
+ // v4.7.0 — 초보자가 어디를 눌러야 할지 모르는 13개 나열을 핵심 5개 + 더 보기로 정리한다(기존 13개 버튼 그대로 동작).
+ if(!modal)pauseMoreOpen=false;
  show('pause',head(R.endless?'무한 심연':'심연 서바이벌')+'<div class="recap"><h3>'+Z.name+'　·　'+timeText(R.t)+'</h3><p>'+R.affixes.map(i=>seals[i][0]).join(' · ')+'　|　'+hazards[S.zone][1]+'</p></div>'+
- '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+'　·　연쇄 '+(R.reactions?.total||0)+'</div>'+(typeof synRuleListHTML==='function'?synRuleListHTML():'')+'<div class="choices">'+
- button('close','계속 싸우기','primary')+button('roads4','종족 특성'+(left4()?'  ·  '+left4()+'점':''),'road4')+button('map4','전장 변이 · 돌발')+button('storyMap','던전 지도')+button('catalog4','도감 · 서약')+button('build','각성 도감')+button('runes','기술 룬')+button('inventory','가방 · 대장간')+button('trader','별철 상인')+
- button('guide','기술과 조작법')+button('fieldBook','심연 생존법')+button('config','환경 설정')+button('home','저장 후 첫 화면')+'</div>','middle trialMenu')
+ '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+'　·　연쇄 '+(R.reactions?.total||0)+'</div>'+(typeof synRuleListHTML==='function'?synRuleListHTML():'')+
+ '<div class="choices pauseMain">'+
+ button('close','계속 싸우기','primary')+button('build','각성 도감')+button('inventory','가방 · 대장간')+button('runes','기술 룬')+button('roads4','종족 특성'+(left4()?'  ·  '+left4()+'점':''),'road4')+
+ '<button type="button" class="pauseMoreBtn'+(pauseMoreOpen?' open':'')+'" data-do="pauseMore" aria-expanded="'+(pauseMoreOpen?'true':'false')+'">'+(pauseMoreOpen?'더 보기 접기 ▴':'더 보기 ▾')+'</button>'+
+ '</div>'+
+ '<div class="choices pauseMore'+(pauseMoreOpen?' open':'')+'"'+(pauseMoreOpen?'':' hidden')+'>'+
+ button('storyMap','던전 지도')+button('map4','전장 변이 · 돌발')+button('catalog4','도감 · 서약')+button('trader','별철 상인')+
+ button('guide','기술과 조작법')+button('fieldBook','심연 생존법')+button('config','환경 설정')+button('home','저장 후 첫 화면')+
+ '</div>','middle trialMenu')
 }
 function battleGuide(){
  show('guide',head(H.name+' · '+H.job,'pause')+'<div class="help"><p>'+H.passive+'</p>'+H.moves.map((m,i)=>'<div class="ability">'+icon('skills',S.id*4+i)+'<div><b>'+m[0]+'　'+fmtS(m[1]*(1-A.cdr/100)*runeCD(S.runes[i])*(1-.1*R.mods[i]))+'　·　'+(i===3?'궁극기':'자동')+'</b><p>'+((S.id<2&&i===1)?'자동 시전 시 이동 없이 전방을 휩쓴다. 직접 시전하면 돌진한다.':m[2])+'</p></div></div>').join('')+
@@ -65,7 +82,12 @@ function survivalBook(){
 }
 function results(){
  const list=R.spells.map((v,i)=>v?'<div class="'+(R.awake[i]?'evo':'')+'">'+spellIcon(i)+'<small>'+spellName(i)+' · '+(R.awake[i]?'각성':v)+'</small></div>':'').join('');
- return '<div class="endBuild">'+list+'</div><div class="scoreline"><div><b>'+timeText(R.t)+'</b>생존 시간</div><div><b>'+R.kills+'</b>처치</div><div><b>'+R.boxes+'</b>보물함</div><div><b>'+countAwake()+'</b>각성</div></div>'
+ // v4.7.0 — 결과창 성장 리포트: 최고 DPS · 최대 연속 처치 · 원소 연쇄 · 획득 전설 · 종족 레벨/별철/심장석
+ const peak=Math.round(R.peakDps||R.dps||0),combo=R.maxCombo||G.combo||0,rx=R.reactions?.total||0;
+ const leg=typeof juiceLegendCount==='function'?juiceLegendCount():0;
+ return '<div class="endBuild">'+list+'</div><div class="scoreline"><div><b>'+timeText(R.t)+'</b>생존 시간</div><div><b>'+R.kills+'</b>처치</div><div><b>'+R.boxes+'</b>보물함</div><div><b>'+countAwake()+'</b>각성</div></div>'+
+ '<div class="growthReport" aria-label="성장 리포트"><h4>성장 리포트</h4><div class="grRow"><div><b>'+peak+'</b>최고 DPS</div><div><b>'+combo+'</b>최대 연속 처치</div><div><b>'+rx+'</b>원소 연쇄</div><div><b>'+leg+'</b>획득 전설</div></div>'+
+ '<p class="grTotals">종족 레벨 '+S.lv+'　·　별철 '+(S.ore||0)+'　·　심장석 '+(S.cinders4||0)+'</p></div>'
 }
 function trialLoss(){
  R.status='lost';G.active=false;sound.fight(false);settleTrial();save();
@@ -75,6 +97,7 @@ function trialLoss(){
 function trialWin(){
  if(modal==='victory')return;
  if(typeof storyEndingGate==='function'&&storyEndingGate())return;
+ if(typeof onboardWin==='function')onboardWin();   // v4.7.0 첫 판 길잡이 4단계 완료
  gatherAll();save();
  const done=S.zone===5;
  show('victory','<h3>'+Z.name+'  ·  '+difficulty(S)+'</h3><h1>'+Z.boss+' 격파</h1>'+results()+
@@ -91,6 +114,7 @@ function trialHUD(){
  '<button data-do="build" class="hourglass"><div class="clockTitle">'+(R.endless?'무한 심연 · ':'')+Z.name+'</div><div class="timeRow"><b id="elapsed"></b><span id="slain"></span><span id="paceBadge" hidden></span></div><div id="stages">'+[1,2,3,4,5].map(j=>'<i><u id="step'+j+'"></u></i>').join('')+'</div><div id="until"></div></button>'+
  '<button data-do="build" id="mapBox" aria-label="각성 도감"><canvas id="map" width="232" height="150"></canvas></button>'+
  '<div id="storyTracker" hidden></div>'+
+ '<div id="onboardChip" hidden></div>'+
  button('trader',icon('utility',7)+'<span id="shopOre"></span>','market')+
  '<div id="bossHud" hidden><div id="bossTitle"></div><div class="hp"><i id="bossBar"></i><strong id="bossHP"></strong></div></div>'+
  '<button class="spellTray" data-do="build" id="spellTray"></button><div id="rxPop" aria-live="polite"></div><div id="banner"></div><div id="intro"></div><div id="combo"></div><div id="stick"><i id="knob"></i></div><div id="controls">'+
@@ -101,7 +125,9 @@ function updateBar(){
  const bar=$('spellTray');if(!bar)return;
  const filled=R.spells.filter(Boolean).length;
  bar.innerHTML=R.spells.map((n,i)=>n?'<div class="slate '+(R.awake[i]?'awake':'')+'">'+spellIcon(i)+'<small>'+(R.awake[i]?'각성':n)+'</small></div>':'').join('')+
- '<div class="slate empty">＋</div>'.repeat(3-filled)+'<span>각성 도감</span>'+(typeof R.reactions==='object'?'<span class="synCount" id="synCount"></span>':'')
+ '<div class="slate empty">＋</div>'.repeat(3-filled)+'<span class="trayLabel">각성 도감</span>'+(typeof R.reactions==='object'?'<span class="synCount" id="synCount"></span>':'')+
+ // v4.7.0 — 실시간 3초 평균 DPS
+ '<span class="dpsMeter" id="dpsMeter">DPS <b id="dpsVal">'+Math.round(R.dps||0)+'</b></span>'
 }
 function updateTrialHUD(){
  const boss=G.boss&&!G.boss.dead,hoard=G.enemies.find(e=>!e.dead&&e.hoard),show=boss?G.boss:hoard;
@@ -112,6 +138,8 @@ function updateTrialHUD(){
  set('state',P.wet?'물가 · 공격·이속 −20%':P.hide?'은신':P.guard?'수호 · 피해 절반':typeof synStateLine==='function'&&synStateLine()||(fire&&!fire.permanent?'화력 '+(fire.rank+1)+' · 공격 +18%':G.storm?'월식':R.magTime>0?'자석 · 전장 흡수':''));
  if(typeof synUpdateHud==='function')synUpdateHud();
  set('bagCount',S.bag.length||'');set('shopOre','상인 · '+S.ore);
+ const dv=$('dpsVal');if(dv){const d=Math.round(R.dps||0);if(dv.textContent!==String(d))dv.textContent=d}
+ const dm=$('dpsMeter');if(dm)dm.classList.toggle('hot',!!(typeof feverActive==='function'&&(feverActive()||G.t<(R.boostUntil||0))));
  set('elapsed',timeText(R.t));set('slain',R.kills+' 처치');
  const pb=$('paceBadge');
  if(pb){const fast=!R.endless&&(R.pace||1)>1.15;pb.hidden=!fast;if(fast)set('paceBadge','×'+(R.pace||1).toFixed(1)+' 쾌속');else set('paceBadge','')}

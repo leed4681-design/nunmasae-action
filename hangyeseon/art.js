@@ -27,7 +27,7 @@ function cell(k,i,x,y,w,h,flip=false,anchor=.5,rot=0){
 function resize(){
  width=window.innerWidth;height=window.innerHeight;
  portrait=height>width*1.17;small=width<760||height<=525||matchMedia('(pointer: coarse)').matches;
- dpr=Math.min(devicePixelRatio||1,opts.low?1:small?(R?(G?.adapt?1.08:1.65):2):1.6);
+ dpr=Math.min(devicePixelRatio||1,opts.low?1:small?(R?(G?.adapt?1.0:1.25):2):1.6);   // v4.7.0 — 모바일 서바이벌 DPR 1.65→1.25, 자동 적응 시 1.0(UI는 DOM이라 선명 그대로)
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
  document.body.classList.toggle('compact',small);document.body.classList.toggle('portrait',portrait);
  vignette=c.createRadialGradient(width*.5,height*.47,Math.min(width,height)*.13,width*.5,height*.5,Math.hypot(width,height)*.51);
@@ -59,13 +59,24 @@ function glow(x,y,r,rgb,str=.5,ratio=1){
  c.save();c.globalAlpha*=str;c.globalCompositeOperation='lighter';
  c.drawImage(colorCache[rgb],x-r,y-r*ratio,2*r,2*r*ratio);c.restore()
 }
+// v4.7.0 성능 — 그림자 도장을 한 번만 굽고 매 프레임은 drawImage 로만 찍는다(createRadialGradient 0회/프레임).
+const shadowStamp=(()=>{const b=document.createElement('canvas');b.width=b.height=128;const g=b.getContext('2d');const p=g.createRadialGradient(64,64,0,64,64,64);p.addColorStop(0,'rgba(0,0,0,1)');p.addColorStop(.5,'rgba(0,0,0,.7)');p.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=p;g.fillRect(0,0,128,128);return b})();
 function shadow(x,y,r,alpha=.73){
- c.save();c.translate(x,y);c.scale(1,.34);
- let p=c.createRadialGradient(0,0,0,0,0,r);p.addColorStop(0,'rgba(0,0,0,'+alpha+')');p.addColorStop(.5,'rgba(0,0,0,'+alpha*.7+')');p.addColorStop(1,'#0000');
- c.fillStyle=p;c.fillRect(-r,-r,r*2,r*2);c.restore()
+ c.save();c.translate(x,y);c.scale(1,.34);c.globalAlpha*=alpha;
+ c.drawImage(shadowStamp,-r,-r,r*2,r*2);c.restore()
 }
+// 피격 비네트·공포 비네트도 한 번 구워 둔 도장을 늘려 그린다.
+const redVigStamp=(()=>{const b=document.createElement('canvas');b.width=b.height=256;const g=b.getContext('2d');const p=g.createRadialGradient(128,128,0,128,128,128);p.addColorStop(.36,'rgba(123,40,28,0)');p.addColorStop(1,'rgba(123,40,28,1)');g.fillStyle=p;g.fillRect(0,0,256,256);return b})();
+const nightVigStamp=(()=>{const b=document.createElement('canvas');b.width=b.height=256;const g=b.getContext('2d');const p=g.createRadialGradient(128,128,0,128,128,128);p.addColorStop(.21,'rgba(9,3,26,0)');p.addColorStop(.63,'rgba(16,8,32,.53)');p.addColorStop(1,'rgba(3,0,8,.996)');g.fillStyle=p;g.fillRect(0,0,256,256);return b})();
 function txt(s,x,y,size,color='#fff3dc',font='sans-serif',align='center'){
  c.font='bold '+size+'px '+font;c.textAlign=align;c.textBaseline='middle';c.strokeStyle='#090706dd';c.lineWidth=3;c.lineJoin='round';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y)
+}
+// v4.7.0 — 수목 전투 VFX 시트(ink-combat-vfx.webp · 4×4 · 320px 셀) 그리기.
+function vfxCell(i,x,y,size,ax=.5,ay=.5,rot=0,alpha=1){
+ const im=pics['ink-combat-vfx'];if(!im||!im.width)return;
+ const col=i%4,row=Math.floor(i/4);
+ c.save();c.translate(x,y);if(rot)c.rotate(rot);c.globalAlpha*=alpha;
+ c.drawImage(im,col*320,row*320,320,320,-ax*size,-ay*size,size,size);c.restore()
 }
 // v4.5 / 전장 전용. 월드와 전투 데이터는 읽기만 한다.
 const land45=(()=>{
@@ -358,6 +369,15 @@ function render(){
  ground();lightGround();mok43.impressions();mok43.arena();
  for(const o of G.corpses)drawMob(o,true);
  for(const f of G.fx)if(f.ground)renderFX(f);
+ // v4.7.0 — 수목 전투 VFX(저스트 대시 잔상 · 열기 인장 · 보상 기둥/폭발)과 연쇄 열기 단계 인장
+ if(G.jvfx)for(const v of G.jvfx)if(v.delay<=0&&v.t>0){
+  const a=v.fade?Math.min(1,v.t/v.life*2.2):Math.min(1,v.t/v.life*4.5+.25);
+  vfxCell(v.i,v.x,v.y*ISO,v.size,v.ax,v.ay,v.rot,a)
+ }
+ if(R&&R.feverLv>0&&G.t<R.feverUntil){
+  const tier=R.feverLv,sz=[0,112,128,148,170][tier];
+  vfxCell(7+tier,P.x,P.y*ISO,sz,.5,.83125,0,.84+.16*Math.sin(visualT*7))
+ }
  for(const z of G.danger)telegraph(z);
  for(const d of G.drops)drawDrop(d);
  for(const g of G.ghosts){c.save();c.globalAlpha=g.t*1.52;drawHero(g,true);c.restore()}
@@ -377,9 +397,8 @@ function render(){
  land45.air();c.fillStyle=vignette;c.fillRect(0,0,width,height);nightEdges();
  mok43.borders();
  if(G.red>0||P.hp<A.hp*.27){
-  let red=c.createRadialGradient(width*.5,height*.5,0,width*.5,height*.5,Math.hypot(width,height)/2);
-  red.addColorStop(.36,'#7b020100');red.addColorStop(1,'rgba(123,40,28,'+(G.red+.18)+')');
-  c.fillStyle=red;c.fillRect(0,0,width,height)
+  const d=Math.hypot(width,height);
+  c.save();c.globalAlpha=Math.min(1,G.red+.18);c.drawImage(redVigStamp,width*.5-d*.5,height*.5-d*.5,d,d);c.restore()
  }
  dropLabels();if(R)drawCompass();
  const placed=[],center=screenAt(P);
@@ -399,6 +418,8 @@ function render(){
 
 // Render the shadow mask at half resolution. Light cutouts use the same ground radii as combat.
 const veil=document.createElement('canvas'),vc=veil.getContext('2d');
+const carveStamp=(()=>{const b=document.createElement('canvas');b.width=b.height=128;const g=b.getContext('2d');const p=g.createRadialGradient(64,64,0,64,64,64);p.addColorStop(0,'rgba(0,0,0,1)');p.addColorStop(.526,'rgba(0,0,0,.82)');p.addColorStop(.72,'rgba(0,0,0,.29)');p.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=p;g.fillRect(0,0,128,128);return b})();
+const lightRingStamp=(()=>{const b=document.createElement('canvas');b.width=b.height=128;const g=b.getContext('2d');const p=g.createRadialGradient(64,64,64*.84,64,64,64);p.addColorStop(0,'rgba(249,176,80,0)');p.addColorStop(1,'rgba(249,173,73,.086)');g.fillStyle=p;g.fillRect(0,0,128,128);return b})();
 function lightGround(){
  const w=Math.ceil(width*.56),h=Math.ceil(height*.56),s=cam.zoom*.56;
  if(veil.width!==w||veil.height!==h){veil.width=w;veil.height=h}
@@ -407,9 +428,7 @@ function lightGround(){
  vc.globalCompositeOperation='destination-out';
  function carve(p,r,n){
   const v=screenAt(p);vc.save();vc.translate(v.x*.56,v.y*.56);vc.scale(s,s*ISO);
-  const a=vc.createRadialGradient(0,0,0,0,0,r*1.46);
-  a.addColorStop(0,'rgba(0,0,0,'+n+')');a.addColorStop(.54,'rgba(0,0,0,'+(n*.82)+')');a.addColorStop(.74,'rgba(0,0,0,'+(n*.29)+')');a.addColorStop(1,'#0000');
-  vc.fillStyle=a;vc.fillRect(-r*1.5,-r*1.5,r*3,r*3);vc.restore()
+  vc.globalAlpha=n;vc.drawImage(carveStamp,-r*1.5,-r*1.5,r*3,r*3);vc.restore()
  }
  carve(P,299-100*G.dread,.86);
  for(let l of G.lights)if(l.t>0)carve(l,radius(l),1);
@@ -420,8 +439,7 @@ function lightGround(){
   c.save();c.translate(x,y);c.scale(1,ISO);
   c.beginPath();c.arc(0,0,r,0,TAU);
   c.strokeStyle='rgba(232,226,212,'+(G.glare*.33+.24)+')';c.lineWidth=1.8;c.stroke();
-  const gradient=c.createRadialGradient(0,0,r*.84,0,0,r);
-  gradient.addColorStop(0,'#f9b05000');gradient.addColorStop(1,'#f9ad4916');c.fillStyle=gradient;c.fill();
+  c.drawImage(lightRingStamp,-r,-r,r*2,r*2);
   c.restore()
  }
 }
@@ -443,9 +461,8 @@ function drawFire(o){
 }
 function nightEdges(){
  if(G.dread<.025)return;
- const v=c.createRadialGradient(width*.5,height*.48,0,width*.5,height*.48,Math.hypot(width,height)*.54);
- v.addColorStop(.21,'#09031a00');v.addColorStop(.63,'#10082087');v.addColorStop(1,'#030008fe');
- c.save();c.globalAlpha=G.dread*(.88+.11*Math.sin(visualT*3));c.fillStyle=v;c.fillRect(0,0,width,height);
+ const d=Math.hypot(width,height)*1.08;
+ c.save();c.globalAlpha=G.dread*(.88+.11*Math.sin(visualT*3));c.drawImage(nightVigStamp,width*.5-d*.5,height*.48-d*.5,d,d);
  for(let j=0;j<2;j++){
   let w=Math.min(width*.36,278),x=j?width-w*.12:w*.12;
   c.globalAlpha=G.dread*(.14+.07*Math.sin(visualT*.89+2*j));
@@ -1055,6 +1072,8 @@ const mok43=(()=>{
  }
  function danger(z,top=false){
   const u=lim(1-z.t/z.life),finish=u>.72,pulse=finish?(.5+.5*si(G.t*32)):0;
+  // v4.7.0 — 몹이 줄어든 전장에서 정예·보물 정예·수문장의 전조가 더 밑고 밝게 읽히도록 보강.
+  const major=!!(z.owner&&(z.owner.boss||z.owner.elite||z.owner.hoard));
   c.save();c.translate(z.x,z.y*ISO);c.scale(1,ISO);
   if(z.line)c.rotate(z.a);
   c.beginPath();
@@ -1068,10 +1087,14 @@ const mok43=(()=>{
    c.lineWidth=2.2;c.strokeStyle=finish?RED:PAPER;c.stroke();c.setLineDash([]);c.restore();return
   }
   // v4.4.0 — 주홍(#b23a2c) 먹물 전조. 차오를수록 짙어지고 마지막 순간 종이빛으로 번쩍인다.
-  c.fillStyle='rgba(178,58,44,'+(.2+u*.32+(finish?.12*pulse:0))+')';c.fill('evenodd');
-  c.lineWidth=7.4;c.strokeStyle='#1b1210';c.stroke();
-  c.lineWidth=3.6;c.strokeStyle=finish?'#f3e6cd':'#c9472f';c.stroke();
-  c.lineWidth=1.4;c.strokeStyle=finish?'#b23a2c':'#f0b392';c.stroke();
+  c.fillStyle='rgba(178,58,44,'+(.2+u*.32+(finish?.12*pulse:0)+(major?.08:0))+')';c.fill('evenodd');
+  c.lineWidth=major?8.8:7.4;c.strokeStyle='#1b1210';c.stroke();
+  c.lineWidth=major?4.4:3.6;c.strokeStyle=finish?'#f7ecd6':'#d3472d';c.stroke();
+  c.lineWidth=major?1.9:1.4;c.strokeStyle=finish?'#b23a2c':'#ffd2a8';c.stroke();
+  if(major&&!opts.low){
+   // 정예·수문장 전조 바깥에 종이빛 파선 한 겹 — 잡몹을 벗어나도 멀리서 읽힌다.
+   c.setLineDash([16,11]);c.lineDashOffset=-u*46;c.lineWidth=2.4;c.strokeStyle='rgba(246,222,190,'+(.45+.4*u)+')';c.stroke();c.setLineDash([])
+  }
   // 붓 끝의 갈라진 먹선 — 경계마다 짧은 붓털 자국
   const seed=Math.floor(Math.abs(z.x*7+z.y*13))%997,hairs=opts.low?10:28;
   c.strokeStyle=finish?'#f4e6cf':'#b23a2c';c.lineWidth=2.3;c.lineCap='round';c.beginPath();
@@ -1084,6 +1107,12 @@ const mok43=(()=>{
   }
   c.stroke();
   if(!z.line&&z.inner){c.beginPath();c.arc(0,0,z.inner,0,T);c.strokeStyle='#141311';c.lineWidth=6;c.stroke();c.lineWidth=3;c.strokeStyle=finish?'#f3e6cd':'#e9d8c0';c.stroke()}
+  // v4.7.0 — 수목 전투 VFX 2행(4~7): 정예·수문장 원형 전조를 진행률(0/0.4/0.72/0.9)에 맞춘 붓선 링으로 덮는다.
+  if(major&&!z.line&&!opts.low&&pics['ink-combat-vfx']&&pics['ink-combat-vfx'].width){
+   const ph=[0,.4,.72,.9];let fi=0;for(let k=0;k<ph.length;k++)if(u>=ph[k])fi=k;
+   const sz=z.r*2*320/272;
+   c.save();c.globalAlpha*=.82+.18*u;c.drawImage(pics['ink-combat-vfx'],(4+fi)%4*320,Math.floor((4+fi)/4)*320,320,320,-sz/2,-sz/2,sz,sz);c.restore()
+  }
   c.clip('evenodd');
   if(z.line){
    print(30,z.line*.5,0,z.line*1.13,z.r*2.68,0,.66);
