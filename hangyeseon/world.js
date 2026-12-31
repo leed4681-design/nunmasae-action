@@ -64,6 +64,7 @@ function values(){
  for(const t of S.perks)t===6?a[H.element]+=50:add(talents[t][2]);
  for(const it of S.gear)if(it)add(it.stats);
  if(R)trialStats(a);stats4(a);
+ if(typeof synRuleStats==='function')synRuleStats(a);   // v4.6.0 규칙 파괴 · 배수진의 심장
  if(typeof metaApply==='function')metaApply(a);   // 영구 제단: 생명력 · 공격력 · 속도 · 치명타
  a.cdr=Math.min(55,a.cdr);a.armor=Math.min(55,a.armor);a.leech=Math.min(18,a.leech);a.haste=Math.min(95,a.haste);a.crit=Math.min(85,a.crit);
  return a;

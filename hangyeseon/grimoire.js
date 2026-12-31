@@ -89,6 +89,10 @@ function cardInfo(id){
    (R.passives[i]+1)+'/2  ·  지속 강화',icon('runes',blessings[i][2]),'#8ed0b1',awake]
  }
  if(type==='m')return ['종족 기술 강화',H.moves[i][0],'피해 +25% · 범위 +10% · 재사용 시간 −10%','현재 '+(R.mods[i]+1)+'/2 단계',i===3?'직접 발동 · 궁극기':'자동 발동 · '+H.name,icon('skills',S.id*4+i),'#ffb78a'];
+ if(type==='r'&&typeof SYN_RULES!=='undefined'&&SYN_RULES[i]){
+  const d=SYN_RULES[i];
+  return ['규칙 파괴',d.name,d.desc,d.stat,'한 번 각인 · 이번 도전 한정',icon('runes',d.icon),'#b23a2c']
+ }
  if(type==='a')return ['연계 기술',arts[i][0],arts[i][1],isDashArt(i)?'대시 연계':'궁극기 연계','한 번 습득 · 중첩 가능',icon(i<4?'abyss':'invocations',arts[i][2]),'#d0aff0'];
  return ['야영 보급',['생명의 샘','별철 광맥','해 뜨는 약속'][i],['생명력과 물약을 모두 채운다.','별철 15개를 얻는다.','정신력을 채우고 모든 기술을 즉시 준비한다.'][i],'즉시 적용','무한 심연',icon('utility',[0,7,8][i]),'#e8ca86']
 }
@@ -106,6 +110,7 @@ function chooseCard(j){
  if(id[0]==='s'){R.spells[i]++;R.cool[i]=0}
  if(id[0]==='p')R.passives[i]++;
  if(id[0]==='m'){R.mods[i]++;P.cd[i]=0}
+ if(id[0]==='r'&&typeof synTakeRule==='function')synTakeRule(i);
  if(id[0]==='a'){R.arts[i]=1;P.cd[isDashArt(i)?4:3]=0}
  if(id==='b0'){P.hp=A.hp;S.potions=3+metaSeedPotions()}
  if(id==='b1'){S.ore+=15;R.gold+=15}
@@ -175,7 +180,7 @@ function castClock(dt){
   if((R.cool[i]-=dt)>0)continue;
   let e=near(P,560*rad);if(!e)continue;
   if(i>=6){R.spellCount++;castNovel(i,n,aw,rad,e);continue}
-  R.cool[i]=i===0?.045:[0,2.95,3.95,2.88,5.6,4.05][i]*(1-A.cdr*.006)*(1-R.passives[1]*.08)*(1-(n-1)*.052)*(aw?.81:1);
+  R.cool[i]=i===0?.045:[0,2.95,3.95,2.88,5.6,4.05][i]*(1-A.cdr*.006)*(1-R.passives[1]*.08)*(1-(n-1)*.052)*(aw?.81:1)*synSkillCdMul();
   if(i!==0)R.spellCount++;
   if(i===0){
    for(const blade of blades()){

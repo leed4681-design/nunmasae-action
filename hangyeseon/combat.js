@@ -176,10 +176,12 @@ function fallen(e){
 }
 function strike(e,mult,extra={}){
  if(e.dead||e.transition>0)return;
+ if(R&&typeof synPreStrike==='function')synPreStrike(e);   // v4.6.0 — 타격 전 원소 상태 스냅숏(이번 타격이 붙인 상태로 제 반응이 터지지 않게)
  extra={...extra};const bonus=runeDamage(e,extra,mult);
- let crit=!extra.tick&&(extra.crit||Math.random()<(A.crit+(extra.sun||0)+(wornPower(28)&&P.lit?15:0)+(branch(0,2,2)&&e.elite?18:0)+(S.id===0&&e.dot>0?18:0))/100);
+ let crit=!extra.tick&&!synNoCrit()&&(extra.crit||Math.random()<(A.crit+(extra.sun||0)+(extra.critBonus||0)+(wornPower(28)&&P.lit?15:0)+(branch(0,2,2)&&e.elite?18:0)+(S.id===0&&e.dot>0?18:0))/100);
  let f=A.atk*mult*(P.wet?.8:1)*rand(.91,1.09)*(crit?1.82+talent(15)*.28+(R?R.passives[3]*.2:0):1)*bonus;
  f*=battleFactor(e,extra,crit);if(R)f*=trialDamage(e,extra);
+ if(R)f*=synDamageMul(e,extra);   // v4.6.0 — 배수진·서리 봉인·반응·규칙 파괴 배율
  if(P.lit)f*=1+.22*talent(10);
  if(S.mind<50)f*=1+.35*talent(11)+(wornPower(11)?.24:0);
  if(wornPower(8)&&(e.cut>0||e.toxin>0||e.ash>0||e.dot>0))f*=1.36;
@@ -218,7 +220,7 @@ function strike(e,mult,extra={}){
   else if(crit)hitstop(e.elite||e.boss?HADES.stopCritElite:HADES.stopCrit);
   else if(extra.heavy)hitstop(HADES.stopHeavy)
  }
- if(R){if(e.hp<=0)fallen(e);else if(e.boss)rageShift(e);return}
+ if(R){if(typeof synOnStrike==='function')synOnStrike(e,extra);if(e.hp<=0)fallen(e);else if(e.boss)rageShift(e);return}
  if(e.boss&&e.phase===1&&e.hp<=e.max*.5){
   e.hp=Math.ceil(e.max*.5);e.phase=2;e.transition=1.35;e.index=1;e.atk=1.54;e.wind=0;
   G.danger=[];G.shots=[];G.callT=2;G.callout='2단계   ·   '+Z.rage;impact(9);effect(e,7,500,1.15,0,true);sound.play('boss');
@@ -236,14 +238,15 @@ function area(p,r,m,o={},a=null,arc=Math.PI){
 function reduceCD(t){for(let j=0;j<4;j++)P.cd[j]=Math.max(0,P.cd[j]-t)}
 function hurt(amount){
  if(P.inv>0||P.hide>0||P.hp<=0||G.cleared)return;
- let v=Math.round(amount*(wornPower(21)&&P.hp<A.hp*.45?.60:1)*(wornPower(25)&&!P.lit?.8:1)*(R?wardFactor():1)*rampage()*(P.guard>0?.5:1)*(1-A.armor/100)*(1-metaGuard())*(P.lit?(wornPower(5)?.69:.88):1));
+ let v=Math.round(amount*(wornPower(21)&&P.hp<A.hp*.45?.60:1)*(wornPower(25)&&!P.lit?.8:1)*(R?wardFactor():1)*rampage()*(P.guard>0?.5:1)*(1-A.armor/100)*(1-metaGuard())*(P.lit?(wornPower(5)?.69:.88):1)*(R?synHurtMul():1));   // v4.6.0 유리칼의 맹세 +35%
  if(P.hp<=v&&wornPower(13)&&!S.spent){
   S.spent=true;P.hp=A.hp*.5;S.mind=Math.max(S.mind,50);P.inv=2;effect(P,3,324);say('불사조의 깃갑 · 다시 타오른 생명');sound.play('ignite');save();return
  }
  P.hp=Math.max(0,P.hp-v);P.hurt=.18;P.inv=R?.39:.24;P.lastHit=0;counter4();G.red=.32;impact(4);
  // 피격 정지의 첫 화면부터 충격 자세로 바꾼다.
  if(!P.dash){P.pose=heroPose(P);P.old=null;P.animType=P.pose.type;P.animAge=0}
- sound.play('hurt');pop(P,'−'+v,'#ff8075',true,100)
+ sound.play('hurt');pop(P,'−'+v,'#ff8075',true,100);
+ if(R&&typeof synOnHurt==='function')synOnHurt(v);   // v4.6.0 원혼의 메아리
 }
 function attackAnim(a,t=.28,wind=.07){
  P.a=a;P.swing=t;P.swingTotal=t;P.wind=wind;P.running=false;startSwing(t,wind,a);P.pose=heroPose(P);P.animType=P.pose.type;P.animAge=.022;P.old=null
@@ -263,7 +266,7 @@ function attack(){
  // 대시 일격 — 대시가 끝난 뒤 0.28초 안의 첫 공격
  const ds=P.dashArmed&&G.t<=P.dashUntil;
  P.dashArmed=false;P.bufAtk=0;P.dashStrikeT=ds?G.t:-9;
- P.atk=H.delay/(1+A.haste/100);P.chain=(P.chain+1)%3;
+ P.atk=H.delay/(1+(A.haste+(R?synAtkSpeed():0))/100);P.chain=(P.chain+1)%3;
  const t=Math.min(.42,P.atk*.92),w=t*.29;attackAnim(a,t,w);
  sound.play(['blade','heavy','fire','blade'][S.id]);
  if(ds)sound.play('dash');
@@ -315,7 +318,7 @@ function tapSkill(k,auto=false){
   P.bufSkill=null;
   let e=near(P,235);
   P.a=vector()??(R&&P.steerUntil>=G.t?P.steer:P.goal?dir(P,P.goal):e?dir(e,P):P.a);
-  P.dash=.2;P.dashAngle=P.a;P.inv=Math.max(P.inv,.43);P.slide=0;P.vx=P.vy=0;P.dashCD=0;P.bearing=P.a;P.flip=P.facing=Math.cos(P.a)<0?-1:1;footprint(P,1.8);P.swing=P.wind=0;P.pose=heroPose(P);P.animType='evade';P.old=null;P.goal=null;P.lock=null;P.cd[4]=P.cool[4]=H.dodge*(1-.12*blessing(10));dash4();
+  P.dash=.2;P.dashAngle=P.a;P.inv=Math.max(P.inv,.43);P.slide=0;P.vx=P.vy=0;P.dashCD=0;P.bearing=P.a;P.flip=P.facing=Math.cos(P.a)<0?-1:1;footprint(P,1.8);P.swing=P.wind=0;P.pose=heroPose(P);P.animType='evade';P.old=null;P.goal=null;P.lock=null;P.cd[4]=P.cool[4]=H.dodge*(1-.12*blessing(10))*synDashCdMul();dash4();if(R)synDashMark();
   // 대시 직후 0.28초 안의 첫 공격은 대시 일격으로 보강된다.
   P.dashUntil=G.t+.2+HADES.dashWindow;P.dashArmed=true;
   if(hasLeg(1))heal(A.hp*.05,true);G.dodgeBlast=wornPower(9);if(R)dashArt();sound.play('dash');return
@@ -325,7 +328,7 @@ function tapSkill(k,auto=false){
  if(P.spell>0||P.dash>0){if(!auto)P.bufSkill={k,exp:G.t+HADES.buffer};return}
  P.bufSkill=null;
  let e=target(),a=e?dir(P,e):P.a,d=e?dist(e,P):Infinity,center=e&&d<440?pt(e.x,e.y):pos(P,a,138);
- const cast=attachCast(k);cast.auto=auto;if(R)cast.sz*=1+R.mods[k]*.10;P.cd[k]=P.cool[k]=H.moves[k][1]*(1-A.cdr/100)*runeCD(cast.r)*(R?1-R.mods[k]*.1:1);P.autoSpell=auto;P.spell=k===3?.46:.24;if(!auto)P.goal=null;
+ const cast=attachCast(k);cast.auto=auto;if(R)cast.sz*=1+R.mods[k]*.10;P.cd[k]=P.cool[k]=H.moves[k][1]*(1-A.cdr/100)*runeCD(cast.r)*(R?1-R.mods[k]*.1:1)*synSkillCdMul();P.autoSpell=auto;P.spell=k===3?.46:.24;if(!auto)P.goal=null;
  attackAnim(a,k===3?.52:.32,.046);
  if(k===1&&S.id<=1||k===3&&S.id===3)P.slide=0;G.skillName=H.moves[k][0];G.skillT=auto?0:.67;
  let o={skill:true,cast};sound.play(['blade','heavy','fire','venom'][S.id]);
@@ -427,7 +430,7 @@ function tickFoe(e,dt){
  e.running=false;
  for(let k of ['hurt','hitFlash','stun','atk','wind','swing','transition','mark','shell','frozen','vine'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);
  if(e.transition>0)return;
- statusTick(e,dt);if(e.dead||e.transition>0)return;
+ statusTick(e,dt);if(R&&typeof synTick==='function')synTick(e,dt);if(e.dead||e.transition>0)return;
  if(e.dot>0){
   e.tick-=dt;e.dot-=dt;
   if(e.tick<=0){strike(e,S.id===3?.46:.37,{tick:true});e.tick=.5}
@@ -537,7 +540,7 @@ function tick(dt){
  if(R){if(modal)return;waveTick(dt);if(modal)return}
  if(G.stop>0){G.stop-=dt;return}
  G.t+=dt;G.elapsed+=dt;if(!R&&!(S.zone===5&&S.step===4))S.seconds+=dt;
- for(const k of ['red','comboT','flash','intro','stageDelay','callT','skillT'])G[k]=Math.max(0,G[k]-dt);
+ for(const k of ['red','comboT','flash','intro','stageDelay','callT','skillT','rxT'])G[k]=Math.max(0,G[k]-dt);
  if(!G.comboT)G.combo=0;
  G.shake=Math.max(0,G.shake-dt*41);
  tickPlayer(dt);if(modal)return;motionStep(dt);nightTick(dt);if(!G.cleared)spiritTick4(dt);if(R)tickTrial(dt);

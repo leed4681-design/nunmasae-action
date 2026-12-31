@@ -40,12 +40,14 @@ function buildBook(){
  const perks=[...blessings.map((b,i)=>R.passives[i]?b[0]+' '+R.passives[i]+'단계':''),...H.moves.map((m,i)=>R.mods[i]?m[0]+' +'+R.mods[i]:''),...arts.map((a,i)=>R.arts[i]?a[0]:'')].filter(Boolean);
  show('codex',head('각성 도감',G.bookPause?'pause':'close')+
  '<p class="muted">자동 기술을 4단계까지 키우고 짝 효과를 얻거나 종족 기술에 해당 룬을 꽂으세요. 한 번 각성하면 이번 도전이 끝날 때까지 유지됩니다.</p><div class="folio">'+lines+'</div>'+
- '<p class="chosenMods"><b>보유 효과</b>　'+(perks.join('　·　')||'아직 고른 효과가 없습니다.')+'</p><footer><small>자동 기술 '+R.spells.filter(Boolean).length+' / 3　·　각성 '+countAwake()+'</small>'+button('runes','룬 장착　›','slim')+'</footer>','bookWindow')
+ '<p class="chosenMods"><b>보유 효과</b>　'+(perks.join('　·　')||'아직 고른 효과가 없습니다.')+'</p>'+
+ (typeof synCodexHTML==='function'?synCodexHTML():'')+
+ '<footer><small>자동 기술 '+R.spells.filter(Boolean).length+' / 3　·　각성 '+countAwake()+'</small>'+button('runes','룬 장착　›','slim')+'</footer>','bookWindow')
 }
 function trialPause(){
  save();
  show('pause',head(R.endless?'무한 심연':'심연 서바이벌')+'<div class="recap"><h3>'+Z.name+'　·　'+timeText(R.t)+'</h3><p>'+R.affixes.map(i=>seals[i][0]).join(' · ')+'　|　'+hazards[S.zone][1]+'</p></div>'+
- '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+'</div><div class="choices">'+
+ '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+'　·　연쇄 '+(R.reactions?.total||0)+'</div>'+(typeof synRuleListHTML==='function'?synRuleListHTML():'')+'<div class="choices">'+
  button('close','계속 싸우기','primary')+button('roads4','종족 특성'+(left4()?'  ·  '+left4()+'점':''),'road4')+button('map4','전장 변이 · 돌발')+button('storyMap','던전 지도')+button('catalog4','도감 · 서약')+button('build','각성 도감')+button('runes','기술 룬')+button('inventory','가방 · 대장간')+button('trader','별철 상인')+
  button('guide','기술과 조작법')+button('fieldBook','심연 생존법')+button('config','환경 설정')+button('home','저장 후 첫 화면')+'</div>','middle trialMenu')
 }
@@ -91,7 +93,7 @@ function trialHUD(){
  '<div id="storyTracker" hidden></div>'+
  button('trader',icon('utility',7)+'<span id="shopOre"></span>','market')+
  '<div id="bossHud" hidden><div id="bossTitle"></div><div class="hp"><i id="bossBar"></i><strong id="bossHP"></strong></div></div>'+
- '<button class="spellTray" data-do="build" id="spellTray"></button><div id="banner"></div><div id="intro"></div><div id="combo"></div><div id="stick"><i id="knob"></i></div><div id="controls">'+
+ '<button class="spellTray" data-do="build" id="spellTray"></button><div id="rxPop" aria-live="polite"></div><div id="banner"></div><div id="intro"></div><div id="combo"></div><div id="stick"><i id="knob"></i></div><div id="controls">'+
  inputs.map(([i,name,key,sheet,num])=>'<button data-hit="'+i+'" id="cmd'+i+'" class="cmd cmd'+i+'" aria-label="'+name+'">'+icon(sheet,num)+'<em id="cd'+i+'"></em><b>'+key+'</b><span id="cmdName'+i+'">'+name+'</span></button>').join('')+'</div><div id="hint"></div>';
  $('stick').classList.toggle('floating',opts.floating);lastHud=0;updateBar();markSockets();updateTrialHUD()
 }
@@ -99,7 +101,7 @@ function updateBar(){
  const bar=$('spellTray');if(!bar)return;
  const filled=R.spells.filter(Boolean).length;
  bar.innerHTML=R.spells.map((n,i)=>n?'<div class="slate '+(R.awake[i]?'awake':'')+'">'+spellIcon(i)+'<small>'+(R.awake[i]?'각성':n)+'</small></div>':'').join('')+
- '<div class="slate empty">＋</div>'.repeat(3-filled)+'<span>각성 도감</span>'
+ '<div class="slate empty">＋</div>'.repeat(3-filled)+'<span>각성 도감</span>'+(typeof R.reactions==='object'?'<span class="synCount" id="synCount"></span>':'')
 }
 function updateTrialHUD(){
  const boss=G.boss&&!G.boss.dead,hoard=G.enemies.find(e=>!e.dead&&e.hoard),show=boss?G.boss:hoard;
@@ -107,7 +109,8 @@ function updateTrialHUD(){
  $('mindBar').style.width=S.mind+'%';$('mindBar').parentElement.classList.toggle('panic',G.haunt);
  const fire=inLight(P);
  set('mind','정신 '+Math.ceil(S.mind)+'  '+(G.cleared?'안정':P.lit?(fire?.permanent?'등불':'모닥불'):G.haunt?'광폭':'어둠'));
- set('state',P.wet?'물가 · 공격·이속 −20%':P.hide?'은신':P.guard?'수호 · 피해 절반':fire&&!fire.permanent?'화력 '+(fire.rank+1)+' · 공격 +18%':G.storm?'월식':R.magTime>0?'자석 · 전장 흡수':'');
+ set('state',P.wet?'물가 · 공격·이속 −20%':P.hide?'은신':P.guard?'수호 · 피해 절반':typeof synStateLine==='function'&&synStateLine()||(fire&&!fire.permanent?'화력 '+(fire.rank+1)+' · 공격 +18%':G.storm?'월식':R.magTime>0?'자석 · 전장 흡수':''));
+ if(typeof synUpdateHud==='function')synUpdateHud();
  set('bagCount',S.bag.length||'');set('shopOre','상인 · '+S.ore);
  set('elapsed',timeText(R.t));set('slain',R.kills+' 처치');
  const pb=$('paceBadge');

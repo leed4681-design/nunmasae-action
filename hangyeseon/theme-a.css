@@ -1189,3 +1189,57 @@ body:not(.compact) #hud #hint{font-size:12px;padding:4px 12px}
 .survival.compact #hud .timeRow #paceBadge{font-size:10px;padding:1px 5px}
 .survival.compact.portrait #hud .timeRow{gap:6px}
 .survival.compact.portrait #hud .timeRow span:before{margin-right:4px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEME A · v4.6.0 — 원소 연쇄 반응 6종 · 규칙 파괴(Rule-Breaker) 6종
+   ══════════════════════════════════════════════════════════════════════ */
+#hud #rxPop{position:absolute;left:50%;top:25%;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;text-align:center;opacity:0;--rx:#b23a2c;z-index:4}
+#hud #rxPop b{font:400 clamp(20px,2.1vw,30px)/1.1 var(--serif);letter-spacing:.16em;color:#f6f0e4;padding:4px 16px 5px;border-top:1px solid var(--rx);border-bottom:1px solid var(--rx);background:rgba(12,11,10,.66);text-shadow:0 2px 14px #000}
+#hud #rxPop b em{font:400 12px/1 var(--gothic);letter-spacing:.16em;color:var(--rx);font-style:normal;margin-left:8px;vertical-align:middle}
+#hud #rxPop span{font:400 11px/1.3 var(--gothic);letter-spacing:.22em;color:var(--rx);text-shadow:0 1px 6px #000}
+#hud #rxPop.show{animation:rxPop 1.08s cubic-bezier(.16,.8,.3,1) both}
+@keyframes rxPop{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}24%{transform:translate(-50%,0) scale(1)}76%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px) scale(1)}}
+.survival.compact #rxPop{top:33%}
+.survival.compact #rxPop b{font-size:17px;padding:3px 10px 4px}
+.survival.compact #rxPop span{font-size:9.5px;letter-spacing:.14em}
+.survival.portrait #rxPop{top:31%}
+
+#hud .spellTray .synCount{display:inline-flex;align-items:baseline;gap:4px;margin-left:2px;padding:3px 2px 3px 8px;border-left:1px solid var(--ta-line3);font:400 11px/1 var(--gothic);letter-spacing:.05em;color:var(--ta-ash);white-space:nowrap}
+#hud .spellTray .synCount b{font:400 12.5px/1 var(--serif);color:var(--ta-dim);letter-spacing:.03em}
+#hud .spellTray .synCount i{font-style:normal;color:var(--ta-ash);font-size:10px}
+#hud .spellTray .synCount.hot b{color:#ff8a63}
+#hud .spellTray .synCount:empty{display:none}
+.survival.compact #hud .spellTray .synCount{padding:2px 1px 2px 5px;font-size:10px}
+.survival.compact #hud .spellTray .synCount b{font-size:11px}
+.survival.portrait #hud .spellTray .synCount{display:inline-flex}
+.survival.compact.portrait #hud .spellTray .synCount{display:inline-flex;font-size:10px}
+
+#panel .window button.drawCard.ruleBreak{border-color:var(--ta-red);background:rgba(24,13,11,.9)}
+#panel .window button.drawCard.ruleBreak .aura{background:rgba(40,20,16,.86);border-color:rgba(178,58,44,.62)}
+#panel .window .drawCard.ruleBreak small{color:#d9614a;letter-spacing:.14em}
+#panel .window .drawCard.ruleBreak small:before{content:'◆ ';color:var(--ta-red)}
+#panel .window .drawCard.ruleBreak h2{color:#f3e1d8}
+#panel .window .drawCard.ruleBreak strong{color:#d78d7d}
+#panel .window .drawCard.ruleBreak .recipe{color:#c9a596}
+#panel .window button.drawCard.ruleBreak:hover{border-color:#d9614a}
+
+.synCodex{margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--ta-line)}
+.synCodex .synHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 4px}
+.synCodex .synHead h3{font:400 16px/1.2 var(--serif);letter-spacing:.14em;color:var(--ta-bone);margin:0}
+.synCodex .synHead small{font:400 11px/1.3 var(--gothic);letter-spacing:.04em;color:var(--ta-ash)}
+.synCodex .synHead small b{color:#e2623f}
+.synCodex .synTip{margin:2px 0 8px;font-size:12px;line-height:1.5;color:var(--ta-ash)}
+.synGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.synRow{position:relative;display:flex;flex-direction:column;gap:1px;padding:6px 9px 6px 12px;border:1px solid var(--ta-line2);border-left:2px solid var(--ta-line3);background:rgba(10,9,8,.5);opacity:.6}
+.synRow b{font:400 12.5px/1.3 var(--gothic);letter-spacing:.02em;color:var(--ta-dim)}
+.synRow span{font-size:10.5px;line-height:1.4;color:var(--ta-ash);padding-right:26px}
+.synRow small{position:absolute;right:6px;top:5px;font:400 10px/1 var(--gothic);color:#e2623f}
+.synRow.lit{opacity:1;border-left-color:var(--rx);background:rgba(22,19,17,.74)}
+.synRow.lit b{color:var(--ta-bone)}
+.synRow.ruleRow.lit{border-left-color:var(--ta-red)}
+.synOwned{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px auto 8px;max-width:94%}
+.synOwned span{font:400 11px/1.3 var(--gothic);letter-spacing:.04em;color:#e0a597;border:1px solid rgba(178,58,44,.5);padding:2px 7px;background:rgba(30,16,13,.6)}
+.compact .synGrid{grid-template-columns:1fr}
+.compact .synRow{padding:4px 7px 4px 9px}
+.compact .synRow b{font-size:11.5px}
+.compact .synRow span{font-size:10px}

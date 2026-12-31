@@ -273,7 +273,7 @@ function drawMob(e,dead=false){
  if(dead){c.globalAlpha=Math.min(.58,e.t*.66);c.translate(x,y);c.rotate(e.right?1.38:-1.38);mok43.actor(k,i,0,0,w*.91,h*.88,e.right,b,e.elite,.62);c.restore();return}
  mok43.contact(e,k,i,x+Math.cos(e.a)*offset,y+3+Math.sin(e.a)*offset*ISO,w,h,e.right);
  if(e.shade)c.globalAlpha=.75;
- mok43.marks(e,x,y,h);
+ mok43.marks(e,x,y,h);if(typeof synDrawMarks==='function')synDrawMarks(e,x,y,h);
  c.translate(x+Math.cos(e.a)*offset,y+4-bob+Math.sin(e.a)*offset*ISO);
  c.rotate(m.angle);
  mok43.actor(k,i,0,0,w*(1+.48*(1-m.sy)),h*m.sy,e.right,b,e.elite,.977,e.hurt);

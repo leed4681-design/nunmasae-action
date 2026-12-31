@@ -17,7 +17,8 @@ function blankTrial(endless=false){
   arts:Array(arts.length).fill(0),gain:0,reroll:3+metaReroll(),cards:null,cool:Array(chants.length).fill(0),orbit:0,
   next:1.6,surround:16,hazard:22,sequence:0,elite:39,magnet:34,cycle:0,magTime:0,
   bagAtStart:S.bag.length,spawned:0,peaks:0,score:0,gold:0,status:'play',drops:[],loose:[],flames:[],crowd:[],
-  hp:null,mind:100,spent:false,potions:3+metaSeedPotions(),spellCount:0,pace:1,recentKills:[]};
+  hp:null,mind:100,spent:false,potions:3+metaSeedPotions(),spellCount:0,pace:1,recentKills:[],
+  rules:[0,0,0,0,0,0],reactions:{total:0,echoes:0,byId:[0,0,0,0,0,0],seen:[false,false,false,false,false,false]},ruleDashKills:0};
 }
 function resumeTrial(id,endless=false,jump=false,reset=false,zone=null){
  expedition=false;R=null;
@@ -421,7 +422,7 @@ function fountain(e){
 }
 function harvest(e){
  if(e.dead)return;
- e.dead=true;corpse(e);S.kills++;R.kills++;G.combo++;G.comboT=2.5;sunKill(e);kill4(e);
+ e.dead=true;corpse(e);if(typeof synOnKill==='function')synOnKill(e);S.kills++;R.kills++;G.combo++;G.comboT=2.5;sunKill(e);kill4(e);
  if(!R.endless){R.recentKills??=[];R.recentKills.push(G.t);if(R.recentKills.length>400)R.recentKills.shift()}
  R.score+=e.boss?200:e.elite?30:1;
  if(e.boss){if(typeof storyOnBoss==='function')storyOnBoss(e)}

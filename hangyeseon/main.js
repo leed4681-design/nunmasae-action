@@ -324,6 +324,7 @@ function normalize4(){
  R.affixes??=sorted4(seals.map((_,i)=>i)).slice(0,S.cycle||Math.random()<.5?3:2);
  R.encounters??=sorted4([0,1,2,3]);R.nextEvent??=Math.max(25,Math.ceil((R.t-25)/70)*70+25);
  R.finished??=[0,0,0,0];
+ if(typeof synInitRun==='function')synInitRun(R);
 }
 function heritage4(){
  S.branches??=[0,0,0];S.eventWins??=[0,0,0,0];S.cinders4??=0;
@@ -810,6 +811,7 @@ function aura4(e,x,y,h){
 'use strict';
 function tag4(id){
  const j=+id.slice(1);
+ if(id[0]==='r')return '각인';
  if(id[0]==='s')return paths4[j];
  if(id[0]==='p')return paths4[j]||['원거리','처형','보물','정예'][j-12];
  if(id[0]==='a')return paths4[[3,1,2,9,6,7,10,8,9,11][j]];
@@ -827,6 +829,8 @@ function deal4(avoid=[],pinned=R.lock){
   blessings.forEach((_,i)=>{if(R.passives[i]<2)add('p'+i,R.spells[i]&&!qualifies(i)?7:1.27)});
   for(let i=0;i<4;i++)if(R.mods[i]<2)add('m'+i,1.86);
   if(R.level>=3)arts.forEach((_,i)=>{if(!R.arts[i])add('a'+i,1.19)})
+  // v4.6.0 규칙 파괴(Rule-Breaker) — 한 번씩만 각인, 레벨 2부터 카드 풀에 섞인다.
+  if(R.level>=2&&typeof SYN_RULES!=='undefined')SYN_RULES.forEach(d=>{if(!R.rules?.[d.id])add('r'+d.id,1.35)})
  }
  for(let j=0;j<3&&pool.length+(pinned?1:0)<3;j++)add('b'+j,1);
  if(pinned)out.push(pinned);
@@ -872,7 +876,7 @@ function hand4(){
   const lock=button('hold4'+j,pinned?'고정 해제':'고정',pinned?'kept':'').replace('type="button"','type="button" aria-pressed="'+pinned+'" aria-label="'+name+' 고정"');
   let ban=button('ban4'+j,'금지').replace('type="button"','type="button" aria-label="'+name+' 금지"');
   if(id[0]==='b'||R.bans.length>=3||pinned)ban=ban.replace('<button','<button disabled');
-  return '<div class="drawPart'+(pinned?' pinned':'')+'">'+button('draft'+j,'<div class="aura" style="--tone:'+tone+'"><div class="frameArt">'+img+'</div><div class="poem"><small>'+type+'　·　'+tag4(id)+'</small><h2>'+name+'</h2><p>'+desc+'</p><strong>'+stat+'</strong></div><div class="recipe">'+link+'</div><kbd>'+(j+1)+'</kbd></div>','drawCard'+(aw?' evolve':''))+'<div class="fateBtns">'+lock+ban+'</div></div>'
+  return '<div class="drawPart'+(pinned?' pinned':'')+'">'+button('draft'+j,'<div class="aura" style="--tone:'+tone+'"><div class="frameArt">'+img+'</div><div class="poem"><small>'+type+'　·　'+tag4(id)+'</small><h2>'+name+'</h2><p>'+desc+'</p><strong>'+stat+'</strong></div><div class="recipe">'+link+'</div><kbd>'+(j+1)+'</kbd></div>','drawCard'+(aw?' evolve':'')+(id[0]==='r'?' ruleBreak':'')).replace('type="button"','type="button" data-card="'+id+'"')+'<div class="fateBtns">'+lock+ban+'</div></div>'
  }).join('');
  show('draft','<div class="draftHead"><small>'+timeText(R.t)+'　·　'+R.kills+' 처치</small><h1>레벨 '+R.level+'　<span>힘을 고르세요</span></h1></div><div class="drawThree">'+curr+'</div>'+
  '<footer><small><b>금지 '+(3-R.bans.length)+'회</b>　'+(lockPreview4()||'고정은 다시 뽑을 때 유지')+'</small>'+button('reshuffle','다시 뽑기 '+R.reroll+'회','slim')+'</footer>','draftWindow fateWindow');
@@ -1054,7 +1058,7 @@ function openCatalog4(tab=0){
  show('catalog4',head('밤의 도감',S?'pause':'close')+'<div class="point4"><b>발견 '+all.filter(t=>t.found).length+' / '+all.length+'</b><span>'+(tab===8?'전투 중 멈춤 메뉴에서 한 번씩 수령':'빛을 되찾은 그림이 발견한 항목입니다.')+'</span></div><nav class="book4">'+tabs+'</nav><div class="list4 scroll4">'+html+'</div>','wide4')
 }
 function publish4(){
- const api=Object.freeze({version:'4.5.0',catalog:registry4,openBook:openCatalog4,known:id=>!!bookState4.known[id]});
+ const api=Object.freeze({version:'4.6.0',catalog:registry4,openBook:openCatalog4,known:id=>!!bookState4.known[id]});
  window.HangyeseonV4=api;
  window.dispatchEvent(new CustomEvent('hangyeseon:catalog',{detail:api}));
  // Attach to the existing sanctuary only where an independent overlay is present.
