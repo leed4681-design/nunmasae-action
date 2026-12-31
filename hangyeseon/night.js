@@ -58,7 +58,7 @@ function saveV2(s){
   s.legacyPass=s.cycle>0||s.done||s.wins>0;
   if(s.done&&s.zone===2){advanceAct(s)}
  }
- s.runes??=[[],[],[],[]];s.mind??=100;s.flint??=3;s.embers??=0;
+ s.runes??=[[],[],[],[]];s.mind??=100;s.flint??=3+metaSeedFlint();s.embers??=0;
  initStones(s);s.draws??=0;s.dry??=0;s.totalRuns??=0;s.fires??=[];s.shades??=0;s.lit??=0;
  return s
 }

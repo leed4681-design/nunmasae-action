@@ -52,7 +52,7 @@ const opts=Object.assign({music:38,sound:56,shake:true,alt:false,low:false,tips:
 let mode='title',modal='',choice=0,G=null,S=null,P=null,H=null,Z=null,A=null;
 function newRun(id){
  return {id,lv:1,xp:0,zone:0,step:0,cycle:0,bag:[],gear:[null,null,null,null],ore:19,perks:[],pending:0,
-  kills:0,elites:0,bosses:0,legends:0,deaths:0,opened:[],seconds:0,best:0,wins:0,serial:0,done:false,hp:heroes[id].hp,potions:3};
+  kills:0,elites:0,bosses:0,legends:0,deaths:0,opened:[],seconds:0,best:0,wins:0,serial:0,done:false,hp:heroes[id].hp,potions:3+metaSeedPotions()};
 }
 function save(){if(S&&P){S.fires=G.lights.slice(1).map(l=>({t:l.t,rank:l.rank}));S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;if(R)checkpoint();scanBook4();write(slotKey(S.id),S);if(typeof metaSyncOnSave==='function')metaSyncOnSave()}}
 function difficulty(s){return tier(s.cycle)}
