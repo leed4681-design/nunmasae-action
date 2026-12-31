@@ -1,6 +1,7 @@
 'use strict';
-/* 《한계선 · 심장이 내리는 밤》 v4.2.2 — 던전 지도 · 스토리 · 퀘스트 · 4인 서사와 개별 엔딩
+/* 《한계선 · 심장이 내리는 밤》 v4.2.3 — 던전 지도 · 스토리 · 퀘스트 · 4인 서사와 개별 엔딩
    + 교차 조우 18장면(6쌍 × 3막) · 인연 영구 성장 · 4인 진 엔딩 「새벽의 합창」 · 본편 직후 시점
+   + 수묵 컷씬 7종(assets/cutscenes/*.webp) — 교차 조우 헤더 · 진 엔딩 배너 · 인연 카드 미리보기
    모든 기록은 전용 키(hangyeseon_story_v1)에만 남긴다.
    캐릭터 저장(border.rain.survival.3.*)과 성소(hangyeseon_meta_v1)는 읽기만 하고 형식을 바꾸지 않는다. */
 const STORY_KEY='hangyeseon_story_v1', STORY_VER=1;
@@ -119,6 +120,10 @@ const STORY_ENDINGS=[
 // ── 교차 조우 18장면 (6쌍 × 3막) · 인연 영구 성장 · 4인 진 엔딩 ──────────
 const STORY_ANCHOR='케이건 드라카·티나한·비형 스라블·륜 페이가 한계선을 넘어 아라짓의 판을 뒤흔들고 간 몇 년 뒤. 그들이 남긴 전설 옆으로, 이번엔 이름 없는 넷이 각자의 숙원을 안고 조용히 경계선을 넘는다.';
 const STORY_BOND_ACTS=['초면 · 경계','동행 · 흔들림','진심 · 등 뒤를 맡김'];
+// v4.2.3 — 수묵 컷씬 7종(6쌍 + 진 엔딩). 그림은 assets/cutscenes/에만 두고 story.js가 주소만 건다.
+const STORY_CUT_VER='4.2.3';
+function storyCutUrl(id){return 'assets/cutscenes/'+id+'.webp?v='+STORY_CUT_VER}
+function storyCutArt(id,label,cls){return '<div class="'+(cls||'cxCutArt')+'"><img src="'+storyCutUrl(id)+'" alt="'+label+' 수묵 컷씬" width="1280" height="720" decoding="async"></div>'}
 const STORY_PAIRS=[
  {id:'0-1',a:0,b:1,name:'서연 × 우륵',bonus:{kind:'hp',label:'최대 생명력',per:4,unit:'%'}},
  {id:'0-2',a:0,b:2,name:'서연 × 들불',bonus:{kind:'xp',label:'경험치 획득',per:5,unit:'%'}},
@@ -531,10 +536,12 @@ function storyShowTrueEnding(replay=true){
  storyEndReplay=!!replay;
  if(typeof voiceStop==='function')voiceStop();
  const e=STORY_TRUE_ENDING;
- const html='<div class="sceneKicker">'+e.kicker+'</div><h1>'+e.title+'</h1><div class="sceneRule"><i>◆</i></div>'+
+ // v4.2.3 — 진 엔딩 「새벽의 합창」 위에 수묵 배너(true-ending.webp)를 먼저 놓는다.
+ const html=storyCutArt('true-ending','진 엔딩 새벽의 합창','cxEndArt')+
+  '<div class="cxEndBody"><div class="sceneKicker">'+e.kicker+'</div><h1>'+e.title+'</h1><div class="sceneRule"><i>◆</i></div>'+
   '<div class="endingBeats">'+e.beats.map(p=>'<p>'+p+'</p>').join('')+'</div>'+
   '<p class="endingFoot">'+e.foot+'</p>'+
-  '<button type="button" class="primary wide" data-do="storyEndClose">'+(storyEndReplay?'연대기로 돌아가기':'새벽을 맞이하다')+'</button>';
+  '<button type="button" class="primary wide" data-do="storyEndClose">'+(storyEndReplay?'연대기로 돌아가기':'새벽을 맞이하다')+'</button></div>';
  show('storyEnd',html,'storySceneWindow endingWindow trueEndWindow');
 }
 function storyShowEnding(race){
@@ -926,7 +933,8 @@ function storyBondDraw(){
    (gain.length?'<p class="bondGain">'+gain.join('　·　')+'</p>':'')+
    '<button type="button" class="primary wide bondCloseBtn" data-do="storyBondClose">'+(c.from==='codex'?'연대기로 돌아가기':'전투로 돌아가기')+'</button>';
  }
- show('storyBond',inner,'storySceneWindow bondWindow');
+ // v4.2.3 — 읽기·선택·결과 어느 단계든 맨 위에 그 쌍의 수묵 컷씬을 16:9 헤더로 건다.
+ show('storyBond',storyCutArt('bond-'+c.pair,p.name,'cxCutArt')+'<div class="cxCutBody">'+inner+'</div>','storySceneWindow bondWindow');
 }
 function storyBondNext(){
  const c=storyBondCur;if(!c||c.stage!=='read')return;
@@ -987,6 +995,7 @@ function storyBondHtml(){
  for(const p of STORY_PAIRS){
   const r=storyBondRank(p.id);
   h+='<article class="bondCard'+(r?' on':'')+'">'+
+   '<div class="cxBondArt'+(r?'':' dim')+'"><img src="'+storyCutUrl('bond-'+p.id)+'" alt="'+p.name+' 수묵 컷씬" width="1280" height="720" loading="lazy" decoding="async"></div>'+
    '<div class="bondHead"><span class="bondFaces"><span class="heroChipFace">'+face(p.a)+'</span><span class="heroChipFace">'+face(p.b)+'</span></span>'+
    '<div class="bondTitle"><b>'+p.name+'</b><small>'+p.bonus.label+' +'+p.bonus.per+p.bonus.unit+' / 등급 (최대 +'+((p.bonus.per*3).toFixed(1).replace(/\.0$/,''))+p.bonus.unit+')　—　현재 <em>'+storyBondBonusVal(p,r)+'</em></small></div>'+
    '<span class="bondRank">Lv.'+r+' / 3</span></div><div class="bondActs">';
@@ -1171,18 +1180,18 @@ storyLoad();
  if(baseMag)metaMagnet=function(){return baseMag.apply(this,arguments)+storyBondRank('2-3')*8};
 })();
 
-// ── 표시 버전(4.2.2) — interface.js·main.js는 손대지 않고 이 층에서만 덮어쓴다 ──
+// ── 표시 버전(4.2.3) — interface.js·main.js는 손대지 않고 이 층에서만 덮어쓴다 ──
 (function storyVersionLayer(){
  try{
   if(typeof title==='function'){
    const base=title;
-   title=function(){const r=base.apply(this,arguments);try{const v=document.querySelector('.version');if(v)v.textContent='4.2.2'}catch(e){}return r};
+   title=function(){const r=base.apply(this,arguments);try{const v=document.querySelector('.version');if(v)v.textContent='4.2.3'}catch(e){}return r};
   }
  }catch(e){}
  try{
   let api;
   Object.defineProperty(window,'HangyeseonV4',{configurable:true,enumerable:true,
    get(){return api},
-   set(v){api=(v&&typeof v==='object')?Object.freeze(Object.assign({},v,{version:'4.2.2'})):v}});
+   set(v){api=(v&&typeof v==='object')?Object.freeze(Object.assign({},v,{version:'4.2.3'})):v}});
  }catch(e){}
 })();

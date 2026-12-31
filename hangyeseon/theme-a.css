@@ -1031,3 +1031,19 @@ body:not(.compact) #hud #hint{font-size:12px;padding:4px 12px}
 #panel .window .storyTrueLine{font-family:var(--gothic);font-weight:400;color:var(--ta-red-text);letter-spacing:.04em}
 #panel .window .trueEndWindow .endingBeats p{color:#ddd5c3}
 #panel .window .trueEndWindow h1{letter-spacing:.24em}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEME A · v4.2.3 — 수묵 컷씬 7종 (교차 조우 헤더 · 진 엔딩 배너 · 인연 카드)
+   무광 먹빛(#141311) 위에 그림만 얹고 아래로 먹그늘이 죽 스며들게.
+   금빛·발광 없음 · 각진 모서리 · 괘선 1px.
+   ══════════════════════════════════════════════════════════════════════ */
+#panel .window .cxCutArt,#panel .window .cxEndArt,#panel .window .cxBondArt{background:#141311;border-radius:0}
+#panel .window .cxCutArt img,#panel .window .cxEndArt img{filter:saturate(.86) contrast(1.03)}
+#panel .window .cxCutArt:after,#panel .window .cxEndArt:after{background:linear-gradient(to bottom,rgba(20,19,17,0) 0%,rgba(20,19,17,.22) 40%,rgba(20,19,17,.7) 78%,#141311 100%)}
+#panel .window .cxCutArt{border-bottom:1px solid var(--ta-line2)}
+#panel .window .cxEndArt{border-bottom:1px solid var(--ta-line2)}
+#panel .window .cxBondArt{border-bottom:1px solid var(--ta-line2)}
+#panel .window .cxBondArt img{filter:saturate(.92) contrast(1.02)}
+#panel .window .cxBondArt.dim img{filter:grayscale(.85) brightness(.55) contrast(.92);opacity:.8}
+#panel .window .cxCutBody .sceneKicker{letter-spacing:.2em}
+#panel .window .cxEndBody .sceneKicker{letter-spacing:.24em}

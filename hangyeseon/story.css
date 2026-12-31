@@ -327,3 +327,54 @@
  .bondChoice b{font-size:14px}
  .bondAfter{font-size:14px;margin:2px 0 8px}
 }
+
+/* ── v4.2.3 · 수묵 컷씬 7종 — 교차 조우 헤더 · 진 엔딩 배너 · 인연 카드 미리보기 ── */
+.cxBondArt,.cxCutArt,.cxEndArt{position:relative;width:100%;aspect-ratio:16/9;flex:none;overflow:hidden;background:#141311}
+.cxCutArt img,.cxEndArt img,.cxBondArt img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:saturate(.9) contrast(1.02)}
+.cxEndArt img{object-position:center 32%}
+.cxCutArt:after,.cxEndArt:after,.cxBondArt:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:46%;pointer-events:none;
+ background:linear-gradient(to bottom,rgba(20,19,17,0) 0%,rgba(20,19,17,.3) 42%,rgba(20,19,17,.74) 78%,#141311 100%)}
+.cxBondArt:after{height:36%}
+.cxCutBody,.cxEndBody{padding:20px 30px 22px;text-align:center}
+/* 그림이 창 끝까지 닿도록 — 장면 창의 안쪽 여백을 그림 아래 본문으로 옮긴다 */
+#panel .window.bondWindow,#panel .window.trueEndWindow{padding:0;width:min(620px,94vw);overflow:hidden auto}
+#panel .window.trueEndWindow{width:min(720px,94vw)}
+/* 연대기 인연 카드 — 그림이 카드 꼭대기에 오도록 두 열 그리드 */
+.bondList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.bondCard{padding:0;overflow:hidden}
+.bondHead{padding:10px 12px 0}
+.bondActs{padding:0 12px 11px}
+.cxBondArt{border-bottom:1px solid #2c261e}
+.cxBondArt img{transition:filter .4s,opacity .4s}
+.cxBondArt.dim img{filter:grayscale(.85) brightness(.55) contrast(.92);opacity:.8}
+.compact .cxCutBody,.compact .cxEndBody{padding:12px 16px 14px}
+.compact .bondList{gap:8px}
+.compact .bondHead{padding:8px 9px 0}
+.compact .bondActs{padding:0 9px 9px}
+.portrait .bondList{grid-template-columns:1fr}
+.portrait .cxCutBody,.portrait .cxEndBody{padding:10px 16px 13px}
+/* 가로로 짧은 폰 — 그림은 왼쪽 판, 글·선택은 오른쪽 단. 오른쪽만 세로로 넘긴다 */
+@media(orientation:landscape) and (max-height:525px){
+ #panel .window.bondWindow,#panel .window.trueEndWindow{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;
+  width:min(760px,92vw);max-height:92%;padding:0;overflow:hidden}
+ #panel .window.bondWindow .cxCutArt,#panel .window.trueEndWindow .cxEndArt{width:100%;align-self:center}
+ #panel .window.bondWindow .cxCutBody,#panel .window.trueEndWindow .cxEndBody{padding:10px 16px 10px 16px;min-height:0;max-height:100%;overflow-y:auto;
+  display:flex;flex-direction:column;justify-content:flex-start;touch-action:pan-y}
+ #panel .window.bondWindow .cxCutBody .sceneFoot{margin-top:2px;padding-top:8px}
+}
+/* 진 엔딩 배너 창 — 16:9 배너를 지키고 글을 조금 조여 한 화면에 다 들어오게 */
+@media(min-width:761px) and (min-height:601px){
+ #panel .window.trueEndWindow{width:min(640px,94vw);max-height:96%}
+ #panel .window.trueEndWindow .cxEndBody{padding:14px 26px 16px}
+ #panel .window.trueEndWindow .sceneRule{margin:10px auto 12px}
+ #panel .window.trueEndWindow .endingBeats{gap:8px;margin:2px 0 12px}
+ #panel .window.trueEndWindow .endingBeats p{font-size:15px;line-height:1.68}
+ #panel .window.trueEndWindow .endingFoot{margin-bottom:12px;font-size:12px}
+}
+@media(orientation:portrait){
+ .portrait .trueEndWindow .cxEndBody{padding:10px 16px 10px}
+ .portrait .trueEndWindow .sceneRule{margin:10px auto 12px}
+ .portrait .trueEndWindow .endingBeats{gap:8px;margin:2px 0 10px}
+ .portrait .trueEndWindow .endingBeats p{font-size:14.5px;line-height:1.62}
+ .portrait .trueEndWindow .endingFoot{margin-bottom:8px;font-size:11.5px}
+}
