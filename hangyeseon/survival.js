@@ -19,7 +19,7 @@ function blankTrial(endless=false){
   bagAtStart:S.bag.length,spawned:0,peaks:0,score:0,gold:0,status:'play',drops:[],loose:[],flames:[],crowd:[],
   hp:null,mind:100,spent:false,potions:3,spellCount:0};
 }
-function resumeTrial(id,endless=false,jump=false,reset=false){
+function resumeTrial(id,endless=false,jump=false,reset=false,zone=null){
  expedition=false;R=null;
  const saved=reset?null:read(slotKey(id)),legacy=(saved||reset)?null:read(legacyKey(id));
  S=saveV2(saved||legacy||newRun(id));
@@ -37,7 +37,15 @@ function resumeTrial(id,endless=false,jump=false,reset=false){
   S.ground=[];
  }
  if(jump&&S.legacyPass&&(S.routeZone??S.zone)<3){S.zone=S.routeZone=3;S.legacyPass=false;S.trial=null}
- S.routeZone??=S.zone;S.routeCycle??=S.cycle;launch(endless);
+ S.routeZone??=S.zone;S.routeCycle??=S.cycle;
+ // 던전 지도에서 고른 구역으로 출발한다. 같은 구역의 진행 중 도전은 이어서, 다른 구역은 새로 연다.
+ if(zone!=null&&Number.isInteger(+zone)&&+zone>=0&&+zone<6){
+  const z=+zone,k=endless?'deep':'trial';
+  S.routeZone=z;
+  if(S[k]&&S[k].zone!==z)S[k]=null;
+  if(S[k]&&S[k].status==='won'&&!endless)S[k]=null;
+ }
+ launch(endless);
 }
 function launch(endless){
  S.zone=S.routeZone;S.cycle=S.routeCycle;
@@ -197,7 +205,8 @@ function summonGuardian(){
  if(R.endless){e.max=e.hp=Math.round(e.max/1.67)}
  e.hp=e.max=Math.round(e.max*1.28);
  G.storm=0;G.danger=[];G.shots=G.shots.filter(b=>b.friendly);
- announce(Z.title,2.3);sound.fight(true);sound.play('boss');impact(8);effect(e,7,562,1,0,true)
+ announce(Z.title,2.3);sound.fight(true);sound.play('boss');impact(8);effect(e,7,562,1,0,true);
+ if(typeof storyBossEnter==='function')storyBossEnter(S.zone)
 }
 const rageAt=[.62,.7,.48,.55,.66,.73];
 function rageShift(e){
@@ -211,7 +220,8 @@ function rageShift(e){
  if(S.zone===3)G.circles.push({...pt(e.x,e.y),kind:'undertow',t:8,r:310});
  if(S.zone===4)for(let j=0;j<3;j++)warning(e,pos(P,j*TAU/3,104),106,.95+j*.39,e.power,3);
  if(S.zone===5){G.storm=12;S.mind=Math.max(0,S.mind-20)}
- announce(Z.rage+'  ·  2단계',1.7)
+ announce(Z.rage+'  ·  2단계',1.7);
+ if(typeof storyBossRage==='function')storyBossRage(S.zone)
 }
 function bossEcho(e,n,t){
  const a=dir(e,P);
@@ -395,6 +405,8 @@ function harvest(e){
  if(e.dead)return;
  e.dead=true;corpse(e);S.kills++;R.kills++;G.combo++;G.comboT=2.5;sunKill(e);kill4(e);
  R.score+=e.boss?200:e.elite?30:1;
+ if(e.boss){if(typeof storyOnBoss==='function')storyOnBoss(e)}
+ else if(typeof storyBump==='function')storyBump('kill',1);
  if(e.boss){
   R.guardians++;S.bosses++;if(R.event&&!R.endless)R.event=null;S.cinders4+=R.endless?2:1;G.danger=[];G.shots=[];G.fields=[];G.storm=0;
   sound.fight(false);fountain(e);impact(11);P.inv=2.2;heal(A.hp*.55,true);
@@ -413,7 +425,7 @@ function harvest(e){
  }
  if(e.elite){
   S.elites++;
-  if(e.hoard){R.hoards++;fountain(e)}
+  if(e.hoard){R.hoards++;if(typeof storyBump==='function'){storyBump('hoard',1);if(e.variant===1)storyBump('goblin',1)}fountain(e)}
   else{
    if(e.mutant==='분열')for(let i=0;i<5;i++){
     const o=enemy(1,bound(pos(e,i*TAU/5,92)));o.size*=.83;o.speed*=1.35

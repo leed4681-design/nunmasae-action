@@ -46,7 +46,7 @@ function trialPause(){
  save();
  show('pause',head(R.endless?'무한 심연':'심연 서바이벌')+'<div class="recap"><h3>'+Z.name+'　·　'+timeText(R.t)+'</h3><p>'+R.affixes.map(i=>seals[i][0]).join(' · ')+'　|　'+hazards[S.zone][1]+'</p></div>'+
  '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+'</div><div class="choices">'+
- button('close','계속 싸우기','primary')+button('roads4','종족 특성'+(left4()?'  ·  '+left4()+'점':''),'road4')+button('map4','전장 변이 · 돌발')+button('catalog4','도감 · 서약')+button('build','각성 도감')+button('runes','기술 룬')+button('inventory','가방 · 대장간')+button('trader','별철 상인')+
+ button('close','계속 싸우기','primary')+button('roads4','종족 특성'+(left4()?'  ·  '+left4()+'점':''),'road4')+button('map4','전장 변이 · 돌발')+button('storyMap','던전 지도')+button('catalog4','도감 · 서약')+button('build','각성 도감')+button('runes','기술 룬')+button('inventory','가방 · 대장간')+button('trader','별철 상인')+
  button('guide','기술과 조작법')+button('fieldBook','심연 생존법')+button('config','환경 설정')+button('home','저장 후 첫 화면')+'</div>','middle trialMenu')
 }
 function battleGuide(){
@@ -72,9 +72,11 @@ function trialLoss(){
 }
 function trialWin(){
  if(modal==='victory')return;
+ if(typeof storyEndingGate==='function'&&storyEndingGate())return;
  gatherAll();save();
  const done=S.zone===5;
  show('victory','<h3>'+Z.name+'  ·  '+difficulty(S)+'</h3><h1>'+Z.boss+' 격파</h1>'+results()+
+ (typeof storyVictoryExtra==='function'?storyVictoryExtra():'')+
  '<p>'+Z.end+'</p><p class="muted">심장석 +1　·　보유 '+S.cinders4+'개　·　대장간에서 전설 효과를 계승할 수 있습니다.</p>'+
  '<div class="choices">'+button('beyond',done?tier(S.cycle+1)+' 도전　›':zones[S.zone+1].name+' 돌파　›','primary')+
  '<div class="pair">'+button('inventory','장비 정리')+button('trader','별철 상인')+'</div><div class="pair">'+button('goDeep','무한 심연')+button('home','저장 후 첫 화면')+'</div></div>','middle summary trialSummary')
@@ -86,6 +88,7 @@ function trialHUD(){
  '<div class="topRight">'+button('runes',icon('runes',1)+'<span>룬</span>','runeKey')+button('inventory',icon('utility',3)+'<span id="bagCount"></span>','pack')+button('pause','<i></i><i></i>','pause')+'</div>'+
  '<button data-do="build" class="hourglass"><div class="clockTitle">'+(R.endless?'무한 심연 · ':'')+Z.name+'</div><div class="timeRow"><b id="elapsed"></b><span id="slain"></span></div><div id="stages">'+[1,2,3,4,5].map(j=>'<i><u id="step'+j+'"></u></i>').join('')+'</div><div id="until"></div></button>'+
  '<button data-do="build" id="mapBox" aria-label="각성 도감"><canvas id="map" width="232" height="150"></canvas></button>'+
+ '<div id="storyTracker" hidden></div>'+
  button('trader',icon('utility',7)+'<span id="shopOre"></span>','market')+
  '<div id="bossHud" hidden><div id="bossTitle"></div><div class="hp"><i id="bossBar"></i><strong id="bossHP"></strong></div></div>'+
  '<button class="spellTray" data-do="build" id="spellTray"></button><div id="banner"></div><div id="intro"></div><div id="combo"></div><div id="stick"><i id="knob"></i></div><div id="controls">'+
@@ -124,5 +127,6 @@ function updateTrialHUD(){
  }
  set('cmdName5','물약 '+S.potions);const l=closestFire();
  set('cmdName8',(l.t&&dist(P,l)<=210?'보강 ':'점화 ')+(S.flint||'◆3'));$('cmd8').classList.toggle('ready',G.haunt);
- minimap()
+ minimap();
+ if(typeof storyTickHUD==='function')storyTickHUD()
 }

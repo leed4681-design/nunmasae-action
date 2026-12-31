@@ -704,6 +704,7 @@ function finish4(won){
  if(z.id===1)for(let e of G.enemies)if(e.runner&&!e.dead){e.dead=true;effect(e,7,173,.46)}
  if(!won){announce(disturbances[z.id][0]+'  ·  기회 종료');return}
  R.finished[z.id]++;S.eventWins[z.id]++;
+ if(typeof storyBump==='function'){storyBump('event',1);if(z.id===1)storyBump('goblin',1)}
  R.score+=115;
  switch(z.id){
   case 0:vacuum();S.ore+=9;R.gold+=9;break;
@@ -901,7 +902,7 @@ function mill4(it){
   }
  }while(--limit&&keys.every(key=>before[key]===next[key]));
  if(keys.every(key=>before[key]===next[key]))return say('옵션이 같아 비용을 돌려드립니다.');
- it.stats=next;S.ore-=cost;sound.play('forge');say(k?attrs[k]+' 유지 · 나머지 옵션 변경':'추가 옵션 변경 완료')
+ it.stats=next;S.ore-=cost;if(typeof storyBump==='function')storyBump('craft',1);sound.play('forge');say(k?attrs[k]+' 유지 · 나머지 옵션 변경':'추가 옵션 변경 완료')
 }
 const points4=()=>Math.min(6,1+Math.floor((S.lv-1)/2)+(S.trialWins>=2?1:0)+Number(S.cycle>0));
 const left4=()=>points4()-S.branches.reduce((a,b)=>a+b,0);
@@ -964,6 +965,7 @@ function inherit4(index=-1,apply=false){
   if(!known(index)||S.cinders4<cost)return;
   if(apply){
    S.cinders4-=cost;it.relic=index;it.name=title(index);
+   if(typeof storyBump==='function')storyBump('craft',1);
    recalc();save();inventory();sound.play('legend');say('계승 완료 · '+it.name);return
   }
   show('inheritConfirm4',head('전설 계승','inherit4')+'<h3>'+it.name+' → '+title(index)+'</h3><p class="lit4">'+relics[index][1]+'</p><p>기존 고유 효과를 교체합니다. 다시 바꾸려면 심장석이 필요합니다.</p><div class="pair">'+button('inherit4','뒤로')+button('payRelic4'+index,'심장석 3개 사용','primary')+'</div>','middle');return
@@ -1052,7 +1054,7 @@ function openCatalog4(tab=0){
  show('catalog4',head('밤의 도감',S?'pause':'close')+'<div class="point4"><b>발견 '+all.filter(t=>t.found).length+' / '+all.length+'</b><span>'+(tab===8?'전투 중 멈춤 메뉴에서 한 번씩 수령':'빛을 되찾은 그림이 발견한 항목입니다.')+'</span></div><nav class="book4">'+tabs+'</nav><div class="list4 scroll4">'+html+'</div>','wide4')
 }
 function publish4(){
- const api=Object.freeze({version:'4.0.0',catalog:registry4,openBook:openCatalog4,known:id=>!!bookState4.known[id]});
+ const api=Object.freeze({version:'4.1.0',catalog:registry4,openBook:openCatalog4,known:id=>!!bookState4.known[id]});
  window.HangyeseonV4=api;
  window.dispatchEvent(new CustomEvent('hangyeseon:catalog',{detail:api}));
  // Attach to the existing sanctuary only where an independent overlay is present.

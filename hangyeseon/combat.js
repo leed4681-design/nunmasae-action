@@ -61,7 +61,8 @@ function initWorld(retry=false){
   lock:null,goal:null,walk:0,running:false,inv:1.4,swing:0,wind:0,swingTotal:0,atk:0,chain:0,dash:0,guard:0,hide:0,wet:false,
   hurt:0,spell:0,lastHit:10,attackHold:0,hitType:0};
  if(retry){S.potions=3;S.mind=100;S.flint=Math.max(S.flint,1)}
- release();scenery();setupNight();ready4();if(R)deployTrial();initMotion();mode='play';modal='';sound.fight(!!G.boss);buildHUD();camera(1,true);save();if(R){afterDeploy();return}
+ release();scenery();setupNight();ready4();if(R)deployTrial();initMotion();mode='play';modal='';sound.fight(!!G.boss);buildHUD();camera(1,true);save();if(R){afterDeploy();if(typeof storyOnDeploy==='function')storyOnDeploy();return}
+ if(typeof storyOnDeploy==='function')storyOnDeploy();
  if(S.step===4)G.cleared=true;
  if(S.done)ending();else if(S.pending)perkPanel();
 }

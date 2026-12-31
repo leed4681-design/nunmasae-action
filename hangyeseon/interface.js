@@ -16,8 +16,9 @@ function title(){
  $('note').classList.remove('show');release();mode='title';G=P=S=R=null;expedition=false;document.body.classList.remove('survival');modal='';panel.hidden=hud.hidden=true;screenUI.hidden=false;screenUI.className='title';sound.fight(false);
  screenUI.innerHTML='<div class="titleMain"><div class="logo" aria-label="한계선"></div><div class="tagline"><span></span>심장이 내리는 밤<span></span></div>'+
  '<div class="titleActions">'+button('heroes','<i>◆</i> 심연 서바이벌 <i>◆</i>','primary journey')+
+ button('storyMap','던전 지도<em>여섯 구역</em>','titleMap')+
  '<div class="titleSub">'+button('expedition','원정 모드','bare')+'<em></em>'+button('catalog4','밤의 도감','bare')+'<em></em>'+button('records','기록','bare')+'<em></em>'+button('config','환경 설정','bare')+'</div></div></div>'+
- '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.0.0</div>'
+ '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.1.0</div>'
 }
 function selectHero(i=choice){
  if(mode==='play'){release();S=P=G=R=null;document.body.classList.remove('survival')}
@@ -30,7 +31,7 @@ function selectHero(i=choice){
  }).join('')+'</div><div class="desc"><div><h2>'+h.name+' <span>'+h.style+'</span></h2><p class="lore">'+h.lore+'</p></div><div class="moveRow">'+
  h.moves.map((a,j)=>button('info'+j,icon('skills',i*4+j)+'<span>'+a[0]+'</span>',bookMove===j?'viewing':'')).join('')+'</div></div>'+
  '<div class="passive">'+(m?'<b>'+m[0]+' · '+fmtS(m[1])+'</b> '+m[2]:'<b>고유 특성</b> '+h.passive)+'</div>'+
- '<footer><div class="slotInfo">'+(!expedition?trialSlot(s):s?'<strong>'+difficulty(s)+' · '+(s.done?(s.zone===2?'제2막 진입 가능':'제2막 완료'):zones[s.zone].name)+'</strong>  '+button('confirmReset','새로 시작','inline'):'종족별로 여정이 자동 저장됩니다.')+'</div>'+
+ '<footer><div class="slotInfo">'+(!expedition?trialSlot(s):s?'<strong>'+difficulty(s)+' · '+(s.done?(s.zone===2?'제2막 진입 가능':'제2막 완료'):zones[s.zone].name)+'</strong>  '+button('confirmReset','새로 시작','inline'):'종족별로 여정이 자동 저장됩니다.')+'　·　'+button('storyMap','던전 지도','inline')+'</div>'+
  (s&&(expedition||!s.trial)&&(s.routeZone??s.zone)<3&&(s.legacyPass||!s.v&&s.cycle>0)?button('legacy','제2막 직행','inline'):'')+(expedition?button('start',s?'이어 하기　›':'경계숲으로　›','primary'):trialButtons(s))+'</footer></section>'
 }
 function show(key,content,cls=''){
@@ -55,7 +56,7 @@ function config(){
 function pause(){
  if(R)return trialPause();
  save();show('pause',head('잠시 멈춤')+'<h3>'+Z.name+'　·　'+difficulty(S)+'</h3><p>'+Z.story+'</p>'+
- '<div class="pauseStats">레벨 '+S.lv+'　·　'+clock(S.seconds)+'　·　'+S.kills+' 처치'+metaTitleLine()+'</div><div class="choices">'+button('close','계속 싸우기','primary')+button('sanctum',metaSanctumLabel())+button('roads4','종족 특성')+button('catalog4','밤의 도감')+button('guide','기술과 조작법')+button('fieldBook','등불과 상인 안내')+button('runes','기술 룬')+button('config','환경 설정')+button('records','여정 기록')+button('home','저장 후 첫 화면')+'</div>','middle')
+ '<div class="pauseStats">레벨 '+S.lv+'　·　'+clock(S.seconds)+'　·　'+S.kills+' 처치'+metaTitleLine()+'</div><div class="choices">'+button('close','계속 싸우기','primary')+button('sanctum',metaSanctumLabel())+button('storyMap','던전 지도')+button('roads4','종족 특성')+button('catalog4','밤의 도감')+button('guide','기술과 조작법')+button('fieldBook','등불과 상인 안내')+button('runes','기술 룬')+button('config','환경 설정')+button('records','여정 기록')+button('home','저장 후 첫 화면')+'</div>','middle')
 }
 function guide(){
  if(R)return battleGuide();
@@ -189,7 +190,7 @@ function buildHUD(){
  '<div id="combo"></div><div id="stick"><i id="knob"></i></div><div id="controls">'+names.map((n,i)=>
  '<button data-hit="'+i+'" id="cmd'+i+'" class="cmd cmd'+i+'" aria-label="'+n+'">'+(i<4?icon('skills',S.id*4+i):icon('utility',[2,0,1,4][i-4]))+
  '<em id="cd'+i+'"></em><b>'+kb[i]+'</b><span id="cmdName'+i+'">'+n+'</span></button>').join('')+'</div>'+
- '<div id="hint"></div>';
+ '<div id="hint"></div><div id="storyTracker" hidden></div>';
  $('stick').classList.toggle('floating',opts.floating);
  lastHud=0;markSockets();updateHUD()
 }
@@ -230,10 +231,11 @@ function updateHUD(){
  }
  set('cmdName5','물약 '+S.potions);if(S.id===3)set('cmdName2',P.hide?'기습':H.moves[2][0]);
  $('cmd7').classList.toggle('ready',G.drops.some(d=>dist(d,P)<215));
- minimap()
+ minimap();
+ if(typeof storyTickHUD==='function')storyTickHUD()
 }
 function action(a){
- sound.unlock();if(metaAction(a))return;sound.play('ui');if(action4(a)||trialAction(a)||campAction(a))return;
+ sound.unlock();if(metaAction(a))return;if(typeof storyAction==='function'&&storyAction(a))return;sound.play('ui');if(action4(a)||trialAction(a)||campAction(a))return;
  if(/^hero\d/.test(a)){bookMove=-1;return selectHero(+a.slice(4))}
  if(/^open\d/.test(a)){if(S)save();sound.fight(false);bookMove=-1;return selectHero(+a.slice(4))}
  if(/^info\d/.test(a)){let n=+a.slice(4);bookMove=n===bookMove?-1:n;return selectHero()}
@@ -279,6 +281,10 @@ function action(a){
 }
 function escape(){
  if(!modal){if(mode==='play')pause();if(mode==='select')title();return}
+ if(modal==='storyMap')return storyHide();
+ if(modal==='storyScene')return storyPrologueFinish(true);
+ if(modal==='storyEnd')return storyEndClose();
+ if(modal==='storyFire')return;
  if(['end','perk','defeat','draft','victory','ascend'].includes(modal))return;
  if(modal==='meta')return metaEscape();
  if(modal==='sets4')return merchant();

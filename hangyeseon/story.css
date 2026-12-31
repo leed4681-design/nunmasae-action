@@ -1,0 +1,262 @@
+/* 《한계선 · 심장이 내리는 밤》 v4.1.0 — 던전 지도 · 스토리 · 퀘스트 · HUD 정리 */
+
+/* ── 첫 화면 · 선민 선택 ── */
+.titleMap{display:block;width:100%;margin-top:10px;min-height:46px;padding:0 10px;font:700 clamp(15px,1.15vw,19px) var(--serif);letter-spacing:.16em;color:#f3dfb9;
+ background:linear-gradient(180deg,#2a241b,#14120f);border:1px solid #8e7553;box-shadow:inset 0 0 0 2px #0e0d0b99}
+.titleMap em{font:500 .7em var(--gothic);font-style:normal;letter-spacing:.05em;color:#c9b48d;margin-left:7px}
+.compact .titleMap{min-height:40px;font-size:14px;margin-top:6px}
+.portrait .titleMap{min-height:44px;margin-top:9px;font-size:15px}
+
+/* ── HUD 상단 오른쪽: 아이콘만 같은 리듬으로 · 신호 점 최소화 ── */
+.topRight .runeKey{padding:3px;background:#0e1010e6}
+.topRight .runeKey>span{display:none}
+.topRight .runeKey.fresh:after{width:9px;height:9px;right:-2px;top:-2px;border-radius:50%;background:#ffc766;border:1px solid #6b4416;box-shadow:0 0 8px #ffb74d}
+.campTools .sanctumKey.fresh:after{width:9px;height:9px;right:-2px;top:-2px;border-radius:50%;background:#ff6a45;border:1px solid #6d1a0d;box-shadow:0 0 8px #ff6a44}
+
+/* ── HUD 한 줄 퀘스트 추적기 (PC 전용 · 모바일 전투에서는 숨김) ── */
+#storyTracker{position:absolute;left:calc(var(--left) + 14px);bottom:calc(var(--bottom) + 22px);z-index:1;pointer-events:none;
+ display:flex;align-items:center;gap:8px;max-width:min(380px,44vw);padding:6px 12px 6px 10px;
+ background:#07090bb8;border-left:2px solid #8a6c3c;font-size:12.5px;color:#d9c9ab;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+#storyTracker b{flex:none;font:700 11.5px var(--serif);letter-spacing:.1em;color:#e0b571;background:none;border:0;padding:0}
+#storyTracker span{overflow:hidden;text-overflow:ellipsis}
+#storyTracker.hot{border-left-color:#f0c274;color:#ffe7b0;background:linear-gradient(90deg,#382812cc,#0b0b0ac0 72%)}
+#storyTracker.hot b{color:#ffd88f}
+.compact #storyTracker{display:none}
+
+/* ── 스토리 리본 (전투를 멈추지 않는 짧은 한 줄기) ── */
+#storyRibbon{position:fixed;left:50%;top:33%;transform:translate(-50%,6px);z-index:3;text-align:center;pointer-events:none;
+ max-width:min(640px,88vw);padding:9px 34px 11px;opacity:0;transition:opacity .38s,transform .38s;
+ background:linear-gradient(90deg,transparent,#07090bd9 10%,#13100ddb 50%,#07090bd9 90%,transparent);
+ border-top:1px solid #c99a5540;border-bottom:1px solid #c99a5540;
+ color:#ffe9c4;text-shadow:0 1px 4px #000,0 0 12px #000}
+#storyRibbon.show{opacity:1;transform:translate(-50%,0)}
+#storyRibbon small{display:block;margin-bottom:3px;font:700 11.5px var(--serif);letter-spacing:.16em;color:#d5a965}
+#storyRibbon span{display:block;font:500 16px/1.6 var(--serif);letter-spacing:.03em}
+.compact #storyRibbon{top:37%;max-width:94vw;padding:8px 14px 9px}
+.compact #storyRibbon small{font-size:10.5px;margin-bottom:2px}
+.compact #storyRibbon span{font-size:14px;line-height:1.5}
+@media(orientation:landscape) and (max-height:525px){#storyRibbon{top:36%}}
+
+/* ── 던전 지도 창 ── */
+.storyWindow{width:min(820px,94vw);padding:13px 22px 11px;display:flex;flex-direction:column;overflow:hidden;max-height:92%;text-align:left}
+.storyWindow header{border-bottom:1px solid #85674480;padding-bottom:5px;margin-bottom:7px;flex:none}
+.storyWindow header h2{color:#f1ddba;font-size:22px}
+.storyOre{margin-left:auto;display:flex;align-items:center;gap:12px}
+.storyOre .rw{font-size:13px}
+.storyOre .rw .icon{width:20px;height:20px}
+.storyTabs{display:flex;gap:20px;border-bottom:1px solid #6e5633aa;margin:0 0 7px;flex:none}
+.storyTabs button{padding:3px 2px 8px;position:relative;background:none;border:0;box-shadow:none;min-height:36px;
+ font:700 18px var(--serif);color:#b5ad9a;letter-spacing:.05em}
+.storyTabs button.on{color:#f0d5a3;border-bottom:2px solid var(--gold)}
+.storyTabs b{font:600 12px var(--gothic);color:#f3c778;margin-left:4px}
+.storyBody{overflow-y:auto;overflow-x:hidden;padding-right:4px;min-height:0;flex:1;
+ scrollbar-width:thin;scrollbar-color:#765c3b #1a1916;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+
+.rw{display:inline-flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap;color:#ffd88f}
+.rw .icon{width:15px;height:15px}
+.rw.heart{color:#ff9d94}
+.rw.pouch{color:#c9bcf3}
+
+.mapHeroBar{display:flex;align-items:center;gap:9px;margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid #3c3226}
+.mapHeroLabel{flex:none;font:700 12px var(--serif);color:#c9b48d;letter-spacing:.12em}
+.mapHeroChips{display:flex;gap:5px;flex-wrap:wrap}
+.heroChip{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:2px 9px 2px 3px;font:600 12.5px var(--gothic);letter-spacing:.02em;
+ color:#cdbfa5;background:#100f0d;border:1px solid #4d3f2d;box-shadow:none}
+.heroChip.on{color:#fff0cf;border-color:#e6b96e;background:linear-gradient(#3f2c15,#1e150c)}
+.heroChipFace{position:relative;display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden;border:1px solid #8e7553;flex:none}
+.heroChipFace .portraitImg{background-size:400% auto}
+
+.mapConfirm{margin:0 0 10px;padding:10px 14px;background:linear-gradient(100deg,#3a2412e6,#170f0acc);border-left:2px solid #e6b96e}
+.mapConfirm p{margin:0 0 8px;font-size:13.5px;color:#f0dcb6;line-height:1.6}
+.mapConfirm p b{color:#ffe7b0}
+.mapConfirm p small{font-size:12px;color:#b7a98f}
+.mapConfirm .pair .primary{min-height:38px;font-size:14px}
+
+.mapPath{position:relative}
+.mapNode{display:grid;grid-template-columns:42px 1fr;gap:8px}
+.mapNode:not(:last-child){margin-bottom:5px}
+.mapSpine{position:relative;display:flex;justify-content:center}
+.mapNode:not(:last-child) .mapSpine:after{content:'';position:absolute;top:44px;bottom:-16px;left:50%;width:1px;
+ background:linear-gradient(#8a6c3c,#3c3226)}
+.mapMark{position:relative;width:30px;height:30px;margin-top:11px;transform:rotate(45deg);display:grid;place-items:center;
+ border:1px solid #7d6542;background:radial-gradient(#2a2218,#0f0d0b)}
+.mapMark i{transform:rotate(-45deg);font:700 13px var(--serif);font-style:normal;color:#e8cf9e}
+.mapMark b{position:absolute;right:-10px;top:-10px;width:17px;height:17px;transform:rotate(-45deg);border-radius:50%;
+ display:grid;place-items:center;background:#1d3a22;border:1px solid #8fd39f;color:#bdf7c9;font:700 10px/1 var(--gothic)}
+.mapNode.cleared .mapMark{border-color:#e6b96e;background:radial-gradient(#4d3a1e,#1a130c);box-shadow:0 0 10px #d99a3c55}
+.mapNode.open .mapMark{border-color:#c99a55}
+.mapNode.locked .mapMark{border-color:#3f372d;background:#0f0e0d}
+.mapNode.locked .mapMark i{color:#6c6457}
+
+.mapCard{min-width:0;padding:5px 12px 6px;background:linear-gradient(100deg,#15120fcc,#0c0c0ba6 62%,transparent);border-left:2px solid #4a3c2a}
+.mapNode.open .mapCard{border-left-color:#c99a55}
+.mapNode.cleared .mapCard{border-left-color:var(--zh)}
+.mapNode.locked .mapCard{background:#0c0b0a66;border-left-color:#2f2923}
+.mapNode.locked .mapTitle h3,.mapNode.locked .mapTitle small,.mapNode.locked .mapLine,.mapNode.locked .mapReward{color:#7a6f5d}
+.mapNode.locked .mapBoss{opacity:.4;filter:grayscale(.8)}
+.mapNode.locked .mapLine b{color:#8a7c66}
+.mapHead{display:flex;align-items:center;gap:10px}
+.mapBoss{width:37px;height:37px;flex:none;border-radius:50%;background-color:#0a0908;background-repeat:no-repeat;
+ border:1px solid #6b5636;box-shadow:0 0 0 3px #0e0d0c}
+.mapTitle{flex:1;min-width:0}
+.mapTitle h3{display:flex;align-items:baseline;gap:8px;font:700 18px var(--serif);color:#f2deb8;letter-spacing:.04em}
+.mapTitle h3 em{font:700 11.5px Georgia,serif;font-style:normal;letter-spacing:.1em;color:#c99a55}
+.mapTitle small{display:block;margin-top:1px;font-size:12px;color:#b7a98f}
+.mapState{flex:none;align-self:flex-start;margin-top:2px;padding:3px 9px;font:700 11.5px var(--serif);letter-spacing:.08em;white-space:nowrap}
+.mapNode.open .mapState{color:#ffe4ae;background:#4a341599}
+.mapNode.cleared .mapState{color:#a8dcb0;background:#13241799}
+.mapNode.locked .mapState{color:#8a8172;background:#17161499}
+.mapLine{display:flex;flex-wrap:wrap;align-items:center;gap:1px 7px;margin:2px 0 3px;font-size:12.5px;color:#a99c86}
+.mapLine b{color:#e6cfa2;font-weight:600}
+.mapLine i{font-style:normal;color:#6e5a3d}
+.mapCur{font-style:normal;font-size:11px;color:#ffd88f;border:1px solid #8a6c3c;padding:0 5px;white-space:nowrap}
+.mapFoot{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.mapReward{display:inline-flex;align-items:center;gap:3px 8px;flex-wrap:wrap;font-size:12px;color:#d8c5a3}
+.mapReward i{font-style:normal;color:#9f9179}
+.mapReward.done{color:#8f9a86}
+.mapBtns{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.mapBtn{min-height:30px;padding:2px 12px;font:600 13px var(--gothic);letter-spacing:.02em;box-shadow:inset 0 0 0 2px #0e0d0b66}
+.mapBtn.s{background:linear-gradient(180deg,#5a2a1c,#2c130d);border-color:#d8a56d;color:#fff0d4}
+.mapBtn.d{background:linear-gradient(180deg,#262338,#15131e);border-color:#8c7ab5;color:#e2d3f5}
+.mapBtn.e{background:none;border-color:#5c4a32;color:#cbbd9e}
+.mapLockNote{font-size:12px;color:#8a7c66}
+
+/* ── 퀘스트 ── */
+.qSection{margin:0 0 6px}
+.qGroup{margin:12px 0 2px;display:flex;align-items:center;gap:9px;font:700 15px var(--serif);color:#e8c47a;letter-spacing:.1em}
+.qGroup:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#8a6c3c88,transparent)}
+.qGroup small{font:600 12px var(--gothic);color:#c7b28c;letter-spacing:0}
+.qList{list-style:none;margin:0;padding:0}
+.qRow{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid #3c3226}
+.qBounties .qRow{grid-template-columns:1fr auto}
+.qSeal{width:26px;height:26px;display:grid;place-items:center;font:700 13px Georgia,serif;color:#d8bd8b;
+ border:1px solid #6b5636;border-radius:50%}
+.qRow.active .qSeal{color:#1a120a;background:linear-gradient(#f4cf8b,#c08c3e);border-color:#f4cf8b}
+.qRow.claim{background:linear-gradient(90deg,#3a2a1455,transparent 72%)}
+.qRow.claim .qSeal{border-color:#f0c274;color:#ffe7b0;box-shadow:0 0 8px #d99b3f55}
+.qRow.idle{opacity:.48}
+.qRow.done .qInfo b{color:#a99c86}
+.qRow.done .qSeal{color:#8fae86;border-color:#4c5e44}
+.qInfo{min-width:0}
+.qInfo b{display:block;font:700 15px var(--serif);color:#f0dcb6;letter-spacing:.02em}
+.qInfo b small{font:600 11px var(--gothic);color:#c9a86a;margin-left:8px;letter-spacing:0}
+.qInfo p{margin:1px 0 0;font-size:12.5px;line-height:1.5;color:#a99c86}
+.qRow.active .qInfo b,.qRow.claim .qInfo b{color:#fff0d0}
+.qBar{height:4px;margin-top:5px;background:#1c1813;overflow:hidden}
+.qBar i{display:block;height:100%;background:linear-gradient(90deg,#a97a36,#f0ce8a);transition:width .25s}
+.qSide{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:96px}
+.qProgNum{font:600 12px Georgia,serif;color:#c7b593;white-space:nowrap}
+.qDone{font-size:12px;color:#93b183;white-space:nowrap}
+.qNeed{font-size:11.5px;color:#9b8e78;white-space:nowrap}
+.qLockMark{color:#5f584d}
+
+/* ── 연대기 ── */
+.cxStoryList{display:flex;flex-direction:column}
+.codexHero{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid #3c3226}
+.codexHero .heroChipFace{width:28px;height:28px}
+.codexHero b{font:700 14px var(--serif);color:#f0dcb6}
+.codexHero b small{font:600 11px var(--gothic);color:#9f9179;margin-left:6px}
+.codexHero p{margin:1px 0 0;font-size:12px;color:#a99c86}
+.codexHero:not(.seen) p{color:#7f745f}
+.codexZone{padding:8px 2px;border-bottom:1px solid #3c3226}
+.codexZoneHead{display:flex;align-items:center;gap:8px}
+.codexNum{width:24px;height:24px;display:grid;place-items:center;font:700 13px var(--serif);color:#e8cf9e;
+ border:1px solid #8c6d43;border-radius:50%}
+.codexZoneHead b{font:700 14.5px var(--serif);color:#f0dcb6}
+.codexZoneHead small{font-size:11.5px;color:#9f9179;margin-left:auto}
+.codexZone p{margin:4px 0 0 32px;font-size:12.5px;line-height:1.65;color:#b9ab93}
+.codexZone p.end{color:#dcc8a0;border-left:2px solid #8a6c3c;padding-left:8px}
+.codexZone.locked{opacity:.55}
+.codexZone.locked .codexNum{color:#6c6457;border-color:#463c30}
+.codexZone.cleared .codexNum{color:#1a120a;background:linear-gradient(#f4cf8b,#c08c3e);border-color:#f4cf8b}
+.codexEnd p{margin:2px 0 8px;font-size:13px;line-height:1.65;color:#c9b48d}
+
+/* ── 장면 창 (프롤로그 · 모닥불 · 에필로그) ── */
+.storySceneWindow{width:min(560px,94vw);padding:30px 34px 24px;text-align:center}
+.sceneKicker{margin-bottom:10px;font:700 12.5px var(--serif);letter-spacing:.16em;color:#c99a55}
+.storySceneWindow h1{font:700 clamp(24px,3.4vw,32px) var(--serif);letter-spacing:.12em;color:#f6e3bd;margin:0}
+.sceneRule{display:flex;align-items:center;justify-content:center;gap:9px;margin:16px auto 18px;color:#c99a55;font-size:9px;font-style:normal}
+.sceneRule:before,.sceneRule:after{content:'';height:1px;flex:1;background:linear-gradient(to right,transparent,#cdaa72)}
+.sceneRule:after{transform:scaleX(-1)}
+.sceneBeat{min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.sceneBeat p{margin:0;font:500 17px/1.75 var(--serif);color:#e9dcc3;letter-spacing:.02em}
+.sceneDots{display:flex;justify-content:center;gap:7px;margin:16px 0 14px}
+.sceneDots i{width:6px;height:6px;transform:rotate(45deg);border:1px solid #8b6e43;background:#1a1612}
+.sceneDots i.on{background:linear-gradient(#ffd88d,#c9913f);box-shadow:0 0 6px #f4b65899}
+.sceneDots i.past{background:#6b5636}
+.sceneFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #3c3226;padding-top:14px;margin-top:4px}
+.sceneSkip{font-size:13px;color:#a99c86}
+.sceneCount{font:600 12px Georgia,serif;color:#9f9179}
+.sceneNext{min-height:44px;padding:0 22px;font-size:16px;letter-spacing:.08em}
+
+.endingWindow{width:min(600px,94vw)}
+.endingBeats{text-align:left;display:flex;flex-direction:column;gap:12px;margin:4px 0 16px}
+.endingBeats p{margin:0;font:500 16px/1.8 var(--serif);color:#e9dcc3;letter-spacing:.01em}
+.endingFoot{margin:0 0 16px;font-size:12.5px;color:#9f9179}
+
+.campfireWindow{width:min(600px,94vw);text-align:left}
+.campfireWindow .sceneKicker,.campfireWindow h1{text-align:center}
+.cfNarr{margin:6px 0 14px;font-size:13.5px;color:#b9ab93;text-align:center}
+.cfChoices{display:grid;gap:8px;margin:0 0 12px}
+.cfChoice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:0;padding:11px 14px 12px;
+ background:linear-gradient(100deg,#15120ed9,#0d0c0bcc);border:1px solid #4d3f2d;box-shadow:none}
+.cfChoice b{font:700 16px var(--serif);color:#f6e3bd;letter-spacing:.02em;text-shadow:0 1px 3px #000}
+.cfChoice em{font-style:normal;font-size:13px;font-weight:600;color:#ffd78f;letter-spacing:.01em}
+.cfChoice span{font-size:12.5px;color:#9f9179;line-height:1.55}
+.cfFoot{margin:0;font-size:12px;color:#8e816c;text-align:center}
+
+.storyQuote{margin:10px 0 0;font:500 15px/1.7 var(--serif);color:#e9d8b6}
+.storyFc{margin:8px 0 0;font-size:13px;color:#d8c5a3}
+.storyFc b{font:700 13px var(--serif);color:#e8c47a}
+.storyFc small{font-size:12px;color:#c9b48d}
+
+/* ── 좁은 화면 ── */
+.compact .storyWindow{padding:12px 13px 12px;width:min(760px,96vw)}
+.compact .storyWindow header{padding-bottom:5px;margin-bottom:8px}
+.compact .storyWindow header h2{font-size:19px}
+.compact .storyTabs{gap:16px;margin-bottom:7px}
+.compact .storyTabs button{font-size:16px;min-height:32px;padding:2px 2px 6px}
+.compact .storyOre{gap:8px}
+.compact .storyOre .rw{font-size:12px}
+.compact .storyOre .rw .icon{width:17px;height:17px}
+.compact .mapTitle h3{font-size:16.5px}
+.compact .mapBoss{width:38px;height:38px}
+.compact .mapCard{padding:7px 9px 8px}
+.compact .mapLine{font-size:11.5px}
+.compact .mapReward{font-size:11.5px}
+.compact .mapBtn{min-height:34px;font-size:12.5px;padding:2px 10px}
+.compact .qInfo b{font-size:13.5px}
+.compact .qInfo p{font-size:11.5px}
+.compact .qSide{min-width:84px}
+.compact .sceneBeat p{font-size:15.5px}
+.portrait .storyWindow{width:min(470px,96vw)}
+.portrait .mapBtns{width:100%;margin-left:0}
+.portrait .mapBtn{flex:1;padding:2px 4px}
+.portrait .mapFoot{align-items:flex-start}
+.portrait .qRow{grid-template-columns:26px 1fr auto;gap:8px}
+.portrait .qBounties .qRow{grid-template-columns:1fr auto}
+.portrait .qSide{min-width:78px}
+.portrait .storySceneWindow{padding:24px 20px 18px}
+.portrait .campfireWindow{padding:22px 18px 16px}
+.portrait .mapTitle small{font-size:11.5px}
+@media(orientation:landscape) and (max-height:525px){
+ .storyWindow{max-height:96vh;padding:9px 16px}
+ .storySceneWindow{padding:16px 22px 12px}
+ .storySceneWindow h1{font-size:22px}
+ .sceneRule{margin:8px auto 10px}
+ .sceneBeat{min-height:62px;gap:5px}
+ .sceneBeat p{font-size:14.5px;line-height:1.55}
+ .sceneDots{margin:8px 0}
+ .sceneFoot{padding-top:9px}
+ .endingBeats{gap:6px;margin:2px 0 8px}
+ .endingBeats p{font-size:13.5px;line-height:1.6}
+ .cfNarr{margin:3px 0 8px;font-size:12.5px}
+ .cfChoices{gap:6px;margin-bottom:8px}
+ .cfChoice{padding:7px 12px 8px}
+ .cfChoice span{display:none}
+ .cfChoice b{font-size:14.5px}
+ .cfChoice em{font-size:12px}
+ .mapHeroBar{margin:0 0 6px;padding-bottom:5px}
+ .mapNode:not(:last-child){margin-bottom:5px}
+}

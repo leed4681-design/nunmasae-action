@@ -90,7 +90,7 @@ function metaLoad(){
 }
 function metaSave(){if(typeof M!=='undefined'&&M)write(META_KEY,M)}
 let M=metaLoad();
-let metaDirty=false, metaNextAt=0, metaFrom='', metaTab='ach';
+let metaDirty=false, metaNextAt=0, metaFrom='', metaTab='ach', metaCodexFilter='all';
 
 // 기존 기록(원정·서바이벌 어느 쪽이든)을 읽어 종족별 플레이 여부와 첫 베테랑 보상을 계산한다.
 function metaSlotRead(i){
@@ -394,6 +394,7 @@ function metaAction(a){
  if(a.startsWith('metaBuy:')){metaBuy(a.slice(8));renderSanctum();return true}
  if(a.startsWith('metaWear:')){metaWear(a.slice(9));renderSanctum();return true}
  if(a==='metaClose'){metaEscape();return true}
+ if(/^metaCf[012]$/.test(a)){metaCodexFilter=['all','found','locked'][+a.at(-1)];if(typeof sound!=='undefined'&&sound&&sound.play)sound.play('ui');renderSanctum();return true}
  return false;
 }
 const META_STAT_FMT={
@@ -459,55 +460,94 @@ function metaAchHtml(){
  }
  return h;
 }
+function metaCodexGroup(title,count,full,slots){
+ if(!full.length&&!slots)return '';
+ return '<h3 class="cxGroup">'+title+' <small>'+count+'</small></h3>'+
+  (full.length?'<div class="cxGrid">'+full.join('')+'</div>':'')+
+  (slots?'<div class="cxSlots">'+'<i>？？？</i>'.repeat(slots)+'</div>':'');
+}
 function metaCodexHtml(){
- const cs=metaCodexStats(),pct=Math.round(cs.found/cs.total*100);
- let h='<div class="cxSummary"><b>수집률 '+pct+'%</b><div class="achBar"><i style="width:'+pct+'%"></i></div><span>'+cs.found+' / '+cs.total+'</span></div>';
+ const cs=metaCodexStats(),pct=Math.round(cs.found/cs.total*100),f=metaCodexFilter;
+ const want=found=>f==='all'||(f==='found'?found:!found);
+ let h='<div class="cxTop">'+
+  '<div class="cxSummary"><b>수집률 '+pct+'%</b><div class="achBar"><i style="width:'+pct+'%"></i></div><span>'+cs.found+' / '+cs.total+'</span></div>'+
+  '<div class="cxFilters">'+['전체','발견','미발견'].map((n,j)=>{
+   const k=['all','found','locked'][j],c=j===0?cs.total:j===1?cs.found:cs.total-cs.found;
+   return '<button type="button" data-do="metaCf'+j+'" class="'+(f===k?'on':'')+'">'+n+' <b>'+c+'</b></button>'}).join('')+'</div></div>';
  // 자동 기술 & 각성
- h+='<h3 class="cxGroup">자동 기술 · 각성 <small>'+(cs.casts+cs.awake)+' / 12</small></h3><div class="cxGrid cxSpells">';
+ let full=[],slots=0;
  for(let i=0;i<6;i++){
-  const base=!!M.codex['s'+i],aw=!!M.codex['a'+i];
-  const cls=aw?'evo':base?'owned':'locked';
-  h+='<div class="cxCard '+cls+'">'+icon('abyss',i+(aw?6:0))+'<div><b>'+(aw?chants[i][1]:base?chants[i][0]:'？？？')+'</b><small>'+
-   (aw?'각성 · '+chants[i][0]:base?chants[i][0]+' 습득':'미발견')+'</small></div></div>';
+  const base=!!M.codex['s'+i],aw=!!M.codex['a'+i],found=base||aw;
+  if(!want(found))continue;
+  if(!found){slots++;continue}
+  const cls=aw?'evo':'owned';
+  full.push('<div class="cxCard '+cls+'">'+icon('abyss',i+(aw?6:0))+'<div><b>'+(aw?chants[i][1]:chants[i][0])+'</b><small>'+(aw?'각성 · '+chants[i][0]:chants[i][0]+' 습득')+'</small></div></div>');
  }
- h+='</div>';
+ h+=metaCodexGroup('자동 기술 · 각성',(cs.casts+cs.awake)+' / 12',full,slots);
  // 지속 효과 & 연계
- h+='<h3 class="cxGroup">지속 효과 · 연계 <small>'+(cs.passives+cs.arts)+' / 10</small></h3><div class="cxGrid cxPassives">';
+ full=[];slots=0;
  for(let i=0;i<6;i++){
-  const on=!!M.codex['p'+i];
-  h+='<div class="cxCard '+(on?'owned':'locked')+'" title="'+(on?blessings[i][1]:'')+'">'+icon('runes',blessings[i][2])+'<div><b>'+(on?blessings[i][0]:'？？？')+'</b><small>'+(on?'지속 효과':'미발견')+'</small></div></div>';
+  const on=!!M.codex['p'+i];if(!want(on))continue;
+  if(on)full.push('<div class="cxCard owned">'+icon('runes',blessings[i][2])+'<div><b>'+blessings[i][0]+'</b><small>지속 효과</small></div></div>');
+  else slots++;
  }
  for(let i=0;i<4;i++){
-  const on=!!M.codex['r'+i];
-  h+='<div class="cxCard '+(on?'owned':'locked')+'" title="'+(on?arts[i][1]:'')+'">'+icon('abyss',arts[i][2])+'<div><b>'+(on?arts[i][0]:'？？？')+'</b><small>'+(on?'연계 기술':'미발견')+'</small></div></div>';
+  const on=!!M.codex['r'+i];if(!want(on))continue;
+  if(on)full.push('<div class="cxCard owned">'+icon('abyss',arts[i][2])+'<div><b>'+arts[i][0]+'</b><small>연계 기술</small></div></div>');
+  else slots++;
  }
- h+='</div>';
+ h+=metaCodexGroup('지속 효과 · 연계',(cs.passives+cs.arts)+' / 10',full,slots);
  // 전설 장비
- h+='<h3 class="cxGroup">전설 장비 <small>'+cs.legends+' / 16</small></h3><div class="cxGrid cxLegends">';
+ full=[];slots=0;
  for(let i=0;i<16;i++){
-  const on=!!M.codex['l'+i],nm=relics[i][0]||'종족의 유물';
-  h+='<div class="cxCard '+(on?'legend':'locked')+'" title="'+(on?relics[i][1]:'')+'">'+icon('legendary',i)+'<div><b>'+(on?nm:'？？？')+'</b><small>'+(on?'전설 · '+slots[i%4]:'미발견')+'</small></div></div>';
+  const on=!!M.codex['l'+i];if(!want(on))continue;
+  if(on)full.push('<div class="cxCard legend">'+icon('legendary',i)+'<div><b>'+(relics[i][0]||'종족의 유물')+'</b><small>전설 · '+slots_name(i)+'</small></div></div>');
+  else slots++;
  }
- h+='</div>';
+ h+=metaCodexGroup('전설 장비',cs.legends+' / 16',full,slots);
  // 룬
- h+='<h3 class="cxGroup">기술 룬 <small>'+cs.runes+' / 16</small></h3><div class="cxGrid cxRunes">';
+ full=[];slots=0;
  for(let i=0;i<16;i++){
-  const on=!!M.codex['u'+i];
-  h+='<div class="cxCard '+(on?'owned':'locked')+'" title="'+(on?sigils[i][2]:'')+'">'+icon('runes',i)+'<div><b>'+(on?sigils[i][0]:'？？？')+'</b><small>'+(on?sigils[i][1]:'미발견')+'</small></div></div>';
+  const on=!!M.codex['u'+i];if(!want(on))continue;
+  if(on)full.push('<div class="cxCard owned">'+icon('runes',i)+'<div><b>'+sigils[i][0]+'</b><small>'+sigils[i][1]+'</small></div></div>');
+  else slots++;
  }
- h+='</div>';
+ h+=metaCodexGroup('기술 룬',cs.runes+' / 16',full,slots);
  // 구역 & 수문장
  const kn=['一','二','三','四','五','六'];
- h+='<h3 class="cxGroup">구역 · 수문장 <small>'+cs.zones+' / 6</small></h3><div class="cxGrid cxZones">';
+ full=[];slots=0;
  for(let i=0;i<6;i++){
-  const z=zones[i],seen=!!M.codex['z'+i],slain=!!M.codex['b'+i];
-  h+='<div class="cxCard cxZone '+(seen?(slain?'slain':'owned'):'locked')+'">'+
-   '<span class="cxZoneNum" style="'+(seen?'border-color:'+z.hue+';color:'+z.hue:'')+'">'+kn[i]+'</span>'+
-   '<div><b>'+(seen?z.name:'？？？')+'</b><small>'+(seen?(slain?z.boss+' 격파':z.land+' · 수문장 미격파'):'미발견')+'</small></div></div>';
+  const z=zones[i],seen=!!M.codex['z'+i],slain=!!M.codex['b'+i],found=seen||slain;
+  if(!want(found))continue;
+  if(!found){slots++;continue}
+  full.push('<div class="cxCard cxZone '+(slain?'slain':'owned')+'"><span class="cxZoneNum" style="border-color:'+z.hue+';color:'+z.hue+'">'+kn[i]+'</span><div><b>'+z.name+'</b><small>'+(slain?z.boss+' 격파':z.land+' · 수문장 미격파')+'</small></div></div>');
  }
- h+='</div>';
+ h+=metaCodexGroup('구역 · 수문장',cs.zones+' / 6',full,slots);
+ if(!h)h='';
  return h;
 }
+function slots_name(i){return ['무기','방어구','반지','목걸이'][i%4]}
+// 영구 제단 한 줄 요약: [지금, 다음 단계에서 늘어나는 값]
+const META_ALTAR_LINE={
+ hp:l=>['최대 생명력 +'+(5*l)+'%','+'+(5*(l+1))+'%'],
+ atk:l=>['공격력 +'+(5*l)+'%','+'+(5*(l+1))+'%'],
+ spd:l=>['이동·공격 속도 +'+(3*l)+'%','+'+(3*(l+1))+'%'],
+ crit:l=>['치명타 확률 +'+(2*l)+'%p','+'+(2*(l+1))+'%p'],
+ magnet:l=>['구슬 획득 반경 +'+(18*l),'+'+(18*(l+1))],
+ xp:l=>['경험치 획득 +'+(6*l)+'%','+'+(6*(l+1))+'%'],
+ luck:l=>{
+  const rr=x=>(x>=1?1:0)+(x>=3?1:0)+(x>=5?1:0),p=x=>'+'+String(+(1.2*x).toFixed(1))+'%p';
+  const now='전설 가중 '+p(l)+(rr(l)?' · 다시 뽑기 +'+rr(l):'');
+  const next='전설 가중 '+p(l+1)+(rr(l+1)>rr(l)?' · 다시 뽑기 +1':'');
+  return [now,next]
+ },
+ guard:l=>['받는 피해 −'+(3*l)+'%','−'+(3*(l+1))+'%'],
+ seed:l=>{
+  const now='부싯돌 +'+Math.ceil(l/2)+' · 물약 +'+Math.floor(l/2)+' · 회복 +'+(2*l)+'%p';
+  const next=[];if(Math.ceil((l+1)/2)>Math.ceil(l/2))next.push('부싯돌 +1');if(Math.floor((l+1)/2)>Math.floor(l/2))next.push('물약 +1');next.push('회복 +2%p');
+  return [now,next.join(' · ')]
+ }
+};
 function metaAltarHtml(){
  const ore=S.ore||0;
  let h='<p class="altarIntro">별철을 바쳐 선민의 핏줄에 영원한 축복을 새깁니다. 제단의 힘은 모든 선민과 모든 도전에 적용됩니다.</p>';
@@ -515,10 +555,11 @@ function metaAltarHtml(){
  for(const a of META_ALTAR){
   const lv=M.altar[a.id]||0,max=lv>=5,cost=max?0:a.cost[lv];
   let pips='';for(let k=0;k<5;k++)pips+='<i class="'+(k<lv?'on':'')+'"></i>';
-  h+='<div class="altarRow'+(max?' max':'')+'">'+
+  const line=(META_ALTAR_LINE[a.id]||(()=>['','']))(lv);
+  const stat='<div class="altarStat"><span class="now">'+line[0]+'</span>'+(max?'':'<span class="next">→ '+line[1]+'</span>')+'</div>';
+  h+='<div class="altarRow'+(max?' max':'')+'" title="'+a.brief+'">'+
    '<div class="altarArt">'+icon(a.sheet,a.icon)+'</div>'+
-   '<div class="altarInfo"><b>'+a.name+'</b><span class="pips">'+pips+'</span><p>'+a.brief+'</p><small>'+
-   (lv?a.fmt(lv):'아직 헌신하지 않음')+(max?'':' → '+a.fmt(lv+1))+'</small></div>'+
+   '<div class="altarInfo"><div class="altarTop"><b>'+a.name+'</b><span class="pips">'+pips+'</span></div>'+stat+'</div>'+
    '<div class="altarSide">'+(max?'<b class="altarMax">최고 단계</b>':button('metaBuy:'+a.id,'헌신 · '+cost,ore>=cost?'canBuy':''))+'</div></div>';
  }
  return h;

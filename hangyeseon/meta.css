@@ -1,4 +1,4 @@
-/* 《한계선》 v3.1.0 · 업적 · 도감 · 영구 제단 */
+/* 《한계선》 v4.1.0 · 성소 (업적 · 도감 · 영구 제단) — 상자 안의 상자 정리판 */
 #metaToast{position:fixed;left:50%;top:12%;transform:translate(-50%,-8px);z-index:7;pointer-events:none;
  padding:6px 26px;background:linear-gradient(90deg,transparent,#0b0806ee 13%,#1a120aee 87%,transparent);
  border-top:1px solid #c99a55aa;border-bottom:1px solid #c99a55aa;color:#ffe6b4;font:500 13px/1.5 var(--gothic);
@@ -34,34 +34,37 @@
 .metaSub{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:13px;color:#d8c5a3}
 .metaSub b{color:#ffe0a2}
 .claimAll{min-height:34px;padding:2px 14px;font-size:13px;background:linear-gradient(#5c3d1e,#2a1c10);border-color:#e6b96e;color:#ffe9c0}
-.titleStrip{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;margin-bottom:8px;background:#0b0a0999;border:1px solid #4a3c2a}
-.titleStrip>small{flex:none;padding-top:5px;color:#c9b48d;font-size:12px}
-.titleChips{display:flex;flex-wrap:wrap;gap:5px}
-.titleChips em{font-style:normal;font-size:12px;color:#968a75;padding-top:4px}
-.titleChip{min-height:30px;padding:1px 9px;font:600 12px var(--serif);color:#d9c297;background:#15120ef0;border-color:#6f5b3e}
-.titleChip.on{color:#fff0cd;border-color:#f0c169;background:linear-gradient(#4c3419,#24180d);box-shadow:0 0 8px #e2a74d55}
 
-.achGroup,.cxGroup{margin:13px 0 6px;display:flex;align-items:center;gap:9px;font:700 14px var(--serif);color:#e8c47a;letter-spacing:.1em}
+/* 칭호 — 상자 대신 한 줄 구분선 */
+.titleStrip{display:flex;align-items:flex-start;gap:12px;padding:5px 2px 10px;margin-bottom:2px;background:none;border:0;border-bottom:1px solid #3c3226}
+.titleStrip>small{flex:none;padding-top:6px;color:#c9b48d;font:700 12px var(--serif);letter-spacing:.1em}
+.titleChips{display:flex;flex-wrap:wrap;gap:6px}
+.titleChips em{font-style:normal;font-size:12px;color:#968a75;padding-top:5px}
+.titleChip{min-height:30px;padding:1px 10px;font:600 12px var(--serif);color:#d9c297;background:#14120f;border:1px solid #5c4a32;box-shadow:none}
+.titleChip.on{color:#fff0cd;border-color:#f0c169;background:linear-gradient(#4c3419,#24180d);box-shadow:0 0 8px #e2a74d44}
+
+/* 업적 — 상자 대신 가는 구분선 */
+.achGroup,.cxGroup{margin:14px 0 2px;display:flex;align-items:center;gap:9px;font:700 14px var(--serif);color:#e8c47a;letter-spacing:.1em}
 .achGroup:after,.cxGroup:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#8a6c3c88,transparent)}
 .cxGroup small{font:600 12px var(--gothic);color:#c7b28c;letter-spacing:0}
-.achRow{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:7px 10px;margin-bottom:6px;
- background:#0c0b0a99;border:1px solid #473a29}
-.achRow.can{border-color:#c79b56;background:linear-gradient(100deg,#2b1f12cc,#131110cc)}
-.achRow.done{border-color:#6d5a3a;background:#0b0a0988}
+.achRow{display:grid;grid-template-columns:34px 1fr auto;gap:11px;align-items:center;padding:9px 4px;margin:0;background:none;border:0;border-bottom:1px solid #3c3226}
+.achRow.can{background:linear-gradient(90deg,#33230f88,transparent 80%);box-shadow:inset 2px 0 0 #e6b96e}
+.achRow.done{opacity:.76}
 .achRow.locked{opacity:.88}
-.achSeal{width:38px;height:38px;display:grid;place-items:center;font:700 17px var(--serif);color:#e9c88b;border:1px solid #8e6f45;
- background:radial-gradient(#33281a,#120f0c);transform:rotate(-2deg)}
-.achRow.locked .achSeal{color:#8a7c66;border-color:#4a4033;background:radial-gradient(#211c16,#100e0c)}
-.achRow.can .achSeal{border-color:#e8b967;box-shadow:0 0 9px #d99a3c66}
+.achSeal{width:32px;height:32px;display:grid;place-items:center;font:700 15px var(--serif);color:#e3c184;border:0;border-radius:50%;
+ background:radial-gradient(#2e2417,#12100d);transform:none}
+.achRow.locked .achSeal{color:#8a7c66;background:radial-gradient(#1d1914,#0e0d0b)}
+.achRow.can .achSeal{color:#1a120a;background:linear-gradient(#f4cf8b,#c08c3e);box-shadow:0 0 9px #d99a3c55}
+.achInfo{min-width:0}
 .achInfo b{display:flex;align-items:center;gap:7px;font:700 15px var(--serif);color:#f2deb8;letter-spacing:.02em}
 .achRow.done .achInfo b{color:#cbb48b}
 .achRow.can .achInfo b{color:#fff0d0}
 .achPips{display:inline-flex;gap:3px}
-.achPips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid #8b6e43;background:#1a1612}
+.achPips i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #8b6e43;background:#1a1612}
 .achPips i.on{background:linear-gradient(#ffd88d,#c9913f);box-shadow:0 0 5px #f4b65899}
-.achBar{height:5px;background:#1c1813;border:1px solid #4b3f2e;overflow:hidden}
+.achBar{height:4px;background:#1c1813;border:0;overflow:hidden}
 .achBar i{display:block;height:100%;background:linear-gradient(90deg,#a97a36,#f0ce8a);transition:width .25s}
-.achProg{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:11px;color:#c7b593}
+.achProg{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:11px;color:#c7b593}
 .achProg span:last-child{color:#9f927c}
 .achSide{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:104px}
 .achReward{display:flex;align-items:center;gap:3px;font-size:12px;color:#ffd684;white-space:nowrap}
@@ -70,43 +73,50 @@
 .achClaimed{font-size:12px;color:#93b183;white-space:nowrap}
 .metaFoot{margin-top:8px;justify-content:flex-end}
 
-/* 도감 */
-.cxSummary{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:13px;color:#e3cda4}
+/* 도감 — 필터 알약 + 미발견 슬림 슬롯 */
+.cxTop{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 2px}
+.cxSummary{display:flex;align-items:center;gap:10px;font-size:13px;color:#e3cda4;flex:1;min-width:170px}
 .cxSummary b{color:#ffe0a2;white-space:nowrap}
-.cxSummary .achBar{flex:1}
+.cxSummary .achBar{flex:1;border:0}
 .cxSummary span{white-space:nowrap;font-size:12px;color:#c9b993}
-.cxGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.cxGrid.cxZones{grid-template-columns:repeat(3,1fr)}
-.cxCard{display:flex;align-items:center;gap:8px;padding:6px;min-width:0;background:#0c0c0b99;border:1px solid #4a3d2c}
+.cxFilters{display:flex;gap:3px}
+.cxFilters button{min-height:28px;padding:1px 10px;font:600 12px var(--gothic);color:#a99c86;background:none;border:1px solid transparent;box-shadow:none;letter-spacing:.02em}
+.cxFilters button b{font-weight:600;color:#8b7f6a;margin-left:2px}
+.cxFilters button.on{color:#fff0d0;background:#2a1f12;border-color:#c99a55}
+.cxFilters button.on b{color:#f3c778}
+.cxGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 6px}
+.cxCard{display:flex;align-items:center;gap:7px;padding:5px 6px;min-width:0;background:#14110d99;border:0;border-radius:2px}
 .cxCard>div{min-width:0}
-.cxCard .icon{width:40px;height:40px;flex:none}
-.cxCard b{display:block;font:700 13px var(--serif);color:#f0dcb6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cxCard small{display:block;font-size:11px;color:#b7a98f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cxCard.owned{border-color:#6c5a3d}
-.cxCard.evo{border-color:#e0b063;background:linear-gradient(110deg,#2e2112cc,#121110);box-shadow:0 0 9px #e0a44733}
+.cxCard .icon{width:34px;height:34px;flex:none}
+.cxCard b{display:block;font:700 12.5px var(--serif);color:#f0dcb6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxCard small{display:block;font-size:10.5px;color:#b7a98f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxCard.owned{background:#17140f99}
+.cxCard.evo{background:linear-gradient(110deg,#2e2112cc,#121110);box-shadow:inset 2px 0 0 #e0b063}
 .cxCard.evo b{color:#ffe7b5}
-.cxCard.legend{border-color:#c9763a;background:linear-gradient(110deg,#2c1a10cc,#121110)}
+.cxCard.legend{background:linear-gradient(110deg,#2c1a10cc,#121110);box-shadow:inset 2px 0 0 #c9763a}
 .cxCard.legend b{color:#ffd09b}
-.cxCard.slain{border-color:#c69a55}
-.cxCard.locked{background:#090909;border-color:#342f29}
-.cxCard.locked b{color:#6c6457}
-.cxCard.locked small{color:#5f584d}
-.cxZoneNum{width:40px;height:40px;flex:none;display:grid;place-items:center;font:700 19px var(--serif);color:#e8cf9e;border:1px solid #8c6d43;background:radial-gradient(#33271a,#100d0b)}
-.cxCard.locked .cxZoneNum{color:#6c6457!important;border-color:#463c30!important;background:radial-gradient(#1d1915,#0f0d0b)}
+.cxCard.slain{background:linear-gradient(110deg,#2a2113aa,#121110);box-shadow:inset 2px 0 0 #c69a55}
+.cxSlots{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:5px}
+.cxSlots i{font-style:normal;font:600 10.5px var(--gothic);letter-spacing:.04em;color:#575046;background:#0b0a0a99;text-align:center;padding:5px 0;border-radius:2px;white-space:nowrap;overflow:hidden}
+.cxZoneNum{width:34px;height:34px;flex:none;display:grid;place-items:center;font:700 17px var(--serif);color:#e8cf9e;border:1px solid #8c6d43;border-radius:50%;background:radial-gradient(#2b2217,#100d0b)}
+.cxGrid.cxZones{grid-template-columns:repeat(3,1fr)}
 
-/* 영구 제단 */
-.altarIntro{margin:0 0 7px;font-size:13px;line-height:1.6;color:#cbbd9f}
-.altarNote{margin:0 0 8px;font-size:12px;color:#ffd58b;border-left:2px solid #c99a55;padding-left:9px}
-.altarRow{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:7px 10px;margin-bottom:6px;background:#0c0b0a99;border:1px solid #473a29}
-.altarRow.max{border-color:#8a6c3c}
-.altarArt .icon{width:38px;height:38px;display:block;border:1px solid #6b5636;background-color:#0a0908}
-.altarInfo b{font:700 15px var(--serif);color:#f2deb8}
-.altarInfo .pips{display:inline-flex;gap:4px;margin-left:9px;vertical-align:middle}
-.altarInfo .pips i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #8b6e43;background:#1a1612}
-.altarInfo .pips i.on{background:linear-gradient(#ffd88d,#c9913f);box-shadow:0 0 5px #f4b65899}
-.altarInfo p{margin:2px 0 0;font-size:12px;color:#c2b49c}
-.altarInfo small{display:block;margin-top:1px;font-size:11px;color:#9b8e78}
-.altarSide{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:108px}
+/* 영구 제단 — 한 줄 능력치 */
+.altarIntro{margin:0 0 6px;font-size:13px;line-height:1.6;color:#cbbd9f}
+.altarNote{margin:0 0 6px;font-size:12px;color:#ffd58b;border-left:2px solid #c99a55;padding-left:9px}
+.altarRow{display:grid;grid-template-columns:34px 1fr auto;gap:11px;align-items:center;padding:9px 4px;margin:0;background:none;border:0;border-bottom:1px solid #3c3226}
+.altarArt .icon{width:32px;height:32px;display:block;border-radius:50%;background-color:#0b0a09}
+.altarInfo{min-width:0}
+.altarTop{display:flex;align-items:center;gap:8px}
+.altarTop b{font:700 15px var(--serif);color:#f2deb8}
+.altarTop .pips{display:inline-flex;gap:4px;margin-left:2px}
+.altarTop .pips i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #8b6e43;background:#1a1612}
+.altarTop .pips i.on{background:linear-gradient(#ffd88d,#c9913f);box-shadow:0 0 5px #f4b65899}
+.altarStat{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin-top:2px;font-size:12.5px;line-height:1.55;color:#c2b49c}
+.altarStat .now{white-space:nowrap}
+.altarStat .next{white-space:nowrap;color:#9b8e78}
+.altarRow.max .altarStat .now{color:#e8cc93}
+.altarSide{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:102px}
 .altarSide button{min-height:36px;padding:2px 12px;font-size:13px;white-space:nowrap}
 .altarSide button.canBuy{background:linear-gradient(#8a5a21,#3a2511);border-color:#ffd58a;color:#fff3d6;box-shadow:0 0 10px #d99b3f44}
 .altarMax{font:700 13px var(--serif);color:#e8c47a;white-space:nowrap}
@@ -118,43 +128,50 @@
 .compact .metaWindow .metaOre .icon{width:19px;height:19px}
 .compact .metaTabs{gap:14px;margin-bottom:7px}
 .compact .metaTabs button{font-size:15px;min-height:34px}
-.compact .achGroup,.compact .cxGroup{margin:9px 0 4px;font-size:13px}
-.compact .achRow{grid-template-columns:30px 1fr auto;gap:7px;padding:5px 6px;margin-bottom:4px}
-.compact .achSeal{width:29px;height:29px;font-size:14px}
+.compact .achGroup,.compact .cxGroup{margin:9px 0 2px;font-size:13px}
+.compact .achRow{grid-template-columns:28px 1fr auto;gap:7px;padding:6px 3px}
+.compact .achSeal{width:27px;height:27px;font-size:13px}
 .compact .achInfo b{font-size:13.5px}
 .compact .achProg{font-size:10.5px;margin-top:2px}
 .compact .achSide{min-width:86px}
 .compact .achReward{font-size:11px}
 .compact .claimBtn,.compact .claimAll{min-height:32px;font-size:12px;padding:2px 10px}
 .compact .titleChip{min-height:29px;font-size:11.5px;padding:1px 7px}
+.compact .cxFilters button{min-height:30px;padding:1px 8px;font-size:12px}
 .compact .cxCard{padding:4px;gap:5px}
-.compact .cxCard .icon{width:30px;height:30px}
+.compact .cxCard .icon{width:28px;height:28px}
 .compact .cxCard b{font-size:11.5px}
 .compact .cxCard small{font-size:10px}
-.compact .cxZoneNum{width:30px;height:30px;font-size:15px}
-.compact .altarRow{grid-template-columns:32px 1fr auto;gap:7px;padding:5px 6px;margin-bottom:4px}
-.compact .altarArt .icon{width:30px;height:30px}
-.compact .altarInfo b{font-size:13.5px}
-.compact .altarInfo p{font-size:11px}
-.compact .altarInfo small{font-size:10.5px}
-.compact .altarInfo .pips i{width:7px;height:7px}
-.compact .altarSide{min-width:92px}
+.compact .cxZoneNum{width:28px;height:28px;font-size:14px}
+.compact .cxSlots{grid-template-columns:repeat(5,1fr)}
+.compact .cxSlots i{font-size:10px;padding:4px 0}
+.compact .altarRow{grid-template-columns:28px 1fr auto;gap:7px;padding:6px 3px}
+.compact .altarArt .icon{width:27px;height:27px}
+.compact .altarTop b{font-size:13.5px}
+.compact .altarTop .pips i{width:6px;height:6px}
+.compact .altarStat{font-size:11.5px;margin-top:1px}
+.compact .altarSide{min-width:88px}
 .compact .altarSide button{min-height:33px;font-size:12px;padding:2px 9px}
 .compact .metaFoot small{font-size:11px}
 .portrait .metaWindow{width:min(470px,96vw)}
 .portrait .cxGrid{grid-template-columns:repeat(2,1fr)}
 .portrait .cxGrid.cxZones{grid-template-columns:1fr}
+.portrait .cxSlots{grid-template-columns:repeat(4,1fr)}
+.portrait .cxTop{gap:6px}
+.portrait .cxSummary{min-width:100%;flex:1 0 100%}
 .portrait .achSide{min-width:80px}
 @media(max-width:380px){
- .portrait .achRow{grid-template-columns:28px 1fr auto;gap:5px}
- .portrait .achSeal{width:26px;height:26px;font-size:13px}
+ .portrait .achRow{grid-template-columns:26px 1fr auto;gap:5px}
+ .portrait .achSeal{width:25px;height:25px;font-size:12.5px}
  .portrait .achInfo b{font-size:12.5px}
  .portrait .achSide{min-width:74px}
  .portrait .claimBtn{padding:2px 8px}
+ .portrait .altarTop b{font-size:13px}
 }
 @media(max-height:525px) and (orientation:landscape){
  .compact .metaWindow{width:min(720px,95vw);padding:7px 14px}
  .compact .metaTabs button{min-height:30px;padding:1px 2px 5px}
  .compact .metaFoot{display:none}
  .compact #metaToast{top:16%}
+ .compact .cxTop .cxSummary{min-width:120px}
 }
