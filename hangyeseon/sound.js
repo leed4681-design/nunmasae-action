@@ -5,7 +5,7 @@ const sound=(()=>{
  const sfx=['blade','heavy','hit','fire','ignite','whisper','loot','legend','bosscry','dash'];
  const bank=new Map(), pending=new Map(),last={},failures=new Set(),voices=new Set();
  const local=location.protocol==='file:';
- let ctx,master,fx,ambience,current,weather,activeBoss=false,away=document.hidden,pack,stamp=0;
+ let ctx,master,fx,ambience,current,weather,activeBoss=false,away=document.hidden,pack,stamp=0,duck=false;
  function policy(){
   try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch{}
  }
@@ -43,8 +43,8 @@ const sound=(()=>{
  }
  function musicLevel(){
   if(!current)return;
-  const v=opts.music*.008*(modal?.51:1)*(current.name==='boss'?1.13:current.name==='night'?.75:1);
-  gain(current.out.gain,v,.34)
+  const base=opts.music*.008*(modal?.51:1)*(current.name==='boss'?1.13:current.name==='night'?.75:1);
+  gain(current.out.gain,base*(duck?.36:1),duck?.14:.34)
  }
  function mix(){
   if(!ctx)return;
@@ -133,5 +133,7 @@ const sound=(()=>{
   }
  }
  function status(){return {track:current?.name,ambient:weather?.name,state:ctx?.state,ready:bank.size,errors:[...failures]}}
- return {unlock,play,mix,status,background,fight(b){activeBoss=b;mix()}}
+ // v4.2.0 성우 음성(voice.js) — 같은 그래프의 master로 내보내고, 재생 동안 배경 음악만 잠시 낮춘다.
+ function voice(on=true){duck=!!on;musicLevel()}
+ return {unlock,play,mix,status,background,fight(b){activeBoss=b;mix()},voice,voiceBus(){return master||null},context(){return ctx||null}}
 })();

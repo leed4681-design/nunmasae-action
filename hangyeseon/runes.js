@@ -56,6 +56,7 @@ function stoneDrop(p,source){
 function stoneEvent(i,source,state=S){
  const prev=state.stars[i],rank=Math.min(3,prev+1);
  state.stars[i]=rank;state.foundStones++;
+ if(typeof metaRune==='function')metaRune(i);   // 성소 도감에 룬 발견을 바로 기록
  if(prev===3)state.ore+=5;
  else if(!state.newStones.includes(i))state.newStones.push(i);
  const title=prev===3?'별철 +5':prev?'강화 '+starLabel(prev)+' → '+starLabel(rank):'첫 발견 ★1';

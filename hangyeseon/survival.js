@@ -14,10 +14,10 @@ const hazards=[
 function blankTrial(endless=false){
  return {endless,zone:S.zone,cycleAtStart:S.cycle,t:0,min:0,kills:0,boxes:0,hoards:0,guardians:0,level:1,xp:0,
   spells:Array(chants.length).fill(0),passives:Array(blessings.length).fill(0),mods:[0,0,0,0],awake:Array(chants.length).fill(false),
-  arts:Array(arts.length).fill(0),gain:0,reroll:3,cards:null,cool:Array(chants.length).fill(0),orbit:0,
+  arts:Array(arts.length).fill(0),gain:0,reroll:3+metaReroll(),cards:null,cool:Array(chants.length).fill(0),orbit:0,
   next:1.6,surround:16,hazard:22,sequence:0,elite:39,magnet:34,cycle:0,magTime:0,
   bagAtStart:S.bag.length,spawned:0,peaks:0,score:0,gold:0,status:'play',drops:[],loose:[],flames:[],crowd:[],
-  hp:null,mind:100,spent:false,potions:3,spellCount:0};
+  hp:null,mind:100,spent:false,potions:3+metaSeedPotions(),spellCount:0};
 }
 function resumeTrial(id,endless=false,jump=false,reset=false,zone=null){
  expedition=false;R=null;
@@ -54,7 +54,7 @@ function launch(endless){
  S.zone=R.zone;S.cycle=R.cycleAtStart;
  S.step=0;S.ground=R.drops;S.fires=R.flames;S.spent=R.spent;
  S.hp=R.hp??Number.MAX_SAFE_INTEGER;S.potions=R.potions;S.mind=R.mind;
- S.flint=Math.max(S.flint,R.t===0?3:0);
+ S.flint=Math.max(S.flint,R.t===0?3+metaSeedFlint():0);
  S.done=false;
  initWorld();
 }
@@ -308,6 +308,7 @@ function fieldSlow(e){
  return P.lit&&!e.boss&&dist(e,P)<178?.80:1
 }
 function tickTrial(dt){
+ metaTickTrial(dt);
  G.storm=Math.max(0,G.storm-dt);G.thrill=Math.max(0,G.thrill-dt);
  G.pickSound-=dt;
  if(!G.chest.opened&&dist(P,G.chest)<96)openChest();
@@ -342,7 +343,7 @@ function vacuum(){
 }
 function gainSoul(o){
  switch(o.type){
- case 'xp':R.xp+=o.value*(hasSeal(7)?1.15:1);R.gain+=o.value;
+ case 'xp':R.xp+=o.value*(hasSeal(7)?1.15:1)*(1+metaXpBonus()/100);R.gain+=o.value;
   if(G.pickSound<=0){sound.play('take');G.pickSound=R.magTime?.14:.24}break;
  case 'ore':S.ore+=o.value;R.gold+=o.value;pop(P,'별철 +'+o.value,'#ffc677',false,107);break;
  case 'heal':heal(A.hp*.30,true);S.potions=Math.min(3,S.potions+1);sound.play('drink');break;
@@ -355,7 +356,7 @@ function gainSoul(o){
 }
 function collect(dt){
  R.magTime=Math.max(0,R.magTime-dt);
- const reach=137+R.passives[1]*62+(P.lit?24:0);
+ const reach=137+R.passives[1]*62+(P.lit?24:0)+metaMagnet();
  for(let o of G.souls){
   o.t+=dt;if(o.t<.31)continue;
   let xp=o.type==='xp',d=dist(P,o);
@@ -408,7 +409,7 @@ function harvest(e){
  if(e.boss){if(typeof storyOnBoss==='function')storyOnBoss(e)}
  else if(typeof storyBump==='function')storyBump('kill',1);
  if(e.boss){
-  R.guardians++;S.bosses++;if(R.event&&!R.endless)R.event=null;S.cinders4+=R.endless?2:1;G.danger=[];G.shots=[];G.fields=[];G.storm=0;
+  R.guardians++;S.bosses++;metaBoss(S.zone);if(R.event&&!R.endless)R.event=null;S.cinders4+=R.endless?2:1;G.danger=[];G.shots=[];G.fields=[];G.storm=0;
   sound.fight(false);fountain(e);impact(11);P.inv=2.2;heal(A.hp*.55,true);
   if(R.endless){
    G.boss=null;R.cycle++;R.affixes=sorted4(seals.map((_,i)=>i)).slice(0,3);R.elite=R.t+22;R.hazard=R.t+14;R.surround=R.t+18;
@@ -425,7 +426,7 @@ function harvest(e){
  }
  if(e.elite){
   S.elites++;
-  if(e.hoard){R.hoards++;if(typeof storyBump==='function'){storyBump('hoard',1);if(e.variant===1)storyBump('goblin',1)}fountain(e)}
+  if(e.hoard){R.hoards++;metaHoard();if(typeof storyBump==='function'){storyBump('hoard',1);if(e.variant===1)storyBump('goblin',1)}fountain(e)}
   else{
    if(e.mutant==='분열')for(let i=0;i<5;i++){
     const o=enemy(1,bound(pos(e,i*TAU/5,92)));o.size*=.83;o.speed*=1.35

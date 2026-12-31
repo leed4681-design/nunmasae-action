@@ -107,7 +107,7 @@ function chooseCard(j){
  if(id[0]==='p')R.passives[i]++;
  if(id[0]==='m'){R.mods[i]++;P.cd[i]=0}
  if(id[0]==='a'){R.arts[i]=1;P.cd[isDashArt(i)?4:3]=0}
- if(id==='b0'){P.hp=A.hp;S.potions=3}
+ if(id==='b0'){P.hp=A.hp;S.potions=3+metaSeedPotions()}
  if(id==='b1'){S.ore+=15;R.gold+=15}
  if(id==='b2'){S.mind=100;P.cd.fill(0);R.cool.fill(0)}
  recalc();evolveAll();P.inv=Math.max(P.inv,.76);

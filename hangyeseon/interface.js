@@ -13,12 +13,12 @@ function button(act,t,cls=''){return '<button type="button" class="'+cls+'" data
 function closeButton(act='close'){return '<button type="button" aria-label="닫기" class="close" data-do="'+act+'">×</button>'}
 function say(t,color='#ffdea4'){let n=$('note');n.textContent=t;n.style.color=color;n.classList.add('show');clearTimeout(msgTimer);msgTimer=setTimeout(()=>n.classList.remove('show'),2180)}
 function title(){
- $('note').classList.remove('show');release();mode='title';G=P=S=R=null;expedition=false;document.body.classList.remove('survival');modal='';panel.hidden=hud.hidden=true;screenUI.hidden=false;screenUI.className='title';sound.fight(false);
+ $('note').classList.remove('show');release();if(typeof voiceStop==='function')voiceStop();mode='title';G=P=S=R=null;expedition=false;document.body.classList.remove('survival');modal='';panel.hidden=hud.hidden=true;screenUI.hidden=false;screenUI.className='title';sound.fight(false);
  screenUI.innerHTML='<div class="titleMain"><div class="logo" aria-label="한계선"></div><div class="tagline"><span></span>심장이 내리는 밤<span></span></div>'+
  '<div class="titleActions">'+button('heroes','<i>◆</i> 심연 서바이벌 <i>◆</i>','primary journey')+
  button('storyMap','던전 지도<em>여섯 구역</em>','titleMap')+
  '<div class="titleSub">'+button('expedition','원정 모드','bare')+'<em></em>'+button('catalog4','밤의 도감','bare')+'<em></em>'+button('records','기록','bare')+'<em></em>'+button('config','환경 설정','bare')+'</div></div></div>'+
- '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.1.0</div>'
+ '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.2.0</div>'
 }
 function selectHero(i=choice){
  if(mode==='play'){release();S=P=G=R=null;document.body.classList.remove('survival')}
@@ -51,7 +51,8 @@ function config(){
  show('config',head('환경 설정',mode==='play'?'pause':'close')+
  '<div class="settings">'+[['music','배경 음악'],['sound','효과음 · 환경음']].map(([id,t])=>'<label>'+t+'<input type="range" min="0" max="100" data-opt="'+id+'" value="'+opts[id]+'"><span id="'+id+'Num">'+opts[id]+'</span></label>').join('')+
  [['floating','조이스틱 위치'],['quickStick','짧은 조이스틱'],['oneHand','한 손 보조'],['alt','키보드 조작'],['shake','화면 흔들림'],['low','절전 효과'],['relax','정신력 긴장 완화']].map(([id,t])=>'<div>'+t+button('opt-'+id,id==='floating'?(opts.floating?'플로팅':'고정'):id==='alt'?(opts.alt?'클릭 이동 ＋ QWER':'WASD ＋ 1~4'):opts[id]?'켜짐':'꺼짐','slim')+'</div>').join('')+
- '<p class="muted">모바일 서바이벌에서 짧은 조이스틱은 22픽셀만 밀어도 전속력으로 달립니다. 한 손 보조는 위급할 때 물약과 점화, 난전에서 궁극기를 자동으로 씁니다. 긴장 완화는 정신력 소모를 68% 낮춥니다.</p></div>'+button('full','전체 화면 전환','wide'),'middle')
+ '<div>성우 음성'+button('voiceToggle',typeof voiceLabel==='function'?voiceLabel():'꺼짐','slim')+'</div>'+
+ '<p class="muted">모바일 서바이벌에서 짧은 조이스틱은 22픽셀만 밀어도 전속력으로 달립니다. 한 손 보조는 위급할 때 물약과 점화, 난전에서 궁극기를 자동으로 씁니다. 긴장 완화는 정신력 소모를 68% 낮춥니다. 성우 음성은 선민 프롤로그·수문장 등장·엔딩에서 나옵니다.</p></div>'+button('full','전체 화면 전환','wide'),'middle')
 }
 function pause(){
  if(R)return trialPause();
@@ -91,7 +92,7 @@ function nextZone(){
  }
  S.ground=[];
  if(S.zone===5){S.done=true;save();ending();return}
- S.zone++;S.fires=[];S.spent=false;S.mind=100;S.flint=Math.max(S.flint,2);if(S.zone===3)S.legacyPass=false;S.step=0;S.potions=3;S.hp=A.hp;loadZone()
+ S.zone++;S.fires=[];S.spent=false;S.mind=100;S.flint=Math.max(S.flint,2+metaSeedFlint());if(S.zone===3)S.legacyPass=false;S.step=0;S.potions=3+metaSeedPotions();S.hp=A.hp;loadZone()
 }
 function ending(){
  show('end','<div class="epilogue"><h3>제2막　·　'+difficulty(S)+'　완료</h3><h1>비가 멎은 자리</h1>'+line+
@@ -99,7 +100,7 @@ function ending(){
  '<p>장비와 특성, 룬 단계를 가지고 더 강한 적과 맞섭니다.</p>'+
  '<div class="choices">'+button('nightmare',tier(S.cycle+1)+' 도전　›','primary')+button('home','첫 화면')+'</div></div>','middle summary')
 }
-function nightmare(){S.cycle++;S.mind=100;S.fires=[];S.flint=Math.max(S.flint,3);S.spent=false;S.zone=S.step=0;S.seconds=0;S.opened=[];S.eliteStones=[];S.ground=[];S.done=false;S.potions=3;S.hp=A.hp;loadZone()}
+function nightmare(){S.cycle++;S.mind=100;S.fires=[];S.flint=Math.max(S.flint,3+metaSeedFlint());S.spent=false;S.zone=S.step=0;S.seconds=0;S.opened=[];S.eliteStones=[];S.ground=[];S.done=false;S.potions=3+metaSeedPotions();S.hp=A.hp;loadZone()}
 function perkPanel(){
  if(!S.pending)return;
  if(S.choices)perkChoices=S.choices;
@@ -235,7 +236,7 @@ function updateHUD(){
  if(typeof storyTickHUD==='function')storyTickHUD()
 }
 function action(a){
- sound.unlock();if(metaAction(a))return;if(typeof storyAction==='function'&&storyAction(a))return;sound.play('ui');if(action4(a)||trialAction(a)||campAction(a))return;
+ sound.unlock();if(metaAction(a))return;if(typeof storyAction==='function'&&storyAction(a))return;sound.play('ui');if(typeof voiceAction==='function'&&voiceAction(a))return;if(action4(a)||trialAction(a)||campAction(a))return;
  if(/^hero\d/.test(a)){bookMove=-1;return selectHero(+a.slice(4))}
  if(/^open\d/.test(a)){if(S)save();sound.fight(false);bookMove=-1;return selectHero(+a.slice(4))}
  if(/^info\d/.test(a)){let n=+a.slice(4);bookMove=n===bookMove?-1:n;return selectHero()}

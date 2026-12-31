@@ -220,6 +220,7 @@ function storyBossEnter(z){
  if(!storyState||storyState.boss[z]||!STORY_BOSS[z])return;
  storyState.boss[z]=1;storySave();
  storyRibbon(zones[z].boss+' · '+zones[z].title,[STORY_BOSS[z].enter],3300);
+ if(typeof voicePlay==='function')voicePlay('boss',+z)
 }
 function storyBossRage(z){
  if(!storyState||storyState.rage[z]||!STORY_BOSS[z])return;
@@ -265,6 +266,7 @@ function storyEndingGate(){
 }
 function storyShowEnding(){
  const e=STORY_ENDING;
+ if(typeof voicePlay==='function')voicePlay('ending');
  const html='<div class="sceneKicker">'+e.kicker+'</div><h1>'+e.title+'</h1><div class="sceneRule"><i>◆</i></div>'+
   '<div class="endingBeats">'+e.beats.map(p=>'<p>'+p+'</p>').join('')+'</div>'+
   '<p class="endingFoot">'+e.foot+'</p>'+
@@ -272,6 +274,7 @@ function storyShowEnding(){
  show('storyEnd',html,'storySceneWindow endingWindow');
 }
 function storyEndClose(){
+ if(typeof voiceStop==='function')voiceStop();
  if(storyEndReplay){storyEndReplay=false;openStoryMap(2);return}
  storyHide();
  if(typeof R!=='undefined'&&R&&R.status==='won'&&!R.endless&&S&&S.zone===5&&typeof trialWin==='function')trialWin();
@@ -333,6 +336,7 @@ function storyPumpRibbon(){
 function storyPrologueOpen(race,replay=false){
  if(!STORY_PROLOGUE[race])return;
  storyPrologueRace=race;storyPrologueBeat=0;storyPrologueReplay=!!replay;
+ if(typeof voicePlay==='function')voicePlay('hero',+race);
  storyPrologueDraw();
 }
 function storyPrologueDraw(){
@@ -344,7 +348,10 @@ function storyPrologueDraw(){
   '<div class="sceneBeat"><p>'+b[0]+'</p>'+(b[1]?'<p>'+b[1]+'</p>':'')+'</div>'+
   '<div class="sceneDots">'+dots+'</div>'+
   '<footer class="sceneFoot">'+
-   '<button type="button" class="bare sceneSkip" data-do="storySkip">건너뛰기</button>'+
+   '<div class="sceneLeft">'+
+    '<button type="button" class="bare sceneVoice" data-do="voiceToggle">'+(typeof voiceLabel==='function'?voiceLabel():'성우')+'</button>'+
+    '<button type="button" class="bare sceneSkip" data-do="storySkip">건너뛰기</button>'+
+   '</div>'+
    '<span class="sceneCount">'+(storyPrologueBeat+1)+' / '+p.beats.length+'</span>'+
    '<button type="button" class="primary sceneNext" data-do="storyNextBeat">'+(last?'길을 떠난다':'다음')+'</button>'+
   '</footer>';
@@ -358,6 +365,7 @@ function storyPrologueNext(){
 }
 function storyPrologueFinish(skipped){
  const r=storyPrologueRace,rep=storyPrologueReplay;
+ if(typeof voiceStop==='function')voiceStop();
  if(r!=null){storyState.prologue[r]=1;storySave()}
  storyPrologueRace=null;storyPrologueReplay=false;
  if(rep){openStoryMap(2);return}
@@ -406,6 +414,7 @@ function openStoryMap(tab=0){
 }
 function storyHide(){
  $('note').classList.remove('show');
+ if(typeof voiceStop==='function')voiceStop();
  panel.hidden=true;panel.innerHTML='';modal='';
  if(typeof sound!=='undefined'&&sound.mix)sound.mix();
  if(typeof release==='function')release();

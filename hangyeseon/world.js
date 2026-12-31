@@ -54,7 +54,7 @@ function newRun(id){
  return {id,lv:1,xp:0,zone:0,step:0,cycle:0,bag:[],gear:[null,null,null,null],ore:19,perks:[],pending:0,
   kills:0,elites:0,bosses:0,legends:0,deaths:0,opened:[],seconds:0,best:0,wins:0,serial:0,done:false,hp:heroes[id].hp,potions:3};
 }
-function save(){if(S&&P){S.fires=G.lights.slice(1).map(l=>({t:l.t,rank:l.rank}));S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;if(R)checkpoint();scanBook4();write(slotKey(S.id),S)}}
+function save(){if(S&&P){S.fires=G.lights.slice(1).map(l=>({t:l.t,rank:l.rank}));S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;if(R)checkpoint();scanBook4();write(slotKey(S.id),S);if(typeof metaSyncOnSave==='function')metaSyncOnSave()}}
 function difficulty(s){return tier(s.cycle)}
 function need(){return 96+S.lv*45}
 function values(){
@@ -64,6 +64,7 @@ function values(){
  for(const t of S.perks)t===6?a[H.element]+=50:add(talents[t][2]);
  for(const it of S.gear)if(it)add(it.stats);
  if(R)trialStats(a);stats4(a);
+ if(typeof metaApply==='function')metaApply(a);   // 영구 제단: 생명력 · 공격력 · 속도 · 치명타
  a.cdr=Math.min(55,a.cdr);a.armor=Math.min(55,a.armor);a.leech=Math.min(18,a.leech);a.haste=Math.min(95,a.haste);a.crit=Math.min(85,a.crit);
  return a;
 }
@@ -80,7 +81,7 @@ function rollStats(i){
  return stats;
 }
 function item(minGrade=0,slot=Math.floor(rand(0,4)),forceGrade=null){
- const v=Math.random()+Math.min(.09,S.cycle*.025),grade=forceGrade??Math.max(minGrade,v>.973?3:v>.82?2:v>.49?1:0);
+ const v=Math.random()+Math.min(.09,S.cycle*.025)+(typeof metaLuck==='function'?metaLuck():0),grade=forceGrade??Math.max(minGrade,v>.973?3:v>.82?2:v>.49?1:0);
  const relic=grade===3?slot+4*Math.floor(Math.random()*(relics.length/4)):-1;
  const base=[H.weapon,'찰갑','가락지','목걸이'][slot];
  const name=grade===3?(relics[relic][0]||H.epic):pick([['떠돌이의','정찰병의','수호의'],['서리 맺힌','비에 젖은','청동의'],['달을 삼킨','망각의','불멸의']][grade])+' '+base;

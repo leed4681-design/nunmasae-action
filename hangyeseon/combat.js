@@ -60,7 +60,7 @@ function initWorld(retry=false){
  P={...where,hp:retry?A.hp:clamp(S.hp,1,A.hp),a:-.8,r:20,cd:[0,0,0,0,0,0],cool:[0,0,0,0,0,0],
   lock:null,goal:null,walk:0,running:false,inv:1.4,swing:0,wind:0,swingTotal:0,atk:0,chain:0,dash:0,guard:0,hide:0,wet:false,
   hurt:0,spell:0,lastHit:10,attackHold:0,hitType:0};
- if(retry){S.potions=3;S.mind=100;S.flint=Math.max(S.flint,1)}
+ if(retry){S.potions=3+metaSeedPotions();S.mind=100;S.flint=Math.max(S.flint,1+metaSeedFlint())}
  release();scenery();setupNight();ready4();if(R)deployTrial();initMotion();mode='play';modal='';sound.fight(!!G.boss);buildHUD();camera(1,true);save();if(R){afterDeploy();if(typeof storyOnDeploy==='function')storyOnDeploy();return}
  if(typeof storyOnDeploy==='function')storyOnDeploy();
  if(S.step===4)G.cleared=true;
@@ -92,7 +92,7 @@ function encounter(){
  G.active=true;G.wave=1;G.intro=0;if(P.goal?.what==='seek')P.goal=null;
  if(S.step===3){
   G.boss=enemy(3,{...spot()},false,true);sound.fight(true);sound.play('boss');impact(6);
-  effect(spot(),7,468,1.12,0,true);G.callout=Z.title;G.callT=2
+  effect(spot(),7,468,1.12,0,true);G.callout=Z.title;G.callT=2;if(typeof voicePlay==='function')voicePlay('boss',S.zone)
  }else spawnPack()
 }
 function dropItem(p,min=0,slot){
@@ -101,7 +101,7 @@ function dropItem(p,min=0,slot){
  for(let j=0;j<8&&G.drops.some(d=>dist(d,pos0)<72);j++)pos0=bound(pos(p,j*2.4,75+j*11));
  G.drops.push({...pos0,it,t:0});sound.play(it.grade===3?'legend':'loot',it.grade);
  spark(pos0,colors[it.grade],it.grade===3?35:9,85);
- if(it.grade===3){S.legends++;say('전설 발견   ·   '+it.name,colors[3])}
+ if(it.grade===3){S.legends++;if(typeof metaLegend==='function')metaLegend(it);say('전설 발견   ·   '+it.name,colors[3])}
 }
 function pickup(d,quiet=false){
  if(!d||!G.drops.includes(d))return false;
@@ -143,7 +143,7 @@ function heal(n,show=false){
  if(show&&a>=1)pop(P,'+'+Math.round(a),'#a6f4ae',true,110)
 }
 function earn(n){
- S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lv++;S.pending++;recalc();heal(A.hp);sound.play('level');effect(P,7,342,.9,0,true);pop(P,'레벨 '+S.lv,'#ffe49b',true,145)}
+ S.xp+=n*(1+metaXpBonus()/100);while(S.xp>=need()){S.xp-=need();S.lv++;S.pending++;recalc();heal(A.hp);sound.play('level');effect(P,7,342,.9,0,true);pop(P,'레벨 '+S.lv,'#ffe49b',true,145)}
 }
 function corpse(e){
  G.corpses.push({...e,t:e.boss?2.4:1.1});spark(e,e.boss?'#ffb45a':'#dd6341',e.boss?48:10);
@@ -153,11 +153,11 @@ function fallen(e){
  if(R)return harvest(e);
  e.dead=true;corpse(e);G.combo++;G.comboT=3.4;S.kills++;sunKill(e);kill4(e);
  if(e.boss){
-  S.bosses++;G.danger=[];G.shots=[];G.fields=[];G.flash=.45;impact(12);sound.fight(false);
+  S.bosses++;metaBoss(S.zone);G.danger=[];G.shots=[];G.fields=[];G.flash=.45;impact(12);sound.fight(false);
   for(const m of G.enemies)if(!m.dead){m.dead=true;corpse(m)}
   dropItem(e,3);dropItem(e,2);stoneDrop(e,1);S.ore+=12;S.step=4;G.cleared=true;G.active=false;
   if(S.zone===5){S.wins++;S.totalRuns++;S.best=S.best?Math.min(S.best,S.seconds):S.seconds}
-  G.callout=Z.boss+' 처치';G.callT=3;heal(A.hp);S.potions=3;
+  G.callout=Z.boss+' 처치';G.callT=3;heal(A.hp);S.potions=3+metaSeedPotions();
   later(.63,()=>sound.play('level'));
  }else{
   if(e.elite){if(!S.eliteStones.includes(S.zone)){stoneDrop(e,0);S.eliteStones.push(S.zone)}S.elites++;S.ore+=5;dropItem(e,2);S.potions=Math.min(3,S.potions+1)}
@@ -218,7 +218,7 @@ function area(p,r,m,o={},a=null,arc=Math.PI){
 function reduceCD(t){for(let j=0;j<4;j++)P.cd[j]=Math.max(0,P.cd[j]-t)}
 function hurt(amount){
  if(P.inv>0||P.hide>0||P.hp<=0||G.cleared)return;
- let v=Math.round(amount*(wornPower(21)&&P.hp<A.hp*.45?.60:1)*(wornPower(25)&&!P.lit?.8:1)*(R?wardFactor():1)*rampage()*(P.guard>0?.5:1)*(1-A.armor/100)*(P.lit?(wornPower(5)?.69:.88):1));
+ let v=Math.round(amount*(wornPower(21)&&P.hp<A.hp*.45?.60:1)*(wornPower(25)&&!P.lit?.8:1)*(R?wardFactor():1)*rampage()*(P.guard>0?.5:1)*(1-A.armor/100)*(1-metaGuard())*(P.lit?(wornPower(5)?.69:.88):1));
  if(P.hp<=v&&wornPower(13)&&!S.spent){
   S.spent=true;P.hp=A.hp*.5;S.mind=Math.max(S.mind,50);P.inv=2;effect(P,3,324);say('불사조의 깃갑 · 다시 타오른 생명');sound.play('ignite');save();return
  }
@@ -274,7 +274,7 @@ function tapSkill(k,auto=false){
  if(k===5){
   if(P.cd[5]>0)return;
   if(!S.potions||P.hp>=A.hp)return say(!S.potions&&R?'적 110마리마다 물약 충전':!S.potions?'적 12마리를 처치하면 물약 충전':'생명력이 가득 찼습니다.');
-  S.potions--;heal(A.hp*.5,true);if(wornPower(30)){P.inv=Math.max(P.inv,3);P.cd[3]=Math.max(0,P.cd[3]-8)}sound.play('drink');P.cd[5]=P.cool[5]=3.5;spark(P,'#98ff93',22);if(hasLeg(3))reduceCD(4);save();return
+  S.potions--;heal(A.hp*(.5+metaPotionBonus()),true);if(wornPower(30)){P.inv=Math.max(P.inv,3);P.cd[3]=Math.max(0,P.cd[3]-8)}sound.play('drink');P.cd[5]=P.cool[5]=3.5;spark(P,'#98ff93',22);if(hasLeg(3))reduceCD(4);save();return
  }
  if(k===4){
   if(P.cd[4]>0)return;
@@ -515,7 +515,7 @@ function tick(dt){
  for(const n of G.nums)n.h+=dt*50;
  for(const d of G.drops)d.t+=dt;
  for(const key of ['dust','nums','corpses','fx','ghosts','fields'])G[key]=G[key].filter(e=>(e.t-=dt)>0);
- if(P.hp<=0&&!G.cleared){S.deaths++;P.hp=A.hp;S.potions=3;defeat();return}
+ if(P.hp<=0&&!G.cleared){S.deaths++;P.hp=A.hp;S.potions=3+metaSeedPotions();defeat();return}
  if(R){endTick(dt);return}
  if(!G.stageDelay&&!G.cleared){
   if(!G.active&&P.goal?.what!=='trader'&&!(S.step===0&&dist(P,G.lights[0])<210)&&dist(P,spot())<(S.step===3?307:339))encounter();
@@ -523,7 +523,7 @@ function tick(dt){
    if(G.wave===1){G.wave=2;spawnPack()}
    else {
     S.step++;G.wave=0;G.active=false;G.stageDelay=1;G.shots=[];G.danger=[];heal(A.hp*.19,true);
-    if(S.step===3)S.potions=3;
+    if(S.step===3)S.potions=3+metaSeedPotions();
     save();say(S.step===3?'봉인 해제   ·   수문장이 깨어납니다':'무리 격파   ·   다음 봉인으로 이동')
    }
   }

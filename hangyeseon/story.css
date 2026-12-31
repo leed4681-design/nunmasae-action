@@ -186,6 +186,8 @@
 .sceneDots i.on{background:linear-gradient(#ffd88d,#c9913f);box-shadow:0 0 6px #f4b65899}
 .sceneDots i.past{background:#6b5636}
 .sceneFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #3c3226;padding-top:14px;margin-top:4px}
+.sceneLeft{display:flex;align-items:center;gap:12px}
+.sceneVoice{font-size:12px;color:#9f9179;letter-spacing:.04em;min-height:32px}
 .sceneSkip{font-size:13px;color:#a99c86}
 .sceneCount{font:600 12px Georgia,serif;color:#9f9179}
 .sceneNext{min-height:44px;padding:0 22px;font-size:16px;letter-spacing:.08em}
