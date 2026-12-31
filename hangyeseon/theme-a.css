@@ -1047,3 +1047,135 @@ body:not(.compact) #hud #hint{font-size:12px;padding:4px 12px}
 #panel .window .cxBondArt.dim img{filter:grayscale(.85) brightness(.55) contrast(.92);opacity:.8}
 #panel .window .cxCutBody .sceneKicker{letter-spacing:.2em}
 #panel .window .cxEndBody .sceneKicker{letter-spacing:.24em}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEME A · v4.4.0 — 메탈슬러그식 4인 선택 화면 (4개의 세로 패널)
+   비선택 선민은 먹빛 흑백 실루엣, 선택한 선민만 원색 + 주홍 인장으로 앞으로.
+   무광 · 괘선 1px · 각진 모서리 · 주홍(#b23a2c)은 선택된 한 곳에만.
+   ══════════════════════════════════════════════════════════════════════ */
+#screen.choose{background:rgba(9,8,7,.9)}
+#screen.choose .chooseInside{width:min(1080px,94%);height:min(960px,95%);gap:clamp(7px,1.3vh,14px)}
+#screen.choose .cards{display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:clamp(5px,.85vw,14px);flex:1 1 auto;min-height:0;max-width:none;padding:9px 2px 3px}
+#screen.choose .heroCard.msCard{
+ flex:1 1 0;width:auto;min-width:0;height:auto;padding:0;position:relative;overflow:hidden;border-radius:0;background:#0c0b0a;
+ border:1px solid rgba(232,226,212,.14);box-shadow:none;
+ filter:grayscale(1) brightness(.56) contrast(1.04);transform:translateY(0) scale(.978);transform-origin:50% 100%;
+ transition:transform .26s cubic-bezier(.16,.9,.22,1),filter .26s cubic-bezier(.16,.9,.22,1),border-color .2s;
+}
+#screen.choose .heroCard.msCard .msFace{
+ position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;display:block;
+ background-color:#141311;background-size:cover;background-repeat:no-repeat;background-position:50% 14%;
+ filter:contrast(1.04) brightness(.84);transition:transform .34s cubic-bezier(.16,.9,.22,1),filter .26s;pointer-events:none;transform-origin:50% 24%
+}
+#screen.choose .heroCard.msCard[data-do="hero0"] .msFace{background-image:url(assets/art/hero-select-0.webp);background-position:46% 12%}
+#screen.choose .heroCard.msCard[data-do="hero1"] .msFace{background-image:url(assets/art/hero-select-1.webp);background-position:54% 12%}
+#screen.choose .heroCard.msCard[data-do="hero2"] .msFace{background-image:url(assets/art/hero-select-2.webp);background-position:50% 14%}
+#screen.choose .heroCard.msCard[data-do="hero3"] .msFace{background-image:url(assets/art/hero-select-3.webp);background-position:48% 12%}
+#screen.choose .heroCard.msCard .msVeil{position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(16,15,14,.14)}
+#screen.choose .heroCard.msCard .cardShade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(10,9,8,.97),rgba(10,9,8,.62) 26%,rgba(10,9,8,.08) 62%)}
+#screen.choose .heroCard.msCard .msMark{position:absolute;top:9px;left:9px;z-index:5;width:27px;height:27px;display:grid;place-items:center;font:400 15px/1 var(--serif);font-style:normal;color:#8f887b;background:rgba(12,11,10,.78);border:1px solid rgba(232,226,212,.2);pointer-events:none}
+#screen.choose .heroCard.msCard .cardTxt{left:4px;right:4px;bottom:5%;z-index:5;color:#8f887b;font-family:var(--serif);font-weight:400;letter-spacing:.08em;text-shadow:0 1px 4px rgba(0,0,0,.92);pointer-events:none}
+#screen.choose .heroCard.msCard .cardTxt span{display:block;font:400 11px/1.25 var(--gothic);letter-spacing:.02em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen.choose .heroCard.msCard .cardTxt b{display:block;font:400 clamp(18px,2.2vw,27px)/1.25 var(--serif);letter-spacing:.16em;color:#b1a999}
+#screen.choose .heroCard.msCard .msWeapon{position:absolute;left:0;right:0;bottom:calc(5% + 62px);z-index:5;text-align:center;font:400 13px/1 var(--serif);letter-spacing:.2em;color:var(--ta-bone);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .24s;pointer-events:none;text-shadow:0 1px 4px #000}
+#screen.choose .heroCard.msCard small{position:absolute;top:9px;right:9px;left:auto;z-index:6;padding:2px 7px;background:rgba(12,11,10,.82);border:1px solid rgba(232,226,212,.18);color:#c4bcaa;font:400 11px/1.4 var(--gothic);letter-spacing:.06em;pointer-events:none}
+#screen.choose .heroCard.msCard .msStamp{position:absolute;top:38px;right:9px;z-index:7;padding:4px 3px;background:var(--ta-red);color:#f4eee2;font:400 11px/1.12 var(--serif);font-style:normal;letter-spacing:0;transform:rotate(3deg);pointer-events:none;animation:msStampIn .32s cubic-bezier(.2,1.3,.35,1) both}
+@keyframes msStampIn{0%{opacity:0;transform:rotate(3deg) scale(2.1)}62%{opacity:1;transform:rotate(3deg) scale(.93)}100%{opacity:1;transform:rotate(3deg) scale(1)}}
+/* 선택된 선민 — 원색으로 튀어나오며 주홍 인장 틀 */
+#screen.choose .heroCard.msCard.chosen,#screen.choose .heroCard.msCard.chosen:hover{
+ z-index:3;border:2px solid var(--ta-red);border-radius:0;
+ box-shadow:0 0 0 1px rgba(178,58,44,.5),0 0 0 5px rgba(178,58,44,.14),0 14px 26px rgba(0,0,0,.6);
+ filter:none;transform:translateY(-9px) scale(1.032);animation:msSnap .24s cubic-bezier(.16,.9,.22,1) both
+}
+@keyframes msSnap{0%{transform:translateY(-2px) scale(.99)}100%{transform:translateY(-9px) scale(1.032)}}
+#screen.choose .heroCard.msCard.chosen .msFace{filter:contrast(1.03) saturate(1.06);transform:scale(1.04);animation:msFaceIn .34s cubic-bezier(.16,.9,.22,1) both}
+@keyframes msFaceIn{0%{filter:brightness(1.65) contrast(.9);transform:scale(1.1)}100%{filter:contrast(1.03) saturate(1.06);transform:scale(1.04)}}
+#screen.choose .heroCard.msCard.chosen .msVeil{background:rgba(16,15,14,0)}
+#screen.choose .heroCard.msCard.chosen .cardShade{background:linear-gradient(0deg,rgba(10,9,8,.96),rgba(10,9,8,.28) 30%,rgba(10,9,8,0) 60%)}
+#screen.choose .heroCard.msCard.chosen .msMark{background:var(--ta-red);border-color:var(--ta-red);color:#f4eee2}
+#screen.choose .heroCard.msCard.chosen .cardTxt{color:#d6cebd}
+#screen.choose .heroCard.msCard.chosen .cardTxt b{color:#f3ede1;font-size:clamp(21px,2.7vw,34px)}
+#screen.choose .heroCard.msCard.chosen .msWeapon{opacity:1;transform:none}
+#screen.choose .heroCard.msCard.chosen:after{content:"";position:absolute;inset:5px;z-index:4;border:1px solid rgba(232,226,212,.26);pointer-events:none}
+@media(hover:hover){
+ #screen.choose .heroCard.msCard:not(.chosen):hover{filter:grayscale(.8) brightness(.54) contrast(1.06);transform:translateY(-3px) scale(.992);border-color:rgba(232,226,212,.3)}
+}
+/* 선택한 선민의 무기·역할 능력치·기술 */
+#screen.choose .desc.msDesc{display:flex;justify-content:space-between;align-items:stretch;gap:clamp(8px,1.5vw,24px);padding:0 1%}
+#screen.choose .msIntro{flex:1 1 auto;min-width:0}
+#screen.choose .msIntro h2{margin:0 0 3px}
+#screen.choose .msArms{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:0 0 3px}
+#screen.choose .msArms b{font:400 clamp(17px,1.9vw,23px)/1.15 var(--serif);letter-spacing:.14em;color:var(--ta-bone);padding-left:10px;border-left:3px solid var(--ta-red)}
+#screen.choose .msArms i{font:400 13px/1.2 var(--gothic);font-style:normal;letter-spacing:.08em;color:#cbc3b2}
+#screen.choose .msArms em{font:400 12px/1.2 var(--serif);font-style:normal;letter-spacing:.08em;color:var(--ta-ash)}
+#screen.choose .msIntro .lore{font-size:13.5px;line-height:1.55;margin:0}
+#screen.choose .msSide{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:8px}
+#screen.choose .msStats{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px}
+#screen.choose .msStat{display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:7px;min-width:70px}
+#screen.choose .msStat span{font:400 11px/1 var(--gothic);letter-spacing:.12em;color:var(--ta-ash)}
+#screen.choose .msStat b{font:400 16px/1 Georgia,serif;color:var(--ta-bone);text-align:right;letter-spacing:.02em}
+#screen.choose .msStat i{grid-column:1/-1;display:block;height:3px;margin-top:4px;background:rgba(232,226,212,.13);position:relative}
+#screen.choose .msStat u{position:absolute;left:0;top:0;bottom:0;background:#b8b0a0}
+#screen.choose .msSide .moveRow{gap:9px}
+/* 모바일 세로 — 4개의 세로 패널을 한 줄로, 도시에·능력치·기술은 아래에 촘촘히 */
+.portrait #screen.choose .chooseInside{width:95%;height:96%;gap:6px}
+.portrait #screen.choose .cards{gap:4px;padding:6px 1px 2px}
+.portrait #screen.choose .heroCard.msCard.chosen{transform:translateY(-5px) scale(1.03);box-shadow:0 0 0 1px rgba(178,58,44,.42),0 8px 16px rgba(0,0,0,.55);animation:none}
+.portrait #screen.choose .heroCard.msCard.chosen .msFace{animation:none}
+.portrait #screen.choose .heroCard.msCard.chosen:after{inset:3px}
+.portrait #screen.choose .msCard .msMark{top:5px;left:5px;width:22px;height:22px;font-size:12px}
+.portrait #screen.choose .msCard small{top:5px;right:5px;padding:1px 5px;font-size:10px}
+.portrait #screen.choose .msCard .msStamp{top:30px;right:5px;font-size:10px;padding:3px 2px}
+.portrait #screen.choose .msCard .cardTxt{left:2px;right:2px;bottom:4.5%}
+.portrait #screen.choose .msCard .cardTxt span{display:none}
+.portrait #screen.choose .msCard .cardTxt b{font-size:16px;letter-spacing:.06em}
+.portrait #screen.choose .msCard.chosen .cardTxt b{font-size:20px}
+.portrait #screen.choose .msCard .msWeapon{bottom:calc(4.5% + 27px);font-size:11px;letter-spacing:.06em}
+.portrait #screen.choose .msDesc{flex-direction:column;align-items:stretch;gap:5px}
+.portrait #screen.choose .msIntro h2{font-size:18px;letter-spacing:.08em}
+.portrait #screen.choose .msIntro h2 span{font-size:12px;margin-left:6px}
+.portrait #screen.choose .msArms{gap:1px 8px;margin-bottom:2px}
+.portrait #screen.choose .msArms b{font-size:16px;padding-left:8px;letter-spacing:.1em}
+.portrait #screen.choose .msArms i{font-size:11px}
+.portrait #screen.choose .msArms em{display:none}
+.portrait #screen.choose .msIntro .lore{font-size:11.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.portrait #screen.choose .msSide{flex-direction:column;align-items:stretch;gap:5px}
+.portrait #screen.choose .msStats{grid-template-columns:repeat(4,1fr);gap:2px 6px}
+.portrait #screen.choose .msStat{min-width:0;column-gap:4px}
+.portrait #screen.choose .msStat span{font-size:10px;letter-spacing:.04em}
+.portrait #screen.choose .msStat b{font-size:13px}
+.portrait #screen.choose .msStat i{margin-top:3px;height:2px}
+.portrait #screen.choose .msSide .moveRow{gap:4px;justify-content:space-between}
+.portrait #screen.choose .msSide .moveRow button{width:25%;min-height:0;gap:2px}
+.portrait #screen.choose .msSide .moveRow .icon{width:clamp(32px,5.2vh,46px)}
+.portrait #screen.choose .msSide .moveRow span{font-size:10px}
+.portrait #screen.choose .passive{min-height:0;font-size:12px;padding:6px 9px;line-height:1.45}
+.portrait #screen.choose footer{gap:5px;padding-top:5px}
+@media(max-height:712px) and (orientation:portrait){.portrait #screen.choose .msIntro .lore{display:none}}
+/* 모바일 가로(짧은 높이) — 4패널은 유지하고 아래 정보를 압축 */
+@media(max-height:605px) and (orientation:landscape){
+ #screen.choose .chooseInside{width:94%;height:96%;gap:5px}
+ #screen.choose .cards{gap:6px;padding:5px 2px 2px;min-height:0}
+ #screen.choose .heroCard.msCard.chosen{transform:translateY(-5px) scale(1.028);animation:none}
+ #screen.choose .heroCard.msCard.chosen .msFace{animation:none}
+ #screen.choose .msDesc{gap:12px}
+ #screen.choose .msIntro h2{font-size:16px}
+ #screen.choose .msArms b{font-size:15px}
+ #screen.choose .msArms i{font-size:11px}
+ #screen.choose .msArms em{font-size:10px}
+ #screen.choose .msIntro .lore{display:none}
+ #screen.choose .msSide{flex-direction:row;align-items:center;gap:10px}
+ #screen.choose .msStats{grid-template-columns:repeat(2,auto);gap:1px 10px}
+ #screen.choose .msStat{min-width:64px}
+ #screen.choose .msStat span{font-size:9px}
+ #screen.choose .msStat b{font-size:12px}
+ #screen.choose .msStat i{margin-top:2px;height:2px}
+ #screen.choose .msSide .moveRow{gap:3px}
+ #screen.choose .msSide .moveRow button{width:56px;min-height:0}
+ #screen.choose .msSide .moveRow .icon{width:32px}
+ #screen.choose .msSide .moveRow span{font-size:9px}
+ #screen.choose .msCard .cardTxt b{font-size:16px}
+ #screen.choose .msCard.chosen .cardTxt b{font-size:19px}
+ #screen.choose .msCard .msWeapon{bottom:calc(5% + 27px);font-size:11px}
+ #screen.choose .passive{min-height:0;padding:4px 9px;font-size:11.5px}
+}

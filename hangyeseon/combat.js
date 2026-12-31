@@ -8,7 +8,9 @@ const camps=[[pt(654,1250),pt(802,675),pt(1508,983),pt(1030,1094),pt(1040,530)],
  [pt(682,1262),pt(841,673),pt(1539,1342),pt(1160,966),pt(1011,470)],
  [pt(724,1248),pt(1478,727),pt(510,715),pt(1031,1040),pt(1012,496)]];
 let keys={},stick=pt(0,0),holding=false,queue=[],cam={x:0,y:0,zoom:1};
-function release(){keys={};releasePad();attackId=null;holding=false;queue=[];if(P){P.goal=null;P.lock=null;P.vx=P.vy=0;P.attackHold=0;P.running=false}}
+// v4.4.0 · 하데스식 손맛 상수 — 대시 직후 공격 보강 · 입력 버퍼 · 짧은 히트스톱
+const HADES={dashWindow:.28,dashStrike:1.35,dashLunge:58,dashArc:2.3,buffer:.16,stopCrit:.03,stopCritElite:.038,stopDash:.046,stopHeavy:.04,stopMax:.05};
+function release(){keys={};releasePad();attackId=null;holding=false;queue=[];if(P){P.goal=null;P.lock=null;P.vx=P.vy=0;P.attackHold=0;P.running=false;P.dashArmed=false;P.dashUntil=0;P.dashStrikeT=-9;P.bufAtk=0;P.bufSkill=null}}
 function bound(p){p.x=clamp(p.x,limits[0],limits[1]);p.y=clamp(p.y,limits[2],limits[3]);return p}
 function move(p,a,d){p.x+=Math.cos(a)*d;p.y+=Math.sin(a)*d;bound(p)}
 function vector(){
@@ -34,7 +36,9 @@ function spark(p,c,n=12,force=110){
  }
 }
 function pop(p,str,c='#fff1d5',big=false,h=74){if(R&&G.nums.length>=(opts.low?12:25)){if(typeof str==="string"&&!/^\d/.test(str))G.nums.shift();else return}G.nums.push({x:p.x+rand(-18,18),y:p.y,h,str,c,big,t:big?.98:.76})}
-function impact(power){G.shake=Math.max(G.shake,power);if(!R||power>=7)G.stop=Math.max(G.stop,Math.min(.075,power*(R?.003:.006)))}
+function impact(power){G.shake=Math.max(G.shake,power);if(!R||power>=7)G.stop=Math.max(G.stop,Math.min(R?HADES.stopMax:.075,power*(R?.0042:.006)))}
+// 하데스식 마이크로 히트스톱 — 28~50ms만 멈춰 타격의 무게를 남기고 모바일 프레임은 지킨다.
+function hitstop(sec){if(G&&sec>0)G.stop=Math.max(G.stop,Math.min(HADES.stopMax,sec))}
 function scenery(){
  const z=S.zone;
  let decor=[
@@ -59,14 +63,14 @@ function initWorld(retry=false){
   gate:{...camps[S.zone][4],id:8,w:205},intro:S.step?0:4,skillT:0,skillName:'',saved:0,autoLoot:false};
  P={...where,hp:retry?A.hp:clamp(S.hp,1,A.hp),a:-.8,r:20,cd:[0,0,0,0,0,0],cool:[0,0,0,0,0,0],
   lock:null,goal:null,walk:0,running:false,inv:1.4,swing:0,wind:0,swingTotal:0,atk:0,chain:0,dash:0,guard:0,hide:0,wet:false,
-  hurt:0,spell:0,lastHit:10,attackHold:0,hitType:0};
+  hurt:0,spell:0,lastHit:10,attackHold:0,hitType:0,dashUntil:0,dashArmed:false,dashStrikeT:-9,bufAtk:0,bufSkill:null};
  if(retry){S.potions=3+metaSeedPotions();S.mind=100;S.flint=Math.max(S.flint,1+metaSeedFlint())}
  release();scenery();setupNight();ready4();if(R)deployTrial();initMotion();mode='play';modal='';sound.fight(!!G.boss);buildHUD();camera(1,true);save();if(R){afterDeploy();if(typeof storyOnDeploy==='function')storyOnDeploy();return}
  if(typeof storyOnDeploy==='function')storyOnDeploy();
  if(S.step===4)G.cleared=true;
  if(S.done)ending();else if(S.pending)perkPanel();
 }
-function start(id){resumeV2(id)}
+function start(id){if(typeof voiceStop==='function')voiceStop();resumeV2(id)}
 function enemy(kind,p,elite=false,boss=false){
  const z=S.zone,tier=1+z*.63+z*z*.17;
  const max=Math.round((boss?[2560,5700,9600,14500,21700,30600][z]:elite?465:[72,54,57][kind])*(boss?1:tier)*(1+S.cycle*(boss?2.15:1.7)+S.cycle*S.cycle*.42));
@@ -190,15 +194,29 @@ function strike(e,mult,extra={}){
   const amount=Math.min(A.hp-P.hp, G.siphon, Math.min(e.hp,f)*(A.leech+(extra.drain||0)+(wornPower(11)&&S.mind<50?12:0)+(S.id===3&&e.dot>0?6:0))/100);
   if(amount>0){heal(amount);G.siphon-=amount}
  }
- if(!e.boss){
+ if(extra.dashStrike&&!extra.tick)f*=HADES.dashStrike;   // 대시 일격 +35%
+ if(!e.boss&&!extra.tick){
+  // 방향 넉백 + 일반 적 짧은 경직(보스는 절대 경직·밀치기 없음)
+  const kBase=extra.dashStrike?205:extra.skill?34:crit?82:24;
+  const k=Math.max(extra.force||0,kBase*(S.id===1?1.45:1));
+  if(k>0){e.knock=Math.max(e.knock,k*(e.elite?.36:1));e.ka=dir(P,e)}
+  const st=extra.dashStrike?(e.elite?.05:.12):crit?(e.elite?0:.07):extra.skill?(e.elite?0:.045):0;
+  if(st>0)e.stun=Math.max(e.stun,st);
+  if(extra.stun)e.stun=Math.max(e.stun,extra.stun*(e.elite?.45:1))
+ }else if(!e.boss){
   if(extra.force){e.knock=extra.force*(e.elite?.33:1);e.ka=dir(P,e)}
   if(extra.stun)e.stun=Math.max(e.stun,extra.stun*(e.elite?.45:1))
  }
  let amount=Math.max(1,Math.round(f));e.hp-=amount;
  pop(e,amount+(crit?'!':''),extra.affliction?({bleed:'#f1877f',burn:'#ffb26e',poison:'#91de93'})[extra.affliction]:extra.tick?H.color:crit?'#ffdc72':'#f8f5e9',crit||amount>=250,e.size*.83+rand(0,20));
  if(!extra.tick){
-  e.hurt=.125;spark(e,H.color,crit?11:5);effect(e,2,crit?112:73,.21,rand(-.8,.8));
-  sound.play('hit');if(!R||crit&&e.elite)impact(crit?4:1.7)
+  e.hurt=.125;e.hitFlash=Math.max(e.hitFlash||0,extra.dashStrike?.16:crit?.12:.085);
+  spark(e,H.color,crit?11:5);effect(e,2,crit?112:73,.21,rand(-.8,.8));
+  sound.play('hit');
+  if(!R)impact(crit?4:1.7);
+  else if(extra.dashStrike)hitstop(crit?HADES.stopDash+.004:HADES.stopDash);
+  else if(crit)hitstop(e.elite||e.boss?HADES.stopCritElite:HADES.stopCrit);
+  else if(extra.heavy)hitstop(HADES.stopHeavy)
  }
  if(R){if(e.hp<=0)fallen(e);else if(e.boss)rageShift(e);return}
  if(e.boss&&e.phase===1&&e.hp<=e.max*.5){
@@ -234,17 +252,32 @@ function shoot(src,tgt,friendly,power,speed=365,a=dir(src,tgt)){
  G.shots.push({x:src.x,y:src.y,a,t:1.74,friendly,power,speed,target:tgt})
 }
 function attack(){
- if(P.atk>0||P.spell>0||P.dash>0)return;
+ if(P.atk>0||P.spell>0||P.dash>0){
+  // 입력 버퍼 — 공격 막이 끝나기 0.16초 안에 누른 공격은 첫 준비 프레임에 바로 나간다.
+  const w=P.atk>0?P.atk:P.dash>0?P.dash:P.spell;
+  if(w<=HADES.buffer)P.bufAtk=G.t+HADES.buffer;
+  return
+ }
  let e=target(),a=e?dir(P,e):P.a;
  if(P.hide>0&&e&&dist(P,e)<500*(P.hiddenCast?.sz||1))return ambush(e);
+ // 대시 일격 — 대시가 끝난 뒤 0.28초 안의 첫 공격
+ const ds=P.dashArmed&&G.t<=P.dashUntil;
+ P.dashArmed=false;P.bufAtk=0;P.dashStrikeT=ds?G.t:-9;
  P.atk=H.delay/(1+A.haste/100);P.chain=(P.chain+1)%3;
  const t=Math.min(.42,P.atk*.92),w=t*.29;attackAnim(a,t,w);
  sound.play(['blade','heavy','fire','blade'][S.id]);
+ if(ds)sound.play('dash');
  later(w,()=>{
-  if(S.id===2){shoot(P,e||pos(P,a,240),true,1.14,575,a);return}
+  if(ds){move(P,a,HADES.dashLunge);ghost()}
+  if(S.id===2){
+   shoot(P,e||pos(P,a,240),true,1.14*(ds?HADES.dashStrike:1),ds?705:575,a);
+   if(ds){effect(pos(P,a,70),3,300,.4);pop(P,'대시 일격','#ff8075',true,122)}
+   return
+  }
   let fin=P.chain===0,r=H.reach;
-  effect(pos(P,a,50),S.id===1?5:S.id===0&&fin?1:0,S.id===1?193:191,.22,a+Math.PI);
-  area(P,r,fin?1.32:1,{force:S.id===1?225:28,dot:S.id===0&&fin?3:S.id===3&&fin?2:0},a,1.46)
+  effect(pos(P,a,50),S.id===1?5:S.id===0&&fin?1:0,(S.id===1?193:191)*(ds?1.25:1),ds?.29:.22,a+Math.PI);
+  area(P,r*(ds?1.28:1),(fin?1.32:1)*(ds?HADES.dashStrike:1),{force:S.id===1?225:28,dot:S.id===0&&fin?3:S.id===3&&fin?2:0,dashStrike:ds},a,ds?HADES.dashArc:1.46);
+  if(ds){pop(P,'대시 일격','#ff8075',true,122);impact(4);spark(P,'#e57755',12,180)}
  })
 }
 function rush(a,len,force,stun,m,cast){
@@ -277,15 +310,20 @@ function tapSkill(k,auto=false){
   S.potions--;heal(A.hp*(.5+metaPotionBonus()),true);if(wornPower(30)){P.inv=Math.max(P.inv,3);P.cd[3]=Math.max(0,P.cd[3]-8)}sound.play('drink');P.cd[5]=P.cool[5]=3.5;spark(P,'#98ff93',22);if(hasLeg(3))reduceCD(4);save();return
  }
  if(k===4){
-  if(P.cd[4]>0)return;
+  if(P.cd[4]>0){if(!auto&&P.cd[4]<=HADES.buffer)P.bufSkill={k:4,exp:G.t+HADES.buffer};return}
+  if(P.spell>0||P.dash>0){if(!auto)P.bufSkill={k:4,exp:G.t+HADES.buffer};return}
+  P.bufSkill=null;
   let e=near(P,235);
   P.a=vector()??(R&&P.steerUntil>=G.t?P.steer:P.goal?dir(P,P.goal):e?dir(e,P):P.a);
   P.dash=.2;P.dashAngle=P.a;P.inv=Math.max(P.inv,.43);P.slide=0;P.vx=P.vy=0;P.dashCD=0;P.bearing=P.a;P.flip=P.facing=Math.cos(P.a)<0?-1:1;footprint(P,1.8);P.swing=P.wind=0;P.pose=heroPose(P);P.animType='evade';P.old=null;P.goal=null;P.lock=null;P.cd[4]=P.cool[4]=H.dodge*(1-.12*blessing(10));dash4();
+  // 대시 직후 0.28초 안의 첫 공격은 대시 일격으로 보강된다.
+  P.dashUntil=G.t+.2+HADES.dashWindow;P.dashArmed=true;
   if(hasLeg(1))heal(A.hp*.05,true);G.dodgeBlast=wornPower(9);if(R)dashArt();sound.play('dash');return
  }
  if(S.id===3&&P.hide>0&&k===2){const e=near(P,476*(P.hiddenCast?.sz||1));if(e)ambush(e);return}
- if(P.cd[k]>0)return;
- if(P.spell>0||P.dash>0){queue=[{k,t:R&&k===3?.8:.34}];return}
+ if(P.cd[k]>0){if(!auto&&P.cd[k]<=HADES.buffer)P.bufSkill={k,exp:G.t+HADES.buffer};return}
+ if(P.spell>0||P.dash>0){if(!auto)P.bufSkill={k,exp:G.t+HADES.buffer};return}
+ P.bufSkill=null;
  let e=target(),a=e?dir(P,e):P.a,d=e?dist(e,P):Infinity,center=e&&d<440?pt(e.x,e.y):pos(P,a,138);
  const cast=attachCast(k);cast.auto=auto;if(R)cast.sz*=1+R.mods[k]*.10;P.cd[k]=P.cool[k]=H.moves[k][1]*(1-A.cdr/100)*runeCD(cast.r)*(R?1-R.mods[k]*.1:1);P.autoSpell=auto;P.spell=k===3?.46:.24;if(!auto)P.goal=null;
  attackAnim(a,k===3?.52:.32,.046);
@@ -387,7 +425,7 @@ function bossMove(e){
 function tickFoe(e,dt){
  if(e.dead)return;
  e.running=false;
- for(let k of ['hurt','stun','atk','wind','swing','transition','mark','shell','frozen','vine'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);
+ for(let k of ['hurt','hitFlash','stun','atk','wind','swing','transition','mark','shell','frozen','vine'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);
  if(e.transition>0)return;
  statusTick(e,dt);if(e.dead||e.transition>0)return;
  if(e.dot>0){
@@ -455,7 +493,9 @@ function seek(){
 function tickPlayer(dt){
  for(let k of ['spell','inv','swing','atk','wind','dash','hurt','hide','guard','attackHold'])P[k]=Math.max(0,P[k]-dt);
  for(let j=0;j<6;j++)P.cd[j]=Math.max(0,P.cd[j]-dt);
- if(queue.length){queue[0].t-=dt;if(queue[0].t<0)queue=[];else if(!P.spell&&!P.dash)tapSkill(queue.shift().k)}
+ // 입력 버퍼: 막이 풀리는 첫 프레임에 미리 누른 기술(대시 포함)을 바로 발동
+ if(P.bufSkill){const b=P.bufSkill;if(G.t>b.exp)P.bufSkill=null;else if(P.cd[b.k]<=0&&P.spell<=0&&P.dash<=0){P.bufSkill=null;tapSkill(b.k)}}
+ if(P.bufAtk&&G.t>P.bufAtk)P.bufAtk=0;
  P.lastHit+=dt;P.running=false;moveThrough(dt);
  P.wet=S.id===1&&G.pools.some(z=>dist(z,P)<z.w*.53);
  if(!G.active&&P.lastHit>4)heal(A.hp*.023*dt);
@@ -485,6 +525,7 @@ function tickPlayer(dt){
   if(S.mind<38&&!P.lit&&(S.flint||S.ore>=3))lightAction();
   if(!P.cd[3]&&!P.spell&&e&&dist(e,P)<298&&(G.boss||e.elite||G.enemies.length>22))tapSkill(3)
  }
+ if(P.bufAtk&&G.t<=P.bufAtk&&!P.atk&&!P.spell&&!P.dash){P.bufAtk=0;attack()}
  if(R&&e&&!P.dash){autoFight(e);if(!want&&dist(P,e)<=H.reach+e.r)attack()}
  if(!e&&!P.goal&&!man&&!G.active&&!G.cleared&&want&&!G.stageDelay){go(spot(),'seek');return}
  if(want&&e&&dist(P,e)>H.reach*.86+e.r&&!(P.hide>0&&dist(P,e)<455)){

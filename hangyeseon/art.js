@@ -483,7 +483,7 @@ const mok43=(()=>{
  let scene,state;
  function update(){
   if(scene!==G){
-   scene=G;state={rt:G.t,cd:0,tech:[],ev:[],marks:[],snap:-5,swipe:-5,ultimate:-5,pain:-5,lock:-5,lastBeat:-5,lastSeal:-8,hold:null,flash:null,actors:[],oldHurt:0,oldSwing:0,oldDash:0,guard:null,level:0,history:[],tiger:new WeakMap()};
+   scene=G;state={rt:G.t,cd:0,tech:[],ev:[],marks:[],snap:-5,swipe:-5,ds:-9,ultimate:-5,pain:-5,lock:-5,lastBeat:-5,lastSeal:-8,hold:null,flash:null,actors:[],oldHurt:0,oldSwing:0,oldDash:0,guard:null,level:0,history:[],tiger:new WeakMap()};
   }
   const o=state,t=G.t;
   o.density=lim((G.fx.length+G.wards.length*.81+G.dust.length*.062-15)/(small?29:41));
@@ -518,6 +518,7 @@ const mok43=(()=>{
   }
   o.oldHurt=P.hurt;o.oldDash=P.dash;o.cd=P.cd[3];o.oldSwing=P.swing;
   o.since=P.timeAtk;o.strike=attacking;o.rt=t;
+  o.ds=P.dashStrikeT>0&&t-P.dashStrikeT<.46?P.dashStrikeT:-9;
  }
  function pose(f,opacity,shade=false){
   if(!f||opacity<.01)return;
@@ -547,6 +548,13 @@ const mok43=(()=>{
     line(o.dx,o.dy-26,x,y-28,8,30,(1-u));
     flicks(o.dx,o.dy-18,69,u,d,12,true)
    }
+   // v4.4.0 — 대시 일격의 짧은 주홍 먹물 잔상
+   if(o.ds>0&&t-o.ds<.44){
+    let u=(t-o.ds)/.44;
+    arc(x,y-30,52+u*88,o.aim-.82,1.64+u*1.3,5,RED,.85*(1-u),.55);
+    arc(x,y-24,40+u*60,o.aim+.4,-1.9-u,3,PAPER,.7*(1-u),.55);
+    if(!opts.low)flicks(x+co(o.aim)*46,y-32+si(o.aim)*24,84,u,o.aim,12,true)
+   }
    if(t-o.pain<.30){
     let u=(t-o.pain)/.3;
     print(31,x,y-43,127+u*82,95+u*49,p.a,.95*(1-u));flicks(x,y-48,88,u,p.a,17,true)
@@ -573,17 +581,20 @@ const mok43=(()=>{
  function slash(){
   const o=state,t=G.t,u=(t-o.swipe)/o.length;
   if(!(u>=0&&u<1))return;
+  const ds=o.ds>0&&t-o.ds<Math.max(o.length,.23)+.1;
   const b=S.id,a=o.aim,ang=1-Math.pow(1-u,3),face=co(a)>=0?1:-1;
-  const r=[101,126,83,81][b],x=P.x+co(a)*10,y=P.y*ISO-37+si(a)*9;
-  const end=a+face*(-1.17+ang*2.66),sweep=face*(.22+Math.min(1,ang*1.4)*2.57);
+  const r=[101,126,83,81][b]*(ds?1.26:1),x=P.x+co(a)*10,y=P.y*ISO-37+si(a)*9;
+  const end=a+face*(-1.17+ang*(ds?3.02:2.66)),sweep=face*(.22+Math.min(1,ang*1.4)*(ds?3.0:2.57));
   const v=Math.min(1,1.5*(1-u));
   if(b===2){
-   print(4,x+co(a)*61,y+si(a)*38-12*u,45+u*39,65+u*58,.23*co(a),v*.87);
-   arc(x,y,55,end-sweep,sweep,11,RED,v)
+   print(4,x+co(a)*61,y+si(a)*38-12*u,(ds?62:45)+u*39,(ds?86:65)+u*58,.23*co(a),v*.87);
+   arc(x,y,ds?74:55,end-sweep,sweep,ds?15:11,RED,v);
+   if(ds)arc(x,y,88,end-sweep+.2,sweep*.9,6,PAPER,v*.82)
   }else{
-   arc(x,y,r,end-sweep,sweep,24,INK,v*.95);
-   arc(x,y,r+2,end-sweep,sweep,b===1?14:8,PAPER,v);
-   arc(x,y,r-6,end-sweep+.04,sweep*.91,b===1?10:4,RED,v);
+   arc(x,y,r,end-sweep,sweep,ds?31:24,INK,v*.95);
+   arc(x,y,r+2,end-sweep,sweep,ds?18:(b===1?14:8),PAPER,v);
+   arc(x,y,r-6,end-sweep+.04,sweep*.91,ds?10:(b===1?10:4),RED,v);
+   if(ds){arc(x,y,r+17,end-sweep+.56,sweep*.86,7,RED,v*.8);arc(x,y,r+26,end-sweep+.9,sweep*.62,3,PAPER,v*.6)}
    if(b===3){arc(x,y-7,r*.72,end+sweep,-sweep,7,PAPER,v);arc(x,y-7,r*.79,end+sweep,-sweep,6,RED,v)}
    if(b===1&&u>.19){
     const p=(u-.19)/.81;
@@ -617,6 +628,7 @@ const mok43=(()=>{
   if(e.mark>0||e.frozen>0)print(e.mark>0?25:6,x,y-h-14,24,31,.05,.88);
   if(e.job==='치유'||e.job==='자폭'&&e.wind||e.runner)txt(e.runner?'황금 도깨비':e.job,x,y-h-7,13,e.runner?PAPER:e.job==='치유'?SAGE:CLAY);
   if(e.hurt>0){const v=1-e.hurt/.125;print(31,x,y-h*.46,h*(1.2+v),h*(.9+v),e.a,.74*(1-v))}
+  if(e.hitFlash>0){const q=lim(e.hitFlash/.16);print(31,x,y-h*.48,h*(1.3+q*.32),h*(1+q*.26),e.a,.86*q);if(e.hitFlash>.105){const s=(e.hitFlash-.105)/.055;print(28,x,y-h*.52,h*1.04,h*1.04,.2,.62*s)}}
   if(e.ash||e.toxin||e.cut)print(e.ash?4:e.toxin?5:1,x,y-h*.19,h*.72,h*.62,0,.66);
   if(e.wind>0){
    const factor=1-lim(e.wind/(e.windSpan||.7)),l=e.boss?56:e.elite?34:21;
@@ -720,31 +732,49 @@ const mok43=(()=>{
   }
  }
  function danger(z,top=false){
-  const u=lim(1-z.t/z.life),finish=u>.72;
+  const u=lim(1-z.t/z.life),finish=u>.72,pulse=finish?(.5+.5*si(G.t*32)):0;
   c.save();c.translate(z.x,z.y*ISO);c.scale(1,ISO);
   if(z.line)c.rotate(z.a);
   c.beginPath();
   if(z.line)c.rect(0,-z.r,z.line,z.r*2);
   else{c.arc(0,0,z.r,0,T);if(z.inner){c.moveTo(z.inner,0);c.arc(0,0,z.inner,0,T,true)}}
   if(top){
-   c.globalAlpha=.54+.31*u;
-   c.strokeStyle=INK;c.lineWidth=6;c.stroke();
-   c.lineWidth=3.7;c.strokeStyle=finish?PAPER:'#e57755';c.stroke();
+   c.globalAlpha=.62+.3*u;
+   c.strokeStyle=INK;c.lineWidth=7.4;c.stroke();
+   c.lineWidth=4;c.strokeStyle=finish?PAPER:'#d9583f';c.stroke();
    c.setLineDash([12,16]);c.lineDashOffset=-u*56;
-   c.lineWidth=2;c.strokeStyle=finish?RED:PAPER;c.stroke();c.restore();return
+   c.lineWidth=2.2;c.strokeStyle=finish?RED:PAPER;c.stroke();c.setLineDash([]);c.restore();return
   }
-  c.fillStyle='rgba(178,58,44,'+(.26+u*.26)+')';c.fill('evenodd');
-  c.lineWidth=6;c.strokeStyle='#211514';c.stroke();c.lineWidth=2.8;c.strokeStyle=finish?PAPER:'#ec7e60';c.stroke();
+  // v4.4.0 — 주홍(#b23a2c) 먹물 전조. 차오를수록 짙어지고 마지막 순간 종이빛으로 번쩍인다.
+  c.fillStyle='rgba(178,58,44,'+(.2+u*.32+(finish?.12*pulse:0))+')';c.fill('evenodd');
+  c.lineWidth=7.4;c.strokeStyle='#1b1210';c.stroke();
+  c.lineWidth=3.6;c.strokeStyle=finish?'#f3e6cd':'#c9472f';c.stroke();
+  c.lineWidth=1.4;c.strokeStyle=finish?'#b23a2c':'#f0b392';c.stroke();
+  // 붓 끝의 갈라진 먹선 — 경계마다 짧은 붓털 자국
+  const seed=Math.floor(Math.abs(z.x*7+z.y*13))%997,hairs=opts.low?10:28;
+  c.strokeStyle=finish?'#f4e6cf':'#b23a2c';c.lineWidth=2.3;c.lineCap='round';c.beginPath();
+  if(z.line){
+   for(let j=0;j<hairs;j++){const px=noise(seed+j*1.7)*z.line,sd=j%2?1:-1,len=6+noise(seed+j*3.3)*13;
+    c.moveTo(px,sd*(z.r-2));c.lineTo(px+sd*len*.3,sd*(z.r+len))}
+  }else{
+   for(let j=0;j<hairs;j++){const a=noise(seed+j*1.7)*T,len=6+noise(seed+j*3.3)*14;
+    c.moveTo(co(a)*(z.r-3),si(a)*(z.r-3));c.lineTo(co(a)*(z.r+len),si(a)*(z.r+len))}
+  }
+  c.stroke();
+  if(!z.line&&z.inner){c.beginPath();c.arc(0,0,z.inner,0,T);c.strokeStyle='#141311';c.lineWidth=6;c.stroke();c.lineWidth=3;c.strokeStyle=finish?'#f3e6cd':'#e9d8c0';c.stroke()}
   c.clip('evenodd');
   if(z.line){
-   print(30,z.line*.5,0,z.line*1.13,z.r*2.68,0,.62);
-   c.fillStyle='#f4dfbb57';c.fillRect(0,-z.r,z.line*u,z.r*2);
-   line(z.line*u,-z.r,z.line*u,z.r,4,29);
-   for(let i=44;i<z.line;i+=64){line(i-13,-9,i,0,4);line(i-13,9,i,0,4)}
+   print(30,z.line*.5,0,z.line*1.13,z.r*2.68,0,.66);
+   c.fillStyle='rgba(178,58,44,'+(.14+u*.2)+')';c.fillRect(0,-z.r,z.line*u,z.r*2);
+   c.fillStyle='rgba(244,223,187,'+(.17+u*.13)+')';c.fillRect(0,-z.r,z.line*u,z.r*2);
+   line(z.line*u,-z.r,z.line*u,z.r,5,29);
+   line(z.line*u,-z.r,z.line*u,z.r,2.6,30);
+   for(let i=44;i<z.line;i+=64){line(i-13,-9,i,0,5);line(i-13,9,i,0,5)}
   }else{
-   print(31,0,0,z.r*2.11,z.r*2.24,.38,.58);
-   c.beginPath();c.arc(0,0,z.r*u,0,T);c.fillStyle='#e8e2d42c';c.fill();c.strokeStyle='#f4c8aee0';c.lineWidth=2;c.stroke();
-   if(!z.inner)print(15,0,0,z.r*.67,z.r*.67,.08,.91)
+   print(31,0,0,z.r*2.11,z.r*2.24,.38,.62);
+   c.beginPath();c.arc(0,0,z.r*u,0,T);c.fillStyle='rgba(244,223,187,'+(.13+u*.17)+')';c.fill();
+   c.strokeStyle=finish?'#f4e6cf':'#e8866a';c.lineWidth=2.4+u*1.4;c.stroke();
+   if(!z.inner)print(15,0,0,z.r*.67,z.r*.67,.08,.94)
   }
   c.restore()
  }

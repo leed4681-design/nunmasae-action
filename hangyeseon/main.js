@@ -124,7 +124,7 @@ document.addEventListener('keydown',e=>{
  if(mode==='title'&&!modal&&k==='Enter'){e.preventDefault();if(!e.repeat)action('heroes');return}
  if(mode==='select'&&!modal){
   if(k==='Enter'){e.preventDefault();if(!e.repeat)action('start')}
-  if(k==='ArrowRight'||k==='ArrowLeft'){bookMove=-1;selectHero((choice+(k==='ArrowLeft'?3:1))%4)}
+  if(k==='ArrowRight'||k==='ArrowLeft'){bookMove=-1;selectHero((choice+(k==='ArrowLeft'?3:1))%4);heroVoice(choice)}
   return
  }
  if(mode!=='play')return;
@@ -1054,7 +1054,7 @@ function openCatalog4(tab=0){
  show('catalog4',head('밤의 도감',S?'pause':'close')+'<div class="point4"><b>발견 '+all.filter(t=>t.found).length+' / '+all.length+'</b><span>'+(tab===8?'전투 중 멈춤 메뉴에서 한 번씩 수령':'빛을 되찾은 그림이 발견한 항목입니다.')+'</span></div><nav class="book4">'+tabs+'</nav><div class="list4 scroll4">'+html+'</div>','wide4')
 }
 function publish4(){
- const api=Object.freeze({version:'4.2.0',catalog:registry4,openBook:openCatalog4,known:id=>!!bookState4.known[id]});
+ const api=Object.freeze({version:'4.4.0',catalog:registry4,openBook:openCatalog4,known:id=>!!bookState4.known[id]});
  window.HangyeseonV4=api;
  window.dispatchEvent(new CustomEvent('hangyeseon:catalog',{detail:api}));
  // Attach to the existing sanctuary only where an independent overlay is present.

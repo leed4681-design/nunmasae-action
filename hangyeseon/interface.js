@@ -18,18 +18,45 @@ function title(){
  '<div class="titleActions">'+button('heroes','<i>◆</i> 심연 서바이벌 <i>◆</i>','primary journey')+
  button('storyMap','던전 지도<em>여섯 구역</em>','titleMap')+
  '<div class="titleSub">'+button('expedition','원정 모드','bare')+'<em></em>'+button('catalog4','밤의 도감','bare')+'<em></em>'+button('records','기록','bare')+'<em></em>'+button('config','환경 설정','bare')+'</div></div></div>'+
- '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.2.0</div>'
+ '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.4.0</div>'
+}
+const MS_MARK=['一','二','三','四'];
+function heroStats(h){
+ const rows=[['생명',h.hp,350],['공격',h.atk,32],['속도',h.speed,270],['사거리',h.reach,359]];
+ return rows.map(r=>'<div class="msStat"><span>'+r[0]+'</span><b>'+r[1]+'</b><i><u style="width:'+Math.round(28+72*Math.min(1,r[1]/r[2]))+'"></u></i></div>').join('')
+}
+// v4.4.0 — 선택한 선민의 짧은 성우 반응(voice.js 그대로 · 성우 ON/OFF 존중 · new Audio 없음)
+function heroVoice(i){
+ if(typeof voiceOn==='function'&&!voiceOn())return;
+ if(typeof voicePlay!=='function')return;
+ const fire=retry=>{
+  if(mode!=='select'||choice!==i)return;
+  let p;try{p=voicePlay('hero',i)}catch(e){return}
+  if(p&&p.then)p.then(ok=>{
+   if(!ok&&retry)setTimeout(()=>{if(mode==='select'&&choice===i&&voiceOn()){try{const q=voicePlay('hero',i);q&&q.catch&&q.catch(()=>{})}catch(e){}}},110)
+  }).catch(()=>{})
+ };
+ fire(true)
 }
 function selectHero(i=choice){
  if(mode==='play'){release();S=P=G=R=null;document.body.classList.remove('survival')}
  choice=i;mode='select';screenUI.hidden=false;panel.hidden=hud.hidden=true;modal='';screenUI.className='choose';
  let h=heroes[i],s=slotData(i),m=h.moves[bookMove];
  screenUI.innerHTML='<section class="chooseInside"><header>'+button('title','‹　돌아가기','back')+'<h1>선민 선택</h1><div class="rightText">'+(expedition?'원정 모드':'심연 서바이벌')+'</div></header>'+
- '<div class="cards">'+heroes.map((p,j)=>{
-  let saved=slotData(j);
-  return button('hero'+j,face(j)+'<div class="cardShade"></div><div class="cardTxt"><span>'+p.job+'</span><b>'+p.name+'</b></div>'+(saved?'<small>레벨 '+saved.lv+'</small>':''),'heroCard '+(i===j?'chosen':''))
- }).join('')+'</div><div class="desc"><div><h2>'+h.name+' <span>'+h.style+'</span></h2><p class="lore">'+h.lore+'</p></div><div class="moveRow">'+
- h.moves.map((a,j)=>button('info'+j,icon('skills',i*4+j)+'<span>'+a[0]+'</span>',bookMove===j?'viewing':'')).join('')+'</div></div>'+
+ '<div class="cards" aria-label="선민 넷">'+heroes.map((p,j)=>{
+  let saved=slotData(j),on=i===j;
+  return button('hero'+j,'<i class="msFace"></i><i class="msVeil"></i><i class="cardShade"></i>'+
+   '<i class="msMark" aria-hidden="true">'+MS_MARK[j]+'</i>'+
+   '<div class="cardTxt"><span>'+p.job+'</span><b>'+p.name+'</b></div>'+
+   '<span class="msWeapon">'+p.weapon+'</span>'+
+   (on?'<i class="msStamp" aria-hidden="true">선<br>택</i>':'')+
+   (saved?'<small>레벨 '+saved.lv+'</small>':''),'heroCard msCard'+(on?' chosen':''))
+ }).join('')+'</div>'+
+ '<div class="desc msDesc"><div class="msIntro"><h2>'+h.name+' <span>'+h.job+'</span></h2>'+
+ '<div class="msArms"><b>'+h.weapon+'</b><i>'+h.style+'</i><em>'+(h.title||'')+'</em></div>'+
+ '<p class="lore">'+h.lore+'</p></div>'+
+ '<div class="msSide"><div class="msStats">'+heroStats(h)+'</div><div class="moveRow">'+
+ h.moves.map((a,j)=>button('info'+j,icon('skills',i*4+j)+'<span>'+a[0]+'</span>',bookMove===j?'viewing':'')).join('')+'</div></div></div>'+
  '<div class="passive">'+(m?'<b>'+m[0]+' · '+fmtS(m[1])+'</b> '+m[2]:'<b>고유 특성</b> '+h.passive)+'</div>'+
  '<footer><div class="slotInfo">'+(!expedition?trialSlot(s):s?'<strong>'+difficulty(s)+' · '+(s.done?(s.zone===2?'제2막 진입 가능':'제2막 완료'):zones[s.zone].name)+'</strong>  '+button('confirmReset','새로 시작','inline'):'종족별로 여정이 자동 저장됩니다.')+'　·　'+button('storyMap','던전 지도','inline')+'</div>'+
  (s&&(expedition||!s.trial)&&(s.routeZone??s.zone)<3&&(s.legacyPass||!s.v&&s.cycle>0)?button('legacy','제2막 직행','inline'):'')+(expedition?button('start',s?'이어 하기　›':'경계숲으로　›','primary'):trialButtons(s))+'</footer></section>'
@@ -237,7 +264,7 @@ function updateHUD(){
 }
 function action(a){
  sound.unlock();if(metaAction(a))return;if(typeof storyAction==='function'&&storyAction(a))return;sound.play('ui');if(typeof voiceAction==='function'&&voiceAction(a))return;if(action4(a)||trialAction(a)||campAction(a))return;
- if(/^hero\d/.test(a)){bookMove=-1;return selectHero(+a.slice(4))}
+ if(/^hero\d/.test(a)){bookMove=-1;const hi=+a.slice(4),was=mode==='select';selectHero(hi);if(was)heroVoice(hi);return}
  if(/^open\d/.test(a)){if(S)save();sound.fight(false);bookMove=-1;return selectHero(+a.slice(4))}
  if(/^info\d/.test(a)){let n=+a.slice(4);bookMove=n===bookMove?-1:n;return selectHero()}
  if(/^pick\d/.test(a))return pickPerk(+a.slice(4));
