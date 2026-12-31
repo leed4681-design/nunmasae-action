@@ -5,7 +5,7 @@ function markSockets(){
  const key=hud.querySelector('.runeKey');
  if(!key)return;
  key.classList.toggle('fresh',!!S.newStones.length);
- key.title='기술 룬 · '+S.stars.filter(Boolean).length+'/16';
+ key.title='기술 룬 · '+S.stars.filter(Boolean).length+'/'+sigils.length;
 
  for(let j=0;j<4;j++){
   let b=$('cmd'+j);if(!b)continue;
@@ -35,6 +35,7 @@ function fieldBook(){
  '<p class="muted">누적 점화 '+S.lit+'회　·　환영 처치 '+S.shades+'　·　장비 뽑기 '+S.draws+'회　·　룬 주머니 '+S.pouches+'개</p></div>','middle')
 }
 function runePanel(){
+ const priorScroll=modal==='runes'?panel.querySelector('.stoneGrid')?.scrollTop:null;
  if(modal!=='runes'){runeFrom=modal;runeSkill=0;runeChoice=modal==='trader'&&pouchResult?pouchResult.i:(S.newStones.at(-1)??S.runes[0][0]??0)}
  const current=S.runes[runeSkill],contains=current.includes(runeChoice),chosen=sigils[runeChoice],who=S.runes.findIndex(a=>a.includes(runeChoice));
  const rank=gradeOf(runeChoice),locked=rank===0;
@@ -58,7 +59,10 @@ function runePanel(){
  const caption=locked?stoneHint(runeChoice):(who>=0?H.moves[who][0]+'에 장착':'미장착')+'　·　'+(rank===3?'최고 단계':'같은 룬 획득 시 '+starLabel(rank+1));
  const detail='<div class="runeDetail '+(locked?'locked':'rank'+rank)+'">'+icon('runes',runeChoice)+'<div><h3>'+chosen[0]+(locked?'':' '+starLabel(rank))+' · '+chosen[1]+'</h3><p>'+runeText(runeChoice)+'</p><small>'+caption+'</small></div>'+actionHTML+'</div>';
  const closeTo={bag:'bagBack',pause:'pause',trader:'shopBack'}[runeFrom]||'close';
- show('runes','<header><h2>기술 룬</h2><small>발견 '+S.stars.filter(Boolean).length+' / 16　·　기술당 2칸</small>'+closeButton(closeTo)+'</header><div class="runeLayout">'+form+grid+'</div>'+detail,'runeWindow')
+ show('runes','<header><h2>기술 룬</h2><small>발견 '+S.stars.filter(Boolean).length+' / '+sigils.length+'　·　기술당 2칸</small>'+closeButton(closeTo)+'</header><div class="runeLayout">'+form+grid+'</div>'+detail,'runeWindow');
+ const gridEl=panel.querySelector('.stoneGrid');
+ if(priorScroll!=null)gridEl.scrollTop=priorScroll;
+ else if(runeChoice>=16)gridEl.scrollTop=gridEl.scrollHeight
 }
 function inscribe(idx){
  if(modal!=='runes'||!gradeOf(runeChoice))return;
@@ -86,7 +90,7 @@ function merchant(){
  let choices=slots.map((n,k)=>button('bet'+k,icon('items',k?k*4+3:S.id)+'<span>'+n+'</span>',bet===k?'chosen':'')).join('');
  show('trader',hdr+'<div class="shop"><div class="dealer"></div><div class="sales"><h3>장비 뽑기</h3><div class="shopSlots">'+choices+'</div><div class="odds"><span>마법 10%</span><span>희귀 66%</span><span>전설 24%</span></div><p>'+saved+'</p>'+
  button('draw',slots[bet]+' 뽑기 · 별철 '+tradePrice(),'primary wide')+'</div></div>'+
- button('pouch',icon('runes',11)+'<div><strong>룬 주머니</strong><small>'+(maxed?'모든 룬 최고 단계':'무작위 1개 · 중복 시 ★3까지 강화')+'</small></div><b>'+(maxed?'완료':'별철 10')+'</b>','pouchBtn')+title+'<footer><small>룬은 획득 즉시 등록됩니다.</small>'+button('inventory','가방 '+S.bag.length+'/48　›','inline')+'</footer>','shopWindow')
+ button('pouch',icon('runes',11)+'<div><strong>룬 주머니</strong><small>'+(maxed?'모든 룬 최고 단계':'무작위 1개 · 중복 시 ★3까지 강화')+'</small></div><b>'+(maxed?'완료':'별철 10')+'</b>','pouchBtn')+title+'<footer>'+button('focus4','세트 추적 · '+(S.focusSet==null?'무작위':weaves[S.focusSet][0]),'slim track4')+button('inventory','가방 '+S.bag.length+'/48　›','inline')+'</footer>','shopWindow')
 }
 function draw(){
  if(modal!=='trader'||!R&&(G.active||dist(P,G.merchant)>175))return;

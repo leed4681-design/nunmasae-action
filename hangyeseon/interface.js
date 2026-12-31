@@ -4,6 +4,7 @@ let msgTimer,selected=null,forgeView=false,lastHud=0,bookMove=-1,perkChoices=[];
 const stamp='<i class="seal">제<br>이<br>막</i>';
 const line='<i class="rule"><b>◆</b></i>';
 function icon(sheet,id){
+ if(sheet==='runes'&&id>=16){sheet='stones';id-=16}
  let grid=sheet==='utility'?3:4;
  return '<i class="icon" style="background-image:url('+art(sheet)+');background-size:'+grid*100+'% '+grid*100+'%;background-position:'+((id%grid)*100/(grid-1))+'% '+(Math.floor(id/grid)*100/(grid-1))+'%"></i>'
 }
@@ -15,8 +16,8 @@ function title(){
  $('note').classList.remove('show');release();mode='title';G=P=S=R=null;expedition=false;document.body.classList.remove('survival');modal='';panel.hidden=hud.hidden=true;screenUI.hidden=false;screenUI.className='title';sound.fight(false);
  screenUI.innerHTML='<div class="titleMain"><div class="logo" aria-label="한계선"></div><div class="tagline"><span></span>심장이 내리는 밤<span></span></div>'+
  '<div class="titleActions">'+button('heroes','<i>◆</i> 심연 서바이벌 <i>◆</i>','primary journey')+
- '<div class="titleSub">'+button('expedition','원정 모드','bare')+'<em></em>'+button('records','여정 기록','bare')+'<em></em>'+button('config','환경 설정','bare')+'</div></div></div>'+
- '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">3.1.0</div>'
+ '<div class="titleSub">'+button('expedition','원정 모드','bare')+'<em></em>'+button('catalog4','밤의 도감','bare')+'<em></em>'+button('records','기록','bare')+'<em></em>'+button('config','환경 설정','bare')+'</div></div></div>'+
+ '<div class="edition">'+'<i class="seal">심<br>연</i><span>끝없는 밤의 제단</span></div><div class="version">4.0.0</div>'
 }
 function selectHero(i=choice){
  if(mode==='play'){release();S=P=G=R=null;document.body.classList.remove('survival')}
@@ -54,14 +55,14 @@ function config(){
 function pause(){
  if(R)return trialPause();
  save();show('pause',head('잠시 멈춤')+'<h3>'+Z.name+'　·　'+difficulty(S)+'</h3><p>'+Z.story+'</p>'+
- '<div class="pauseStats">레벨 '+S.lv+'　·　'+clock(S.seconds)+'　·　'+S.kills+' 처치'+metaTitleLine()+'</div><div class="choices">'+button('close','계속 싸우기','primary')+button('sanctum',metaSanctumLabel())+button('guide','기술과 조작법')+button('fieldBook','등불과 상인 안내')+button('runes','기술 룬')+button('config','환경 설정')+button('records','여정 기록')+button('home','저장 후 첫 화면')+'</div>','middle')
+ '<div class="pauseStats">레벨 '+S.lv+'　·　'+clock(S.seconds)+'　·　'+S.kills+' 처치'+metaTitleLine()+'</div><div class="choices">'+button('close','계속 싸우기','primary')+button('sanctum',metaSanctumLabel())+button('roads4','종족 특성')+button('catalog4','밤의 도감')+button('guide','기술과 조작법')+button('fieldBook','등불과 상인 안내')+button('runes','기술 룬')+button('config','환경 설정')+button('records','여정 기록')+button('home','저장 후 첫 화면')+'</div>','middle')
 }
 function guide(){
  if(R)return battleGuide();
  show('guide',head(H.name+' · '+H.job,'pause')+'<div class="help"><p>'+H.passive+'</p>'+H.moves.map((m,i)=>'<div class="ability">'+icon('skills',S.id*4+i)+'<div><b>'+m[0]+'　'+fmtS(m[1]*(1-A.cdr/100)*runeCD(S.runes[i]))+'</b><p>'+m[2]+'</p></div></div>').join('')+
  '<h3>길 찾기와 전투</h3><p>위쪽 목표를 누르면 다음 봉인이나 가까운 적에게 이동합니다. 바닥을 눌러 이동하고 적을 누르면 추적해 공격합니다. 공격 버튼을 누르고 있으면 가까운 적을 계속 공격합니다.</p>'+
  '<p>붉은 예고 범위를 벗어나거나 회피하세요. 주황색 고리 안쪽은 안전합니다. 적 12마리마다 물약 하나를 얻습니다. 장비 이름표를 누르면 해당 장비를 줍습니다.</p>'+
- '<p>흡혈은 최대 생명력의 14%까지 한 번에 회복합니다. 한도는 매초 1막 8.9%, 2막 6.2%씩 다시 찹니다.</p><p>키보드　'+(opts.alt?'방향키로 이동 · QWER 기술':'WASD로 이동 · 1~4 기술')+'<br>J 연속 공격 · Space 회피 · F 물약 · G 줍기<br>I 가방 · T 특성 · Tab 목표 · Esc 멈춤<br>B 점화 · U 기술 룬 · M 별철 상인 · K 성소</p>'+
+ '<p>흡혈은 최대 생명력의 14%까지 한 번에 회복합니다. 한도는 매초 1막 8.9%, 2막 6.2%씩 다시 찹니다.</p><p>키보드　'+(opts.alt?'방향키로 이동 · QWER 기술':'WASD로 이동 · 1~4 기술')+'<br>J 연속 공격 · Space 회피 · F 물약 · G 줍기<br>I 가방 · T 특성 · Tab 목표 · Esc 멈춤<br>B 점화 · U 기술 룬 · M 별철 상인</p>'+
  '<p>지도의 금빛 점은 목표, 붉은 점은 적, 흰 점은 자신입니다. 보라색은 새 룬, 청록색은 중복 룬입니다. 정예와 수문장을 쓰러뜨리거나 봉인함을 열면 룬을 얻습니다. 상인의 룬 주머니는 별철 10개입니다.</p></div>','middle')
 }
 function quit(){save();title()}
@@ -126,10 +127,10 @@ function compare(it){
   return '<div><span>'+attrs[k]+'</span><b>'+(!worn?stat(k,b)+' → ':'')+stat(k,a)+'</b>'+(!worn?'<strong class="'+(d>0?'green':d<0?'red':'')+'">'+(d>0?'▲ '+stat(k,d):d<0?'▼ '+stat(k,-d):'동일')+'</strong>':'')+'</div>'
  }).join('')+'</div>'+
  (it.grade===3?'<p class="power">'+relics[relicId(it)][1]+'</p>':prev?.grade===3?'<p class="red">교체 시 전설 효과 해제</p>':'')+
- '<div class="pair actions">'+(forgeView?
- button('upgrade',it.up>=5?'최대 강화':'강화 · '+cost,'primary')+button('reroll',it.grade?'재연마 · '+roll:'일반 장비 불가'):
+ weavePanel4(it)+forgePanel4(it)+'<div class="pair actions">'+(forgeView?
+ button('upgrade',it.up>=5?'최대 강화':'강화 · '+cost,'primary')+button('reroll',it.grade?'재련 · '+roll:'일반 장비 불가'):
  button(worn?'unequip':'equip',worn?'해제':'장착','primary')+button(worn?'forge':'scrap',worn?'대장간':'분해 +'+val))+'</div>'+
- (forgeView?'<p class="muted">강화는 주 능력치 상승, 재연마는 추가 옵션 변경입니다. 별철을 소모합니다.</p>':'')+'</div>'
+ (forgeView&&R&&it.grade===3?button('inherit4','전설 계승　·　심장석 '+S.cinders4+'개 보유','wide alter4'):'')+(forgeView?'<p class="muted">강화는 주 능력치 상승, 재련은 추가 옵션 변경입니다. 한 줄을 보존하면 별철 4개가 추가됩니다.</p>':'')+'</div>'
 }
 function inventory(open=false){
  if(open){selected=S.bag[0]||S.gear.find(Boolean)||null;forgeView=false}
@@ -170,13 +171,7 @@ function manage(act){
    const key=Object.keys(it.stats)[0];it.stats[key]=Math.max(it.stats[key]+1,rollStats(it)[key]);
    sound.play('forge');say('강화 성공   +'+it.up)
   }
-  if(act==='reroll'){
-   if(!it.grade)return say('마법 등급부터 재연마할 수 있습니다.');
-   const cost=reforgeCost(it);if(S.ore<cost)return say('별철이 부족합니다.');
-   S.ore-=cost;let base=Object.keys(it.stats)[0],before=it.stats;
-   for(let tries=0;tries<10;tries++){it.stats=rollStats(it);it.stats[base]=before[base];if(JSON.stringify(it.stats)!==JSON.stringify(before))break}
-   sound.play('forge');say('추가 옵션 변경 완료')
-  }
+  if(act==='reroll')mill4(it)
  }
  recalc();save();inventory()
 }
@@ -207,16 +202,16 @@ function minimap(){
  if(!R)dot(spot(),'#ffbf48',9+Math.sin(G.t*5)*1.5);
  for(let e of G.enemies)dot(e,e.boss?'#ff5521':'#ff6464',e.boss?9:e.elite?7:4.8);
  for(let d of G.drops)if(isStone(d))dot(d,stoneTint(d.stone),6);else if(d.it.grade>=2)dot(d,colors[d.it.grade],3);
+ if(R&&activePoint())dot(activePoint(),'#ffe583',11);
  if(R)for(const o of G.souls)if(o.type==='magnet'||o.type==='box')dot(o,o.type==='box'?'#fcc358':'#dd9dff',6);
  dot(P,'#fff',7)
 }
 function set(id,value){const e=$(id);if(e.textContent!==String(value))e.textContent=value}
 function updateHUD(){
- metaRefreshBadge();
  if(R)return updateTrialHUD();
  let boss=G.boss&&!G.boss.dead;updateCamp();
  set('lv','레벨 '+S.lv);set('hp',Math.ceil(P.hp)+' / '+A.hp);$('hpbar').style.width=pct(P.hp,A.hp);$('xpbar').style.width=pct(S.xp,need());
- set('bagCount',S.bag.length||'');set('state',metaHudTag()+(P.wet?'물가 · 공격·이속 −20%':P.hide?'은신 · 다시 눌러 기습':P.guard?'피해 절반 감소':S.cycle?difficulty(S):''));
+ set('bagCount',S.bag.length||'');set('state',P.wet?'물가 · 공격·이속 −20%':P.hide?'은신 · 다시 눌러 기습':P.guard?'피해 절반 감소':S.cycle?difficulty(S):'');
  $('bossHud').hidden=!boss;$('quest').hidden=!!boss;if(boss){
   set('bossTitle',Z.boss+'　·　'+G.boss.phase+'단계');$('bossBar').style.width=pct(G.boss.hp,G.boss.max);set('bossHP',Math.ceil(G.boss.hp)+' / '+G.boss.max)
  }
@@ -238,7 +233,7 @@ function updateHUD(){
  minimap()
 }
 function action(a){
- sound.unlock();if(metaAction(a))return;sound.play('ui');if(trialAction(a)||campAction(a))return;
+ sound.unlock();if(metaAction(a))return;sound.play('ui');if(action4(a)||trialAction(a)||campAction(a))return;
  if(/^hero\d/.test(a)){bookMove=-1;return selectHero(+a.slice(4))}
  if(/^open\d/.test(a)){if(S)save();sound.fight(false);bookMove=-1;return selectHero(+a.slice(4))}
  if(/^info\d/.test(a)){let n=+a.slice(4);bookMove=n===bookMove?-1:n;return selectHero()}
@@ -286,8 +281,10 @@ function escape(){
  if(!modal){if(mode==='play')pause();if(mode==='select')title();return}
  if(['end','perk','defeat','draft','victory','ascend'].includes(modal))return;
  if(modal==='meta')return metaEscape();
+ if(modal==='sets4')return merchant();
+ if(['catalog4','map4','tree4'].includes(modal)&&S)return pause();
  if(modal==='codex'&&G.bookPause)return pause();
- if(modal==='fieldBook'||modal==='runes'&&runeFrom==='pause')pause();else if(modal==='runes'&&runeFrom==='trader')merchant();else if(modal==='runes'&&runeFrom==='bag')inventory();else if(['sheet','confirm'].includes(modal))inventory();
+ if(modal==='fieldBook'||modal==='runes'&&runeFrom==='pause')pause();else if(modal==='runes'&&runeFrom==='trader')merchant();else if(modal==='runes'&&runeFrom==='bag')inventory();else if(['sheet','confirm','inherit4','inheritConfirm4'].includes(modal))inventory();
  else if(['config','guide'].includes(modal)&&mode==='play')pause();else hide()
 }
 

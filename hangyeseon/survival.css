@@ -263,3 +263,157 @@
  .draftHead{margin-bottom:16px}
 }
 
+
+/* 별을 벼리는 밤 */
+.window.wide4{width:906px;background:linear-gradient(148deg,#241c16f5,#121211fc 45%,#0c1011fc),url(assets/art/cloister.webp) 50%/cover}
+.wide4 header{margin-bottom:13px}
+.wide4 h3,.setStory b,.point4 b,.trialMenu .road4,.list4 .learned h3{color:#f3ce8f}
+.point4,.seals4{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 18px}
+.point4{font-size:14px;color:#d3c5ae}.point4 b{font-size:16px;white-space:nowrap}
+.seals4 p{flex:1;color:#dfd4c0;border-left:2px solid #906e43;background:#65514030;padding:10px;margin:0}.seals4 b{color:#ebbe8b}
+.trees4,.list4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.path4{display:flex;flex-direction:column;padding:15px;border:1px solid #7a6448;background:linear-gradient(150deg,#372b21a8,#0e1010e6)}
+.path4>div,.path4 section,.list4 article{display:flex;align-items:center;gap:10px}
+.path4 .icon{width:62px;height:62px;border:1px solid #977348}
+.path4 h3{font-size:19px}.path4 small{margin-left:auto;color:#efd090}
+.path4 ol{margin:14px 0;padding:0;list-style:none;flex:1;display:grid;align-content:start;gap:5px}
+.path4 li{display:flex;align-items:center;text-align:left;gap:11px;color:#a99d8a;font-size:14px;line-height:1.56;min-height:58px;border-top:1px solid #55473173}
+.path4 li b{border:1px solid #806448;border-radius:50%;width:26px;line-height:24px;text-align:center;flex:none}
+.path4 li.learned,.lit4,.setStory span.lit4,.list4 .lit4{color:#a0dfc5}
+.path4 li.future{color:#ffdaad}
+.path4 section button{flex:1;padding:0;font-size:14px;min-height:43px;letter-spacing:0}
+.path4 section .primary{flex:1.55}
+.wide4 button:disabled,.fateBtns button:disabled{filter:grayscale(1);opacity:.38}
+.list4{grid-template-columns:1fr 1fr;gap:8px}
+.list4 article{border:1px solid #66543e;background:linear-gradient(115deg,#382c2159,#110f0dd1);padding:12px;text-align:left}
+.list4 h3{font-size:16px}.list4 small,.list4 button{margin-left:auto;color:#d6bf9d;white-space:nowrap}
+.list4 .icon{width:57px;height:57px;border:1px solid #91714b}
+.list4 p,.list4 h3{margin:0}
+.list4 p{color:#d6cdbf;font-size:13px;margin-top:3px}
+.list4 .glint4{border-color:#e1be73;background:#4835277d}
+.list4 .lost4 .icon{filter:grayscale(1) brightness(.36)}.list4 .lost4 h3{color:#b2a595}.list4 .lost4 p{color:#baaf9f}
+.list4 .weave4 button{padding:3px 9px;font-size:13px;min-width:60px}
+.list4 .weave4 .icon{width:43px;height:43px}
+.scroll4{max-height:min(58vh,520px);overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#775836 #110d09;overscroll-behavior:contain}
+.scroll4 *{touch-action:pan-y}
+.book4{display:flex;gap:6px;margin-bottom:13px;overflow-x:auto;touch-action:pan-x;scrollbar-width:thin;padding-bottom:3px}
+.book4 button{padding:3px 11px;white-space:nowrap;flex:1;touch-action:pan-x}
+.kept,.fateBtns button.kept,.fixline button.kept{color:#ffe4ae;border-color:#cca56a;background:linear-gradient(140deg,#624430,#3a291e)}
+.extensionWindow4{margin:auto;background:none;border:none;overflow:visible;padding:0;max-width:100%;color:var(--bone)}
+.extensionWindow4::backdrop{background:#030407e8}.extensionWindow4 .window{margin:auto}
+.setStory,.fixline{font-size:13px;text-align:left;padding:9px 0;border-top:1px solid #5b493775}
+.setStory span{display:block;margin-top:2px;color:#c9b89b;line-height:1.45}
+.fixline div{display:flex;gap:5px;margin-top:6px}
+.fixline button{font-size:12px;letter-spacing:0;padding:5px;flex:1;min-height:39px}
+.track4{font-size:13px}
+.fateWindow{overflow:auto!important;scrollbar-width:thin}
+.drawPart{display:flex;flex-direction:column;gap:7px;min-width:0}
+.drawPart .drawCard{flex:1;width:100%;min-height:0}
+.drawPart.pinned .drawCard{border-color:#f5c484;box-shadow:0 0 12px #df9e594f}
+.fateBtns{display:flex;gap:6px;align-items:stretch}
+.fateBtns button{flex:1;color:#f1dab6;border-color:#765a39;font-size:14px;letter-spacing:0;min-height:42px}
+.fateBtns button:last-child{color:#ffad9e;background:linear-gradient(#382321,#211413);border-color:#794239}
+.fateWindow footer b{color:#ffbc9b}
+.fateWindow .drawCard small{letter-spacing:0}
+.runeWindow .stoneGrid{max-height:288px;overflow:auto;padding:3px;scrollbar-color:#906d47 #0f0d0a;scrollbar-width:thin;touch-action:pan-y}
+.runeWindow .stoneGrid *{touch-action:pan-y}
+.runeWindow .stoneGrid button{min-height:52px}
+.runeWindow .skillList{align-self:start}
+.runeWindow .skillList button{min-height:66px}
+.trialMenu .choices .primary{grid-column:auto;font-size:16px;padding:6px 10px}
+.compact .wide4 .point4{font-size:12px;gap:6px;margin:6px 0 10px}
+.compact .point4 b,.compact .list4 h3{font-size:14px}
+.compact .wide4 h2{font-size:19px}.compact .wide4 header{margin-bottom:6px}
+.compact .path4{padding:9px}
+.compact .path4 h3{font-size:16px}.compact .path4 .icon{height:39px;width:39px}
+.compact .path4 li{font-size:12px;min-height:35px;padding:4px 0;gap:5px}
+.compact .path4 ol{margin:7px 0 9px;gap:2px}
+.compact .wide4 .muted{font-size:12px;margin:11px 0 0}
+.compact .list4 .icon{width:44px;height:44px}
+.compact .list4 p,.compact .seals4 p{font-size:12px}.compact .list4 article{padding:8px;gap:8px}
+.compact .book4{margin-bottom:7px}
+.compact .runeWindow .skillList button{min-height:40px}
+.compact .setStory,.compact .fixline,.compact .track4{font-size:12px;padding:5px}
+.compact .fixline button{padding:3px;min-height:42px}
+.compact .titleSub{gap:3px}
+.compact .titleSub button{padding:4px;letter-spacing:0}
+.compact .fateBtns button{min-height:40px;font-size:13px}
+.compact .draftWindow .drawCard p{font-size:12px;line-height:1.38}
+.compact .fateWindow .draftHead small{letter-spacing:0}
+.compact .trialMenu .choices button{font-size:14px;letter-spacing:0}
+.compact .runeWindow .stoneGrid{max-height:201px;gap:5px}
+.compact .runeWindow .stoneGrid button{min-height:44px}
+.compact .bagWindow .inspect .power{font-size:12px}
+@media (orientation:landscape) and (max-height:525px){
+ .compact .window.fateWindow{padding:7px 12px}
+ .compact .fateWindow .drawCard .frameArt{width:51px;height:51px}
+ .compact .fateWindow .drawCard .poem{padding:3px 5px}
+ .compact .fateWindow .drawCard .aura{padding:4px}
+ .compact .fateWindow .draftHead{margin:0 auto 7px}
+ .compact .fateWindow .drawPart{gap:5px}
+ .compact .fateWindow .draftHead h1{font-size:17px}
+ .compact .fateWindow .drawCard h2{font-size:16px;margin-top:1px}
+ .compact .fateWindow .drawCard p{margin:2px 0}
+ .compact .fateWindow footer{padding-top:6px}
+ .compact .bagWindow .itemSide{overflow:auto;touch-action:pan-y;max-height:calc(100dvh - 111px)}
+ .compact .bagWindow .itemSide *{touch-action:pan-y}
+ .compact .window.wide4{padding:8px 15px}
+ .compact .wide4 .point4{margin:5px 0 7px}
+ .compact .path4 li b{width:22px;line-height:20px}
+ .compact .path4 section button{min-height:36px}
+ .compact .seals4{margin-bottom:7px}
+ .compact .seals4 p{padding:5px}
+ .compact .wide4 .scroll4{max-height:calc(100dvh - 195px)}
+ .compact .book4 button{min-height:37px;font-size:13px;padding-inline:9px}
+ .compact .runeWindow .stoneGrid{max-height:calc(100dvh - 191px)}
+ .compact .runeLayout .skillList,.compact .runeLayout .stoneGrid{gap:4px}
+ .compact .runeWindow .stoneGrid button{min-height:43px}
+ .compact .trialMenu .recap p{font-size:12px}
+ .compact .trialMenu .choices{gap:6px}
+}
+.portrait .titleSub button{font-size:13px}
+.portrait .fateWindow .drawPart{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:6px}
+.portrait .fateWindow .fateBtns{flex-direction:column;gap:6px}
+.portrait .fateWindow .fateBtns button{padding:2px;font-size:13px;line-height:1.4}
+.portrait .fateWindow .drawCard .aura{column-gap:8px;grid-template-columns:26% 1fr;padding:7px 6px}
+.portrait .fateWindow .drawCard small{font-size:11px}
+.portrait .fateWindow .drawCard h2{font-size:17px}
+.portrait .fateWindow .drawCard .recipe{font-size:11px;letter-spacing:-.03em;line-height:1.4;margin-top:4px}
+.portrait .fateWindow .drawCard .poem strong{font-size:11px}
+.portrait .fateWindow .draftHead small{font-size:12px}
+.portrait .fateWindow .drawCard p{font-size:13px}
+.portrait .fateWindow .drawCard .frameArt{grid-row:span 2}
+.portrait .runeWindow .stoneGrid{max-height:29vh}
+.portrait .runeWindow .skillList button{min-height:48px}
+.portrait .book4{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.portrait .book4 button{padding:2px 5px;font-size:13px;min-height:40px}
+.portrait .seals4{display:grid;grid-template-columns:1fr;gap:4px}
+.portrait .seals4 p{padding:6px}
+.portrait .wide4 .list4,.portrait .trees4{grid-template-columns:1fr}
+.portrait .trees4{gap:8px}
+.portrait .wide4 .point4 span{font-size:11px}
+.portrait .path4{position:relative;padding:10px 12px}
+.portrait .path4 ol{display:flex;flex-direction:column;gap:1px;margin-bottom:0}
+.portrait .path4 li{min-height:29px;padding:3px;gap:8px}
+.portrait .path4 li b{width:19px;line-height:17px;font-size:11px}
+.portrait .path4 small{margin-left:0}
+.portrait .path4 section{position:absolute;right:10px;top:9px;gap:4px}
+.portrait .path4 section button,.portrait .path4 section button.primary{padding:0 10px;min-height:40px;white-space:nowrap;font-size:12px}
+.portrait .path4 section button.primary{min-width:64px}
+.portrait .wide4 header{margin-bottom:6px}
+.portrait .wide4 .scroll4{max-height:56dvh}
+.portrait .bagWindow .bagGrid{max-height:15dvh}
+.portrait .wide4 .list4 article button{font-size:12px}
+.portrait .trialMenu .choices{grid-template-columns:1fr 1fr}
+.portrait .trialMenu .choices button{font-size:14px;min-height:48px}
+.portrait .wide4 .point4{margin-bottom:12px}
+@media(max-width:360px){
+ .portrait .path4 small{display:none}
+ .portrait .path4 .icon{width:34px;height:34px}
+ .portrait .titleSub button{font-size:12px}
+}
+
+.bagWindow .alter4{margin-top:8px;background:#27211a;border-color:#926638;color:#ffda96;font-size:14px;min-height:42px}
+.portrait .path4 button.primary:before,.portrait .path4 button.primary:after{display:none}
+.extension4{font-family:inherit;background:#291e14;color:#ffe1a8;border:1px solid #906b40;min-height:38px;padding:4px 13px;cursor:pointer}
+.extensionWindow4 .window{max-width:94vw;max-height:92dvh}

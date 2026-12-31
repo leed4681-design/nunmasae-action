@@ -27,15 +27,7 @@ function trialAction(a){
  }
  return true
 }
-function drawDraft(){
- const curr=R.cards.map((id,j)=>{
-  const [type,name,desc,stat,link,img,tone,aw]=cardInfo(id);
-  return button('draft'+j,'<div class="aura" style="--tone:'+tone+'"><div class="frameArt">'+img+'</div><div class="poem"><small>'+type+'</small><h2>'+name+'</h2><p>'+desc+'</p><strong>'+stat+'</strong></div><div class="recipe">'+link+'</div><kbd>'+(j+1)+'</kbd></div>','drawCard'+(aw?' evolve':''))
- }).join('');
- show('draft','<div class="draftHead"><div class="drawLine"></div><small>'+timeText(R.t)+'　·　'+R.kills+' 처치</small><h1>레벨 '+R.level+'　<span>힘을 고르세요</span></h1></div><div class="drawThree">'+curr+'</div>'+
- '<footer><small>전투 일시정지　·　이번 도전에서만 유지</small>'+button('reshuffle','다시 뽑기　'+R.reroll+'회','slim')+'</footer>','draftWindow');
- panel.querySelector('[data-do="reshuffle"]').disabled=R.reroll===0
-}
+function drawDraft(){hand4()}
 function buildBook(){
  G.bookPause=modal==='pause';
  const lines=chants.map((t,i)=>{
@@ -52,20 +44,20 @@ function buildBook(){
 }
 function trialPause(){
  save();
- show('pause',head(R.endless?'무한 심연':'심연 서바이벌')+'<div class="recap"><h3>'+Z.name+'　·　'+timeText(R.t)+'</h3><p>'+hazards[S.zone][1]+'</p></div>'+
- '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+metaTitleLine()+'</div><div class="choices">'+
- button('close','계속 싸우기','primary')+button('sanctum',metaSanctumLabel())+button('build','각성 도감')+button('runes','기술 룬')+button('inventory','가방 · 대장간')+button('trader','별철 상인')+
+ show('pause',head(R.endless?'무한 심연':'심연 서바이벌')+'<div class="recap"><h3>'+Z.name+'　·　'+timeText(R.t)+'</h3><p>'+R.affixes.map(i=>seals[i][0]).join(' · ')+'　|　'+hazards[S.zone][1]+'</p></div>'+
+ '<div class="pauseStats">전투 레벨 '+R.level+'　·　'+R.kills+' 처치　·　각성 '+countAwake()+'</div><div class="choices">'+
+ button('close','계속 싸우기','primary')+button('roads4','종족 특성'+(left4()?'  ·  '+left4()+'점':''),'road4')+button('map4','전장 변이 · 돌발')+button('catalog4','도감 · 서약')+button('build','각성 도감')+button('runes','기술 룬')+button('inventory','가방 · 대장간')+button('trader','별철 상인')+
  button('guide','기술과 조작법')+button('fieldBook','심연 생존법')+button('config','환경 설정')+button('home','저장 후 첫 화면')+'</div>','middle trialMenu')
 }
 function battleGuide(){
  show('guide',head(H.name+' · '+H.job,'pause')+'<div class="help"><p>'+H.passive+'</p>'+H.moves.map((m,i)=>'<div class="ability">'+icon('skills',S.id*4+i)+'<div><b>'+m[0]+'　'+fmtS(m[1]*(1-A.cdr/100)*runeCD(S.runes[i])*(1-.1*R.mods[i]))+'　·　'+(i===3?'궁극기':'자동')+'</b><p>'+((S.id<2&&i===1)?'자동 시전 시 이동 없이 전방을 휩쓴다. 직접 시전하면 돌진한다.':m[2])+'</p></div></div>').join('')+
  '<h3>이동과 전투</h3><p>화면 왼쪽을 밀어 이동하세요. 이동한 방향으로 대시하며, 손을 뗀 직후에도 마지막 방향을 잠깐 기억합니다. 설정의 한 손 보조는 궁극기·물약·점화를 자동으로 사용합니다. 기본 공격과 종족 기술 3종은 자동 발동합니다. 오른쪽의 대시로 붉은 예고를 피하고 궁극기로 포위망을 뚫으세요. 물약은 생명력 절반을 채웁니다. 적 110명마다 한 병이 보충됩니다.</p>'+
- '<p>키보드　'+(opts.alt?'방향키 · QWER 기술':'WASD · 1~4 기술 · R 궁극기')+'<br>Space 대시 · F 물약 · B 점화 · I 가방 · U 룬<br>M 상인 · C 각성 도감 · K 성소 · Esc 멈춤 · 1~3 카드 선택</p><p>적을 누르면 추적하고 바닥을 누르면 이동합니다. 위쪽 시계를 누르면 각성 조건을 확인할 수 있습니다.</p></div>','middle')
+ '<p>키보드　'+(opts.alt?'방향키 · QWER 기술':'WASD · 1~4 기술 · R 궁극기')+'<br>Space 대시 · F 물약 · B 점화 · I 가방 · U 룬<br>M 상인 · C 각성 도감 · Esc 멈춤 · 1~3 카드 선택</p><p>적을 누르면 추적하고 바닥을 누르면 이동합니다. 위쪽 시계를 누르면 각성 조건을 확인할 수 있습니다.</p></div>','middle')
 }
 function survivalBook(){
  show('fieldBook',head('심연 생존법','pause')+'<div class="fieldBook">'+
- '<h3>구슬과 각성</h3><p>푸른 구슬을 따라가세요. 보라색 자석에 닿으면 전장 전체의 경험치를 끌어옵니다. 레벨이 오르면 세 장 중 하나를 고릅니다. 자동 기술은 세 종류까지 배울 수 있습니다. 4단계 기술과 알맞은 지속 효과 또는 장착한 룬이 만나면 즉시 각성합니다.</p>'+
- '<h3>점화와 어둠</h3><p>꺼지지 않는 거점 등불은 정신력을 회복합니다. 가까운 불씨가 없으면 점화로 발밑에 모닥불을 피웁니다. 모닥불 안에서는 생명력과 정신력을 회복하고 공격 피해가 18% 오릅니다. 재점화로 두 번까지 범위와 회복량을 늘립니다.</p><p>점화하려면 부싯돌 1개, 없으면 별철 3개가 듭니다. 적 58명을 잡으면 부싯돌을 얻습니다. 정신력 35 미만에서 적이 광폭해집니다. 변이 정예가 폭발하거나 갈라질 때를 조심하세요.</p>'+
+ '<h3>구슬과 각성</h3><p>푸른 구슬을 따라가세요. 보라색 자석에 닿으면 전장 전체의 경험치를 끌어옵니다. 레벨이 오르면 세 장 중 하나를 고릅니다. 자동 기술은 세 종류까지 배울 수 있습니다. 고정한 카드 한 장은 다시 뽑아도 남습니다. 금지하면 이번 판에는 다시 나오지 않습니다. 멈춤 메뉴에서 종족 특성과 전장 변이를 확인하세요. 4단계 기술과 알맞은 지속 효과 또는 장착한 룬이 만나면 즉시 각성합니다.</p>'+
+ '<h3>세트와 계승</h3><p>별철 상인의 세트 추적으로 원하는 세트를 모으세요. 같은 세트를 두 부위, 네 부위에 입으면 추가 효과가 열립니다. 돌파 수문장은 심장석 한 개, 무한 심연 수문장은 두 개를 줍니다. 대장간에서 심장석 세 개로 발견한 같은 부위의 전설 효과를 계승합니다. 세트와 능력치는 유지됩니다.</p><h3>점화와 어둠</h3><p>꺼지지 않는 거점 등불은 정신력을 회복합니다. 가까운 불씨가 없으면 점화로 발밑에 모닥불을 피웁니다. 모닥불 안에서는 생명력과 정신력을 회복하고 공격 피해가 18% 오릅니다. 재점화로 두 번까지 범위와 회복량을 늘립니다.</p><p>점화하려면 부싯돌 1개, 없으면 별철 3개가 듭니다. 적 58명을 잡으면 부싯돌을 얻습니다. 정신력 35 미만에서 적이 광폭해집니다. 변이 정예가 폭발하거나 갈라질 때를 조심하세요.</p>'+
  '<h3>전리품과 기록</h3><p>매분 보물 정예를 잡으면 전설과 룬, 상자, 자석을 얻습니다. 5분마다 수문장이 출현합니다. 장비와 룬은 가까이 가거나 잠시 기다리면 챙깁니다. 자석은 직접 다가가세요. 가방이 가득 차면 보관함으로 넘어갑니다. 지도에 금색 점으로 표시된 봉인함은 가까이 가면 열립니다.</p>'+
  '<p>도전이 끝나면 선택한 카드는 사라집니다. 종족 레벨·특성·장비·룬은 남습니다. 무한 심연은 5분마다 적이 강해지며, 5분 돌파와 진행 상황을 따로 저장합니다.</p></div>','middle')
 }
@@ -83,7 +75,7 @@ function trialWin(){
  gatherAll();save();
  const done=S.zone===5;
  show('victory','<h3>'+Z.name+'  ·  '+difficulty(S)+'</h3><h1>'+Z.boss+' 격파</h1>'+results()+
- '<p>'+Z.end+'</p><p class="muted">모든 전리품을 회수했습니다. 다음 도전에서 카드를 새로 고릅니다.</p>'+
+ '<p>'+Z.end+'</p><p class="muted">심장석 +1　·　보유 '+S.cinders4+'개　·　대장간에서 전설 효과를 계승할 수 있습니다.</p>'+
  '<div class="choices">'+button('beyond',done?tier(S.cycle+1)+' 도전　›':zones[S.zone+1].name+' 돌파　›','primary')+
  '<div class="pair">'+button('inventory','장비 정리')+button('trader','별철 상인')+'</div><div class="pair">'+button('goDeep','무한 심연')+button('home','저장 후 첫 화면')+'</div></div>','middle summary trialSummary')
 }
@@ -91,7 +83,7 @@ function trialHUD(){
  screenUI.hidden=panel.hidden=true;hud.hidden=false;
  const inputs=[[4,'대시','Space','utility',2],[3,'궁극기',opts.alt?'R':'R · 4','skills',S.id*4+3],[5,'물약','F','utility',0],[8,'점화','B','runes',9]];
  hud.innerHTML='<div class="hudShade"></div><button class="vitals" data-do="inventory"><div class="disk">'+face(S.id)+'</div><div class="bars"><div class="lv"><b>'+H.name+'</b><span id="lv"></span></div><div class="hp"><i id="hpbar"></i><strong id="hp"></strong></div><div class="psy"><i id="mindBar"></i><strong id="mind"></strong></div><div class="xp"><i id="xpbar"></i></div><div id="state"></div></div></button>'+
- '<div class="topRight">'+button('runes',icon('runes',1)+'<span>룬</span>','runeKey')+button('sanctum',icon('utility',8)+'<span>성소</span>','runeKey sanctumKey survOnly')+button('inventory',icon('utility',3)+'<span id="bagCount"></span>','pack')+button('pause','<i></i><i></i>','pause')+'</div>'+
+ '<div class="topRight">'+button('runes',icon('runes',1)+'<span>룬</span>','runeKey')+button('inventory',icon('utility',3)+'<span id="bagCount"></span>','pack')+button('pause','<i></i><i></i>','pause')+'</div>'+
  '<button data-do="build" class="hourglass"><div class="clockTitle">'+(R.endless?'무한 심연 · ':'')+Z.name+'</div><div class="timeRow"><b id="elapsed"></b><span id="slain"></span></div><div id="stages">'+[1,2,3,4,5].map(j=>'<i><u id="step'+j+'"></u></i>').join('')+'</div><div id="until"></div></button>'+
  '<button data-do="build" id="mapBox" aria-label="각성 도감"><canvas id="map" width="232" height="150"></canvas></button>'+
  button('trader',icon('utility',7)+'<span id="shopOre"></span>','market')+
@@ -112,7 +104,7 @@ function updateTrialHUD(){
  $('mindBar').style.width=S.mind+'%';$('mindBar').parentElement.classList.toggle('panic',G.haunt);
  const fire=inLight(P);
  set('mind','정신 '+Math.ceil(S.mind)+'  '+(G.cleared?'안정':P.lit?(fire?.permanent?'등불':'모닥불'):G.haunt?'광폭':'어둠'));
- set('state',metaHudTag()+(P.wet?'물가 · 공격·이속 −20%':P.hide?'은신':P.guard?'수호 · 피해 절반':fire&&!fire.permanent?'화력 '+(fire.rank+1)+' · 공격 +18%':G.storm?'월식':R.magTime>0?'자석 · 전장 흡수':''));
+ set('state',P.wet?'물가 · 공격·이속 −20%':P.hide?'은신':P.guard?'수호 · 피해 절반':fire&&!fire.permanent?'화력 '+(fire.rank+1)+' · 공격 +18%':G.storm?'월식':R.magTime>0?'자석 · 전장 흡수':'');
  set('bagCount',S.bag.length||'');set('shopOre','상인 · '+S.ore);
  set('elapsed',timeText(R.t));set('slain',R.kills+' 처치');
  const t=R.endless?R.t%300:Math.min(300,R.t);
@@ -125,7 +117,7 @@ function updateTrialHUD(){
  }
  set('banner',G.callT?G.callout:'');set('intro',G.intro&&R.t<2.3?'제'+(S.zone<3?1:2)+'막　·　'+Z.land:'');
  set('combo',G.comboT&&G.combo>9?G.combo+' 연속 처치':'');
- set('hint',!savedOK?'저장 공간을 확인하세요':R.t<6?(small?(opts.oneHand?'한 손 보조 켜짐  ·  왼쪽을 밀어 이동':'왼쪽을 밀어 이동  ·  공격 자동'):'WASD 이동　·　공격 자동　·　R 궁극기　·　C 각성 도감'):R.t>7&&R.t<11?'푸른 구슬을 모아 기술을 선택하세요':R.t>34&&R.t<39?'보라색 자석에 닿으면 구슬을 모두 흡수합니다':'');
+ set('hint',eventLine()||(R.t>=11&&R.t<=16?'전장 변이  ·  '+R.affixes.map(i=>seals[i][0]).join(' · '):R.t>=16&&R.t<20&&left4()?'멈춤에서 종족 특성 '+left4()+'점을 사용하세요':'')||(!savedOK?'저장 공간을 확인하세요':R.t<6?(small?(opts.oneHand?'한 손 보조 켜짐  ·  왼쪽을 밀어 이동':'왼쪽을 밀어 이동  ·  공격 자동'):'WASD 이동　·　공격 자동　·　R 궁극기　·　C 각성 도감'):R.t>7&&R.t<11?'푸른 구슬을 모아 기술을 선택하세요':R.t>34&&R.t<39?'보라색 자석에 닿으면 구슬을 모두 흡수합니다':''));
  for(let i of [3,4,5]){
   const t=P.cd[i];$('cd'+i).style.setProperty('--wait',t?pct(t,P.cool[i]):'0%');
   set('cd'+i,t?(t<1?t.toFixed(1):Math.ceil(t)):'');$('cmd'+i).classList.toggle('cool',!!t)

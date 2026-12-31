@@ -24,7 +24,7 @@ const arts=[
 const glowColors=['#f2ce83','#90cff5','#f8955d','#ff908a','#b1df84','#83e2d8'];
 const countAwake=()=>R.awake.filter(Boolean).length;
 const spellName=i=>chants[i][+R.awake[i]];
-const spellIcon=i=>icon('abyss',i+(R.awake[i]?6:0));
+const spellIcon=i=>spirit4(i,R.awake[i]);
 const matchingRune=i=>S.runes.some(a=>a.includes(chants[i][2]));
 const qualifies=i=>R.passives[i]>0||matchingRune(i);
 const xpGoal=()=>Math.floor(4+R.level*5.4+R.level*R.level*.59);
@@ -56,6 +56,14 @@ function autoFight(e){
  }
 }
 function upgradeText(i,n){
+ if(i>=6)return [
+  '얼음창 '+(2+n)+'개 · '+(117+n*31)+'%',
+  '사냥 '+(3.6+.55*n).toFixed(1)+'초 · '+(103+33*n)+'%',
+  '저주 4초 · '+(123+45*n)+'%',
+  (1+Math.floor(n/2))+'회 · '+(190+n*38)+'%',
+  '반경 '+(105+n*12)+' · '+Math.round(31+n*11.8)+'%',
+  (2.4+.36*n).toFixed(1)+'초 · '+Math.round(69+21.5*n)+'%'
+ ][i-6];
  return [
   '칼날 '+(n+1)+'자루 · 접촉 피해 '+(52+17*n)+'%',
   '최대 '+(3+2*n)+'명 · 피해 '+(92+24*n)+'%',
@@ -66,51 +74,25 @@ function upgradeText(i,n){
  ][i]
 }
 function cardInfo(id){
- const i=+id[1],type=id[0],n=R.spells[i]+1;
+ const i=+id.slice(1),type=id[0],n=R.spells[i]+1;
  if(type==='s'){
   const awake=n===4&&qualifies(i);
   const sub=R.awake[i]?'각성':qualifies(i)?'조합 완성':blessings[i][0]+' 또는 '+stoneName(chants[i][2])+' 룬';
   return [awake?'각성':n===1?'새 자동 기술':'기술 강화',awake?chants[i][1]:chants[i][0],
    awake?chants[i][4]:chants[i][3],awake?'즉시 각성 · '+chants[i][0]:upgradeText(i,n),
-   awake?'각성 완료':n+'/4  ·  '+sub,icon('abyss',i+(awake?6:0)),glowColors[i],awake]
+   awake?'각성 완료':n+'/4  ·  '+sub,spirit4(i,awake),glowColors[i],awake]
  }
+ if(type==='p'&&i>=12)return ['지속 효과',blessings[i][0],blessings[i][1],'모든 기술에 적용',(R.passives[i]+1)+'/2  ·  지속 강화',icon('runes',blessings[i][2]),'#d9bc84'];
  if(type==='p'){
   const awake=R.spells[i]===4&&!R.awake[i];
   return [awake?'각성 조건 완성':'지속 효과',blessings[i][0],blessings[i][1],awake?'즉시 각성 · '+chants[i][1]:chants[i][0]+'의 짝 효과',
    (R.passives[i]+1)+'/2  ·  지속 강화',icon('runes',blessings[i][2]),'#8ed0b1',awake]
  }
  if(type==='m')return ['종족 기술 강화',H.moves[i][0],'피해 +25% · 범위 +10% · 재사용 시간 −10%','현재 '+(R.mods[i]+1)+'/2 단계',i===3?'직접 발동 · 궁극기':'자동 발동 · '+H.name,icon('skills',S.id*4+i),'#ffb78a'];
- if(type==='a')return ['새 연계 기술',arts[i][0],arts[i][1],i===0?'베인 자리에 출혈':i===1?'주변 적 기절':i===2?'화상 4초':'전장 전체 흡수',i<2?'대시로 발동':'궁극기로 발동',icon('abyss',arts[i][2]),'#d0aff0'];
+ if(type==='a')return ['연계 기술',arts[i][0],arts[i][1],isDashArt(i)?'대시 연계':'궁극기 연계','한 번 습득 · 중첩 가능',icon(i<4?'abyss':'invocations',arts[i][2]),'#d0aff0'];
  return ['야영 보급',['생명의 샘','별철 광맥','해 뜨는 약속'][i],['생명력과 물약을 모두 채운다.','별철 15개를 얻는다.','정신력을 채우고 모든 기술을 즉시 준비한다.'][i],'즉시 적용','무한 심연',icon('utility',[0,7,8][i]),'#e8ca86']
 }
-function deal(){
- const pool=[],dealt=[];
- const add=(id,w)=>pool.push({id,w});
- const slots=R.spells.filter(Boolean).length;
- for(let i=0;i<6;i++){
-  if(R.spells[i]<4&&(slots<3||R.spells[i]))add('s'+i,R.spells[i]?8:slots<2?5:3);
-  if(R.passives[i]<2)add('p'+i,R.spells[i]&&!qualifies(i)?6:1.5)
- }
- for(let i=0;i<4;i++){
-  if(R.mods[i]<2)add('m'+i,1.25);
-  if(!R.arts[i]&&R.level>=3)add('a'+i,1.2)
- }
- for(let i=0;i<3&&pool.length<3;i++)add('b'+i,1);
- function drawOne(list){
-  let t=Math.random()*list.reduce((v,p)=>v+p.w,0);
-  let obj=list.find(o=>(t-=o.w)<=0)||list.at(-1);
-  pool.splice(pool.indexOf(obj),1);dealt.push(obj.id)
- }
- for(let k=0;k<3;k++){
-  const auto=pool.filter(a=>a.id[0]==='s'),finish=pool.filter(a=>a.id[0]==='p'&&!R.awake[+a.id[1]]&&R.spells[+a.id[1]]===4);
-  const level=auto.filter(a=>R.spells[+a.id[1]]);
-  if(!k&&finish.length)drawOne(finish);
-  else if(!slots&&auto.length)drawOne(auto);
-  else if(!k&&level.length)drawOne(level);
-  else drawOne(pool)
- }
- return dealt
-}
+function deal(){return deal4()}
 function draft(){
  if(!R.cards){
   R.xp-=xpGoal();R.level++;R.cards=deal();recalc();
@@ -120,52 +102,52 @@ function draft(){
 }
 function chooseCard(j){
  if(modal!=='draft'||!R.cards?.[j])return;
- const id=R.cards[j],i=+id[1];R.cards=null;
+ const id=R.cards[j],i=+id.slice(1);R.cards=null;R.lock=null;
  if(id[0]==='s'){R.spells[i]++;R.cool[i]=0}
  if(id[0]==='p')R.passives[i]++;
  if(id[0]==='m'){R.mods[i]++;P.cd[i]=0}
- if(id[0]==='a'){R.arts[i]=1;P.cd[i<2?4:3]=0}
+ if(id[0]==='a'){R.arts[i]=1;P.cd[isDashArt(i)?4:3]=0}
  if(id==='b0'){P.hp=A.hp;S.potions=3}
  if(id==='b1'){S.ore+=15;R.gold+=15}
  if(id==='b2'){S.mind=100;P.cd.fill(0);R.cool.fill(0)}
  recalc();evolveAll();P.inv=Math.max(P.inv,.76);
  effect(P,7,281,.55,0,true);spark(P,'#ffe3ac',18);sound.play('inscribe');
- metaCheck();save();updateBar();hide();
+ save();updateBar();hide();
 }
 function rerollDraft(){
  if(!R.reroll||modal!=='draft')return;
  const old=R.cards;let keys;
- for(let i=0;i<6;i++){keys=deal();if(keys.some(v=>!old.includes(v)))break}
+ for(let i=0;i<6;i++){keys=deal4(old);if(keys.some(v=>!old.includes(v)))break}
  if(keys.every(v=>old.includes(v)))return say('남은 선택지를 모두 보고 있습니다.');
  R.reroll--;R.cards=keys;save();drawDraft()
 }
 function evolveAll(){
- for(let i=0;i<6;i++){
+ for(let i=0;i<chants.length;i++){
   if(R.spells[i]!==4||R.awake[i]||!qualifies(i))continue;
   R.awake[i]=true;R.cool[i]=0;R.award='각성  ·  '+chants[i][1];G.thrill=1.14;
   G.flash=.38;P.inv=Math.max(P.inv,1.75);effect(P,7,777,1.04,.1,true);spark(P,glowColors[i],75,343);
-  sigilFlash(P,i+6,341,.96);
+  if(i<6)sigilFlash(P,i+6,341,.96);else emblem4(P,i,318,.96);
   for(let j=0;j<9;j++)later(j*.06,()=>{
    const p=pos(P,j*TAU/9,221);
-   effect(p,[0,5,3,1,4,8][i],298,.55,j/9*TAU,true);
+   effect(p,[0,5,3,1,4,8,5,7,4,7,0,3][i],298,.55,j/9*TAU,true);
    area(p,144,1.4,{skill:true,stun:.7})
   });
   later(.12,()=>{impact(10);sound.play('heavy');area(P,418,2,{skill:true,force:330})});
   updateBar()
  }
- metaCheck();
 }
 function sigilFlash(p,i,size,t){G.fxFlow.push({...pt(p.x,p.y),i,size,t,life:t})}
 function dashArt(){
  const a=P.a;
  if(R.arts[0])for(let j=0;j<4;j++)later(j*.05,()=>{
-  effect(P,1,194,.33,a+j*.8);area(P,95,2.4,{skill:true,dot:3})
+  effect(P,1,194,.33,a+j*.8);area(P,95,2.4,{skill:true,tag:3,dot:3})
  });
- if(R.arts[1])later(.2,()=>{stormFork(P,5,1.8,320,true);area(P,167,1.35,{skill:true,stun:.65});effect(P,5,260)})
+ if(R.arts[1])later(.2,()=>{stormFork(P,5,1.8,320,true);area(P,167,1.35,{skill:true,tag:1,stun:.65});effect(P,5,260)})
 }
 function ultArt(){
+ ultimate4();
  if(R.arts[2])for(let j=0;j<6;j++)later(j*.11,()=>{
-  const p=pos(P,j*TAU/6,180);area(p,150,2.35,{skill:true,dot:4});effect(p,3,316,.54)
+  const p=pos(P,j*TAU/6,180);area(p,150,2.35,{skill:true,tag:2,dot:4});effect(p,3,316,.54)
  });
  if(R.arts[3]){vacuum();heal(A.hp*.35,true)}
 }
@@ -177,8 +159,8 @@ function stormFork(p,count,damage,reach,dragon=false,skip=[]){
   later(j*.046,()=>{
    const to=t.dead?near(t,175)||t:t;
    G.fx.push({id:10,blue:true,x:prev.x,y:prev.y,x2:to.x,y2:to.y,t:.25,life:.25});
-   if(!to.dead)strike(to,damage,{skill:true});
-   if(dragon){effect(to,5,154,.35);area(to,84,.66,{skill:true})}
+   if(!to.dead)strike(to,damage,{skill:true,tag:1});
+   if(dragon){effect(to,5,154,.35);area(to,84,.66,{skill:true,tag:1})}
    else spark(to,'#a7dcff',5);
   })
  }
@@ -188,16 +170,17 @@ function castClock(dt){
  if(G.storm>0&&!P.lit)S.mind=Math.max(0,S.mind-1.1*dt);
  R.orbit=(R.orbit+dt*(2.8+.27*R.spells[0]+A.haste*.014))%TAU;
  const rad=1+R.passives[5]*.12;
- for(let i=0;i<6;i++)if(R.spells[i]){
+ for(let i=0;i<chants.length;i++)if(R.spells[i]){
   const n=R.spells[i],aw=R.awake[i];
   if((R.cool[i]-=dt)>0)continue;
   let e=near(P,560*rad);if(!e)continue;
+  if(i>=6){R.spellCount++;castNovel(i,n,aw,rad,e);continue}
   R.cool[i]=i===0?.045:[0,2.95,3.95,2.88,5.6,4.05][i]*(1-A.cdr*.006)*(1-R.passives[1]*.08)*(1-(n-1)*.052)*(aw?.81:1);
   if(i!==0)R.spellCount++;
   if(i===0){
    for(const blade of blades()){
     for(const o of G.enemies)if(!o.dead&&!(o.bladeCD>G.t)&&dist(o,blade)<o.r+39*rad){
-     o.bladeCD=G.t+(aw?.23:.3);strike(o,.52+n*.17,{skill:true});
+     o.bladeCD=G.t+(aw?.23:.3);strike(o,.52+n*.17,{skill:true,tag:0});
      effect(blade,0,112,.19,blade.a+1.6);
     }
    }
@@ -218,7 +201,7 @@ function castClock(dt){
     const p=j?pos(target,j*TAU/6,157):target;
     effect(p,3,r*(j?1.38:2.21),.58);
     if(!j){sound.play('fire');if(aw)sigilFlash(p,8,320,.82)}
-    area(p,r*(j?.72:1),j?1.53:1.43+.44*n,{skill:true,dot:3})
+    area(p,r*(j?.72:1),j?1.53:1.43+.44*n,{skill:true,tag:2,dot:3})
    })
   }
   if(i===3){
@@ -239,7 +222,7 @@ function castClock(dt){
     const r=(193+n*32+j*85)*rad;
     if(j===0){sound.play('heavy');if(aw)sigilFlash(P,11,259,.63)}
     effect(P,8,r*2.1,.52,0,true);G.lines.push({...pt(P.x,P.y),r,t:.49});
-    area(P,r,j?1.19:1.39+n*.30,{skill:true,force:337,stun:.74})
+    area(P,r,j?1.19:1.39+n*.30,{skill:true,tag:5,force:337,stun:.74})
    })
   }
  }
@@ -260,7 +243,7 @@ function tickSpells(dt){
   Object.assign(m,p);
   if(u>=.5&&!m.back){m.hit.clear();m.back=true}
   for(let o of G.enemies)if(!o.dead&&!m.hit.has(o.uid)&&dist(m,o)<o.r+58*m.rad){
-   m.hit.add(o.uid);strike(o,1.05+.23*m.n,{skill:true,dot:2.5})
+   m.hit.add(o.uid);strike(o,1.05+.23*m.n,{skill:true,tag:3,dot:2.5})
   }
  }
  G.spells=G.spells.filter(m=>m.t<1.09);

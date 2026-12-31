@@ -13,11 +13,11 @@ const hazards=[
 ];
 function blankTrial(endless=false){
  return {endless,zone:S.zone,cycleAtStart:S.cycle,t:0,min:0,kills:0,boxes:0,hoards:0,guardians:0,level:1,xp:0,
-  spells:Array(6).fill(0),passives:Array(6).fill(0),mods:[0,0,0,0],awake:Array(6).fill(false),
-  arts:[0,0,0,0],gain:0,reroll:2+metaReroll(),cards:null,cool:[0,0,0,0,0,0],orbit:0,darkT:0,
+  spells:Array(chants.length).fill(0),passives:Array(blessings.length).fill(0),mods:[0,0,0,0],awake:Array(chants.length).fill(false),
+  arts:Array(arts.length).fill(0),gain:0,reroll:3,cards:null,cool:Array(chants.length).fill(0),orbit:0,
   next:1.6,surround:16,hazard:22,sequence:0,elite:39,magnet:34,cycle:0,magTime:0,
   bagAtStart:S.bag.length,spawned:0,peaks:0,score:0,gold:0,status:'play',drops:[],loose:[],flames:[],crowd:[],
-  hp:null,mind:100,spent:false,potions:3+metaSeedPotions(),spellCount:0};
+  hp:null,mind:100,spent:false,potions:3,spellCount:0};
 }
 function resumeTrial(id,endless=false,jump=false,reset=false){
  expedition=false;R=null;
@@ -46,7 +46,7 @@ function launch(endless){
  S.zone=R.zone;S.cycle=R.cycleAtStart;
  S.step=0;S.ground=R.drops;S.fires=R.flames;S.spent=R.spent;
  S.hp=R.hp??Number.MAX_SAFE_INTEGER;S.potions=R.potions;S.mind=R.mind;
- S.flint=Math.max(S.flint,R.t===0?3+metaSeedFlint():0);
+ S.flint=Math.max(S.flint,R.t===0?3:0);
  S.done=false;
  initWorld();
 }
@@ -61,7 +61,7 @@ function checkpoint(){
  R.flames=G.lights.slice(1).map(l=>({x:l.x,y:l.y,t:l.t,rank:l.rank}));
  R.drops=G.drops;R.loose=G.souls;
  R.crowd=G.enemies.filter(e=>!e.dead).map(e=>[e.kind,Math.round(e.x),Math.round(e.y),e.hp,e.max,
-  +e.elite,+e.boss,e.phase,e.index,+!!e.hoard,+!!e.shade,e.mutant||'',e.name,e.power,e.speed,e.size,e.variant||0]);
+  +e.elite,+e.boss,e.phase,e.index,+!!e.hoard,+!!e.shade,e.mutant||'',e.name,e.power,e.speed,e.size,e.variant||0,e.role4??null,e.job??null,e.shell||0,!!e.child,!!e.runner]);
  R.chest=G.chest.opened;R.storm=G.storm;
  if(R.endless)S.longest=Math.max(S.longest||0,R.t);
  S[key]=R
@@ -80,9 +80,9 @@ function deployTrial(){
  G.chest.opened=!!R.chest;G.active=!G.cleared;P.lit=!!inLight(P);
  G.props=G.props.filter(o=>o.id===9||dist(o,P)>110);
  G.intro=R.t>0?0:2.4;
- for(let [k,xx,yy,hp,max,elite,boss,phase,index,hoard,shade,mutant,name,power,speed,size,variant] of R.crowd){
+ for(let [k,xx,yy,hp,max,elite,boss,phase,index,hoard,shade,mutant,name,power,speed,size,variant,role4,job,shell,child,runner] of R.crowd){
   const e=enemy(k,pt(xx,yy),!!elite,!!boss);
-  Object.assign(e,{hp,max,phase,index,hoard:!!hoard,shade:!!shade,mutant,name,power,speed,size,variant});
+  Object.assign(e,{hp,max,phase,index,hoard:!!hoard,shade:!!shade,mutant,name,power,speed,size,variant,role4,job,shell,child,runner});
   if(boss)G.boss=e;
  }
  if(R.t===0&&!G.enemies.length){
@@ -141,7 +141,10 @@ function packTick(){
   let ang=[a+j*2.4,Math.PI*(j%2)+Math.PI/2*(R.sequence%2)+rand(-.22,.22),a+j*.47,Math.PI*.5*(j%4)+a,a+Math.PI*(j%2)+j*.15,a+j*TAU/k][S.zone];
   if(m===3)ang=a+j*TAU/k;
   if(m===1&&j===0)kind=1;
+  const special=R.t>8&&(Math.random()<.235+m*.025||j===1&&R.sequence%3===0);
+  if(special)kind=0;
   const e=summon(kind,ang);
+  if(special)specialize4(e,S.zone*3+(R.sequence+j+S.zone)%3);
   if(kind===2)G.ranged++;
   if(S.zone===2&&j%2)e.leap=true;
   R.spawned++
@@ -295,12 +298,11 @@ function fieldSlow(e){
  return P.lit&&!e.boss&&dist(e,P)<178?.80:1
 }
 function tickTrial(dt){
- metaTickTrial(dt);
  G.storm=Math.max(0,G.storm-dt);G.thrill=Math.max(0,G.thrill-dt);
  G.pickSound-=dt;
  if(!G.chest.opened&&dist(P,G.chest)<96)openChest();
  if(!G.cleared){
-  hashGrid();castClock(dt);
+  hashGrid();incidentTick(dt);castClock(dt);
   for(const e of G.enemies)if(e.leap&&e.atk<.25&&dist(P,e)>168&&dist(P,e)<330){e.leap=false;e.speed*=1.48}
  }
  collect(dt);tickSpells(dt);
@@ -330,20 +332,20 @@ function vacuum(){
 }
 function gainSoul(o){
  switch(o.type){
- case 'xp':R.xp+=o.value*(1+metaXpBonus()/100);R.gain+=o.value;
+ case 'xp':R.xp+=o.value*(hasSeal(7)?1.15:1);R.gain+=o.value;
   if(G.pickSound<=0){sound.play('take');G.pickSound=R.magTime?.14:.24}break;
  case 'ore':S.ore+=o.value;R.gold+=o.value;pop(P,'별철 +'+o.value,'#ffc677',false,107);break;
  case 'heal':heal(A.hp*.30,true);S.potions=Math.min(3,S.potions+1);sound.play('drink');break;
  case 'magnet':vacuum();break;
  case 'box':
-  R.boxes++;S.ore+=4;R.gold+=4;R.reroll++;
+  R.boxes++;S.ore+=4+blessing(14)*4;R.gold+=4+blessing(14)*4;R.reroll+=1+blessing(14);
   effect(P,7,242,.53,0,true);sound.play('forge');
-  if(!G.cleared)announce('보물함  ·  별철 4개와 다시 뽑기 +1',1.8);break
+  if(!G.cleared)announce('보물함  ·  별철 '+(4+blessing(14)*4)+'개와 다시 뽑기 +'+(1+blessing(14)),1.8);break
  }
 }
 function collect(dt){
  R.magTime=Math.max(0,R.magTime-dt);
- const reach=137+R.passives[1]*62+(P.lit?24:0)+metaMagnet();
+ const reach=137+R.passives[1]*62+(P.lit?24:0);
  for(let o of G.souls){
   o.t+=dt;if(o.t<.31)continue;
   let xp=o.type==='xp',d=dist(P,o);
@@ -391,15 +393,14 @@ function fountain(e){
 }
 function harvest(e){
  if(e.dead)return;
- e.dead=true;corpse(e);S.kills++;R.kills++;G.combo++;G.comboT=2.5;sunKill(e);
+ e.dead=true;corpse(e);S.kills++;R.kills++;G.combo++;G.comboT=2.5;sunKill(e);kill4(e);
  R.score+=e.boss?200:e.elite?30:1;
  if(e.boss){
-  R.guardians++;S.bosses++;G.danger=[];G.shots=[];G.fields=[];G.storm=0;
-  if(!R.endless)metaBoss(S.zone);
+  R.guardians++;S.bosses++;if(R.event&&!R.endless)R.event=null;S.cinders4+=R.endless?2:1;G.danger=[];G.shots=[];G.fields=[];G.storm=0;
   sound.fight(false);fountain(e);impact(11);P.inv=2.2;heal(A.hp*.55,true);
   if(R.endless){
-   G.boss=null;R.cycle++;R.elite=R.t+22;R.hazard=R.t+14;R.surround=R.t+18;
-   announce('수문장 격파  ·  무한 심연 '+(R.cycle+1)+'층',2.8)
+   G.boss=null;R.cycle++;R.affixes=sorted4(seals.map((_,i)=>i)).slice(0,3);R.elite=R.t+22;R.hazard=R.t+14;R.surround=R.t+18;
+   announce('심장석 +2  ·  무한 심연 '+(R.cycle+1)+'층',2.8)
   }else{
    R.status='won';G.cleared=true;G.active=false;G.victory=2.18;S.trialWins++;
    for(const f of G.enemies)if(!f.dead){f.dead=true;corpse(f)}
@@ -408,11 +409,11 @@ function harvest(e){
    }
    announce(Z.boss+' 격파',2.16)
   }
-  metaCheck();save();return
+  save();return
  }
  if(e.elite){
   S.elites++;
-  if(e.hoard){R.hoards++;metaHoard();fountain(e)}
+  if(e.hoard){R.hoards++;fountain(e)}
   else{
    if(e.mutant==='분열')for(let i=0;i<5;i++){
     const o=enemy(1,bound(pos(e,i*TAU/5,92)));o.size*=.83;o.speed*=1.35
@@ -433,7 +434,6 @@ function harvest(e){
    for(let o of G.enemies)if(!o.dead&&dist(o,e)<117)o.dot=Math.max(1.48,o.dot)
   }
  }
- metaCheck();
 }
 function settleTrial(){
  // Permanent progress accrues only on a new defeat or a completed territory.

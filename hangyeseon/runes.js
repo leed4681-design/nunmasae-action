@@ -61,7 +61,6 @@ function stoneEvent(i,source,state=S){
  const title=prev===3?'별철 +5':prev?'강화 '+starLabel(prev)+' → '+starLabel(rank):'첫 발견 ★1';
  const result={i,rank,prev,title,source};
  state.runeLog.unshift(result);state.runeLog.length=Math.min(8,state.runeLog.length);
- metaRune(i);
  return result
 }
 function stoneMessage(r){return stoneName(r.i)+'  ·  '+r.title}
@@ -83,6 +82,7 @@ function pouch(){
 }
 function runeCD(r){return r.includes(7)?1-(.24+.07*(gradeOf(7)-1)):1}
 function runeText(i,n=gradeOf(i)||1){
+ if(i>=16&&i<32)return extraRunes[i-16][2](n);
  const b=n-1;
  return [
  '첫 대상에게 위력 '+(32+b*12)+'%씩 두 번 더 타격한다.',
@@ -108,7 +108,7 @@ function rankBurst(cast,where){
  for(const i of cast.r){
   const rank=cast.rank[i];
   if(rank<=1)continue;
-  const color=['#65f9df','#b1d9ff','#ffdf8a','#ff9aa8','#ff7865','#ffac5b','#96fc89','#a2efff','#ffd1b4','#ffc65b','#ffedbf','#dca9ff','#ffd094','#79f3bc','#ffe172','#ca9aff'][i];
+  const color=['#65f9df','#b1d9ff','#ffdf8a','#ff9aa8','#ff7865','#ffac5b','#96fc89','#a2efff','#ffd1b4','#ffc65b','#ffedbf','#dca9ff','#ffd094','#79f3bc','#ffe172','#ca9aff'][i]||glowColors[(i-10)%12]||'#ace3d7';
   spark(where,color,rank===3?19:9,rank===3?195:130);
   G.fx.push({...pt(where.x,where.y),id:11,rank,stone:i,life:.52,t:.52,ground:false});
  }

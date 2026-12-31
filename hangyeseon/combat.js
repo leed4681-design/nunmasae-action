@@ -52,7 +52,7 @@ function loadZone(retry=false){
  R=null;initWorld(retry)
 }
 function initWorld(retry=false){
- saveV2(S);H=heroes[S.id];Z=zones[S.zone];metaScanRaces();A=values();
+ saveV2(S);heritage4();H=heroes[S.id];Z=zones[S.zone];A=values();
  let base=spot(),where=S.step===0?pt(534,1470):bound(pos(base,Math.PI*.65,280));
  G={t:0,elapsed:0,enemies:[],dust:[],fx:[],shots:[],danger:[],pools:[],nums:[],drops:S.ground||[],timers:[],corpses:[],fields:[],ghosts:[],lights:[],
   shake:0,stop:0,flash:0,red:0,active:false,stageDelay:.45,wave:0,boss:null,combo:0,comboT:0,callout:'',callT:0,serial:0,
@@ -61,7 +61,7 @@ function initWorld(retry=false){
   lock:null,goal:null,walk:0,running:false,inv:1.4,swing:0,wind:0,swingTotal:0,atk:0,chain:0,dash:0,guard:0,hide:0,wet:false,
   hurt:0,spell:0,lastHit:10,attackHold:0,hitType:0};
  if(retry){S.potions=3;S.mind=100;S.flint=Math.max(S.flint,1)}
- release();scenery();setupNight();if(R)deployTrial();initMotion();mode='play';modal='';sound.fight(!!G.boss);buildHUD();camera(1,true);save();if(R){afterDeploy();return}
+ release();scenery();setupNight();ready4();if(R)deployTrial();initMotion();mode='play';modal='';sound.fight(!!G.boss);buildHUD();camera(1,true);save();if(R){afterDeploy();return}
  if(S.step===4)G.cleared=true;
  if(S.done)ending();else if(S.pending)perkPanel();
 }
@@ -75,7 +75,7 @@ function enemy(kind,p,elite=false,boss=false){
   speed:(boss?103:elite?96:[119,169,89][kind])*(1+z*.075+Math.min(.25,S.cycle*.05)),dot:0,tick:0,
   power:(boss?46:elite?25:[11,9,13][kind])*(1+z*.36)*(1+.48*S.cycle),a:dir(p,P),
   name:boss?Z.boss:elite?Z.elite:Z.foes[kind]};
- if(R)scaleMob(e);G.enemies.push(e);return e
+ if(R){scaleMob(e);variant4(e)}G.enemies.push(e);return e
 }
 function spawnPack(){
  let n=7+S.zone+(S.step===1?1:0),center=spot();
@@ -101,7 +101,6 @@ function dropItem(p,min=0,slot){
  G.drops.push({...pos0,it,t:0});sound.play(it.grade===3?'legend':'loot',it.grade);
  spark(pos0,colors[it.grade],it.grade===3?35:9,85);
  if(it.grade===3){S.legends++;say('전설 발견   ·   '+it.name,colors[3])}
- metaLegend(it);
 }
 function pickup(d,quiet=false){
  if(!d||!G.drops.includes(d))return false;
@@ -143,19 +142,19 @@ function heal(n,show=false){
  if(show&&a>=1)pop(P,'+'+Math.round(a),'#a6f4ae',true,110)
 }
 function earn(n){
- S.xp+=Math.round(n*(1+metaXpBonus()/100));while(S.xp>=need()){S.xp-=need();S.lv++;S.pending++;recalc();heal(A.hp);sound.play('level');effect(P,7,342,.9,0,true);pop(P,'레벨 '+S.lv,'#ffe49b',true,145)}
+ S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lv++;S.pending++;recalc();heal(A.hp);sound.play('level');effect(P,7,342,.9,0,true);pop(P,'레벨 '+S.lv,'#ffe49b',true,145)}
 }
 function corpse(e){
  G.corpses.push({...e,t:e.boss?2.4:1.1});spark(e,e.boss?'#ffb45a':'#dd6341',e.boss?48:10);
 }
 function fallen(e){
+ if(e.dead)return;recordMob4(e);
  if(R)return harvest(e);
- e.dead=true;corpse(e);G.combo++;G.comboT=3.4;S.kills++;sunKill(e);
+ e.dead=true;corpse(e);G.combo++;G.comboT=3.4;S.kills++;sunKill(e);kill4(e);
  if(e.boss){
   S.bosses++;G.danger=[];G.shots=[];G.fields=[];G.flash=.45;impact(12);sound.fight(false);
   for(const m of G.enemies)if(!m.dead){m.dead=true;corpse(m)}
   dropItem(e,3);dropItem(e,2);stoneDrop(e,1);S.ore+=12;S.step=4;G.cleared=true;G.active=false;
-  metaBoss(S.zone);metaCheck();
   if(S.zone===5){S.wins++;S.totalRuns++;S.best=S.best?Math.min(S.best,S.seconds):S.seconds}
   G.callout=Z.boss+' 처치';G.callT=3;heal(A.hp);S.potions=3;
   later(.63,()=>sound.play('level'));
@@ -173,9 +172,9 @@ function fallen(e){
 function strike(e,mult,extra={}){
  if(e.dead||e.transition>0)return;
  extra={...extra};const bonus=runeDamage(e,extra,mult);
- let crit=!extra.tick&&(extra.crit||Math.random()<(A.crit+(extra.sun||0)+(S.id===0&&e.dot>0?18:0))/100);
+ let crit=!extra.tick&&(extra.crit||Math.random()<(A.crit+(extra.sun||0)+(wornPower(28)&&P.lit?15:0)+(branch(0,2,2)&&e.elite?18:0)+(S.id===0&&e.dot>0?18:0))/100);
  let f=A.atk*mult*(P.wet?.8:1)*rand(.91,1.09)*(crit?1.82+talent(15)*.28+(R?R.passives[3]*.2:0):1)*bonus;
- if(R)f*=trialDamage(e,extra);
+ f*=battleFactor(e,extra,crit);if(R)f*=trialDamage(e,extra);
  if(P.lit)f*=1+.22*talent(10);
  if(S.mind<50)f*=1+.35*talent(11)+(wornPower(11)?.24:0);
  if(wornPower(8)&&(e.cut>0||e.toxin>0||e.ash>0||e.dot>0))f*=1.36;
@@ -218,11 +217,11 @@ function area(p,r,m,o={},a=null,arc=Math.PI){
 function reduceCD(t){for(let j=0;j<4;j++)P.cd[j]=Math.max(0,P.cd[j]-t)}
 function hurt(amount){
  if(P.inv>0||P.hide>0||P.hp<=0||G.cleared)return;
- let v=Math.round(amount*(R?wardFactor():1)*rampage()*(P.guard>0?.5:1)*(1-A.armor/100)*(1-metaGuard())*(P.lit?(wornPower(5)?.69:.88):1));
+ let v=Math.round(amount*(wornPower(21)&&P.hp<A.hp*.45?.60:1)*(wornPower(25)&&!P.lit?.8:1)*(R?wardFactor():1)*rampage()*(P.guard>0?.5:1)*(1-A.armor/100)*(P.lit?(wornPower(5)?.69:.88):1));
  if(P.hp<=v&&wornPower(13)&&!S.spent){
   S.spent=true;P.hp=A.hp*.5;S.mind=Math.max(S.mind,50);P.inv=2;effect(P,3,324);say('불사조의 깃갑 · 다시 타오른 생명');sound.play('ignite');save();return
  }
- P.hp=Math.max(0,P.hp-v);P.hurt=.18;P.inv=R?.39:.24;P.lastHit=0;G.red=.32;impact(4);
+ P.hp=Math.max(0,P.hp-v);P.hurt=.18;P.inv=R?.39:.24;P.lastHit=0;counter4();G.red=.32;impact(4);
  // 피격 정지의 첫 화면부터 충격 자세로 바꾼다.
  if(!P.dash){P.pose=heroPose(P);P.old=null;P.animType=P.pose.type;P.animAge=0}
  sound.play('hurt');pop(P,'−'+v,'#ff8075',true,100)
@@ -274,13 +273,13 @@ function tapSkill(k,auto=false){
  if(k===5){
   if(P.cd[5]>0)return;
   if(!S.potions||P.hp>=A.hp)return say(!S.potions&&R?'적 110마리마다 물약 충전':!S.potions?'적 12마리를 처치하면 물약 충전':'생명력이 가득 찼습니다.');
-  S.potions--;heal(A.hp*(.5+metaPotionBonus()),true);sound.play('drink');P.cd[5]=P.cool[5]=3.5;spark(P,'#98ff93',22);if(hasLeg(3))reduceCD(4);save();return
+  S.potions--;heal(A.hp*.5,true);if(wornPower(30)){P.inv=Math.max(P.inv,3);P.cd[3]=Math.max(0,P.cd[3]-8)}sound.play('drink');P.cd[5]=P.cool[5]=3.5;spark(P,'#98ff93',22);if(hasLeg(3))reduceCD(4);save();return
  }
  if(k===4){
   if(P.cd[4]>0)return;
   let e=near(P,235);
   P.a=vector()??(R&&P.steerUntil>=G.t?P.steer:P.goal?dir(P,P.goal):e?dir(e,P):P.a);
-  P.dash=.2;P.dashAngle=P.a;P.inv=Math.max(P.inv,.43);P.slide=0;P.vx=P.vy=0;P.dashCD=0;P.bearing=P.a;P.flip=P.facing=Math.cos(P.a)<0?-1:1;footprint(P,1.8);P.swing=P.wind=0;P.pose=heroPose(P);P.animType='evade';P.old=null;P.goal=null;P.lock=null;P.cd[4]=P.cool[4]=H.dodge;
+  P.dash=.2;P.dashAngle=P.a;P.inv=Math.max(P.inv,.43);P.slide=0;P.vx=P.vy=0;P.dashCD=0;P.bearing=P.a;P.flip=P.facing=Math.cos(P.a)<0?-1:1;footprint(P,1.8);P.swing=P.wind=0;P.pose=heroPose(P);P.animType='evade';P.old=null;P.goal=null;P.lock=null;P.cd[4]=P.cool[4]=H.dodge*(1-.12*blessing(10));dash4();
   if(hasLeg(1))heal(A.hp*.05,true);G.dodgeBlast=wornPower(9);if(R)dashArt();sound.play('dash');return
  }
  if(S.id===3&&P.hide>0&&k===2){const e=near(P,476*(P.hiddenCast?.sz||1));if(e)ambush(e);return}
@@ -387,7 +386,7 @@ function bossMove(e){
 function tickFoe(e,dt){
  if(e.dead)return;
  e.running=false;
- for(let k of ['hurt','stun','atk','wind','swing','transition'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);
+ for(let k of ['hurt','stun','atk','wind','swing','transition','mark','shell','frozen','vine'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);
  if(e.transition>0)return;
  statusTick(e,dt);if(e.dead||e.transition>0)return;
  if(e.dot>0){
@@ -403,9 +402,10 @@ function tickFoe(e,dt){
   let gap=e.r+o.r+7-dist(o,e);
   if(gap>0){let push=dir(o,e);if(!e.boss)move(e,push,gap*.36);if(!o.boss)move(o,push,-gap*.36)}
  }
+ if(R&&ai4(e,dt,d,a))return;
  const reach=e.boss?139:e.hoard?175:e.elite?109:e.kind===2?300:62;
  if(d>reach&&e.swing<.19){
-  move(e,a,e.speed*(R?fieldSlow(e):1)*(e.toxin>0?.67:1)*Math.sqrt(rampage())*(e.phase===2?1.4:1)*dt);e.running=true;e.walk+=dt*(e.kind===1?14:10)
+  move(e,a,e.speed*(e.frozen>0?.5:1)*(e.vine>0?.52:1)*(R?fieldSlow(e):1)*(hasSeal(4)&&!P.lit?1.32:1)*(e.toxin>0?.67:1)*Math.sqrt(rampage())*(e.phase===2?1.4:1)*dt);e.running=true;e.walk+=dt*(e.kind===1?14:10)
  }else if(d<P.r+e.r)move(e,a,-(P.r+e.r-d)*.27);
  if(e.atk>0)return;
  if(e.boss){if(d<172||e.index%3!==0||S.zone>=2)bossMove(e);return}
@@ -498,7 +498,7 @@ function tick(dt){
  for(const k of ['red','comboT','flash','intro','stageDelay','callT','skillT'])G[k]=Math.max(0,G[k]-dt);
  if(!G.comboT)G.combo=0;
  G.shake=Math.max(0,G.shake-dt*41);
- tickPlayer(dt);if(modal)return;motionStep(dt);nightTick(dt);if(R)tickTrial(dt);
+ tickPlayer(dt);if(modal)return;motionStep(dt);nightTick(dt);if(!G.cleared)spiritTick4(dt);if(R)tickTrial(dt);
  const now=G.timers;G.timers=[];
  for(const timer of now){timer.t-=dt;if(timer.t<=0)timer.run();else G.timers.push(timer)}
  for(const e of G.enemies){const old=e.wind;tickFoe(e,dt);if(e.wind>old)e.windSpan=e.wind}

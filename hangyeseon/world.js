@@ -34,7 +34,7 @@ const zones=[
  {name:'키보렌 심부',land:'심장탑',map:'heart',boss:'탑의 어미',title:'천 개의 심장을 품은 자',elite:'네 팔의 파수꾼',foes:['비늘 검수','붉은 거미','탈 쓴 사제'],hue:'#ff7973',story:'탑이 뛸 때마다 숲에 붉은 비가 내린다. 천 명의 박동이 한 번씩 어긋난다.',end:'북가죽이 찢어지자 갇혔던 박동들이 빗방울이 되어 돌아갔다. 마지막 한 방울은 아직 떨어지지 않았다.',rage:'심장 폭우',warnings:['심장 파열','핏빛 고리','독니 세례']}
 ];
 const slots=['무기','방어구','반지','목걸이'], grades=['일반','마법','희귀','전설'], colors=['#f1ebe1','#83beff','#ffe07b','#ff923f'];
-const attrs={atk:'공격력',hp:'최대 생명력',crit:'치명타 확률',haste:'공격 속도',leech:'흡혈',cdr:'재사용 단축',bleed:'출혈 피해',burn:'화상 피해',poison:'독 피해',smash:'분쇄 피해',armor:'피해 감소',amp:'기술 피해',speed:'이동 속도'};
+const attrs={atk:'공격력',hp:'최대 생명력',crit:'치명타 확률',haste:'공격 속도',leech:'흡혈',cdr:'재사용 단축',bleed:'출혈 피해',burn:'화상 피해',poison:'독 피해',smash:'분쇄 피해',armor:'피해 감소',amp:'기술 피해',speed:'이동 속도',frost:'냉기 피해',beast:'소환 피해',curse:'저주 피해',elite:'강적 피해',thunder:'번개 피해',astral:'성광 피해'};
 const talents=[
  ['칼날 벼리기','공격력 +6',{atk:6},0],['뿌리내린 몸','최대 생명력 +55, 피해 감소 +3%',{hp:55,armor:3},5],
  ['심안','치명타 확률 +9%',{crit:9},3],['바람의 걸음','공격 속도 +12%, 이동 속도 +6%',{haste:12,speed:6},1],
@@ -54,7 +54,7 @@ function newRun(id){
  return {id,lv:1,xp:0,zone:0,step:0,cycle:0,bag:[],gear:[null,null,null,null],ore:19,perks:[],pending:0,
   kills:0,elites:0,bosses:0,legends:0,deaths:0,opened:[],seconds:0,best:0,wins:0,serial:0,done:false,hp:heroes[id].hp,potions:3};
 }
-function save(){if(S&&P){S.fires=G.lights.slice(1).map(l=>({t:l.t,rank:l.rank}));S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;if(R)checkpoint();if(typeof metaSyncOnSave==='function')metaSyncOnSave();write(slotKey(S.id),S)}}
+function save(){if(S&&P){S.fires=G.lights.slice(1).map(l=>({t:l.t,rank:l.rank}));S.hp=Math.max(1,Math.round(P.hp));S.ground=G.drops;if(R)checkpoint();scanBook4();write(slotKey(S.id),S)}}
 function difficulty(s){return tier(s.cycle)}
 function need(){return 96+S.lv*45}
 function values(){
@@ -63,16 +63,15 @@ function values(){
  function add(o){for(const k in o)a[k]+=o[k]}
  for(const t of S.perks)t===6?a[H.element]+=50:add(talents[t][2]);
  for(const it of S.gear)if(it)add(it.stats);
- if(R)trialStats(a);
- if(typeof metaApply==='function')metaApply(a);
+ if(R)trialStats(a);stats4(a);
  a.cdr=Math.min(55,a.cdr);a.armor=Math.min(55,a.armor);a.leech=Math.min(18,a.leech);a.haste=Math.min(95,a.haste);a.crit=Math.min(85,a.crit);
  return a;
 }
-function recalc(){let before=A.hp;A=values();P.hp=clamp(P.hp+Math.max(0,A.hp-before),1,A.hp)}
+function recalc(){if(G)G.kits=weaves.map((_,i)=>countSet(i));let before=A.hp;A=values();P.hp=clamp(P.hp+Math.max(0,A.hp-before),1,A.hp)}
 function rollStats(i){
  const mult=1+i.grade*.4+(i.lv-1)*.16,stats={},base=['atk','hp','crit','haste'][i.slot];
  stats[base]=Math.round(([5,34,4,6][i.slot])*mult*(1+i.up*.16));
- const ranges={atk:[2,5],hp:[10,27],haste:[3,7],leech:[1,2],crit:[2,5],cdr:[2,5],armor:[1,3],amp:[4,9],speed:[3,6],bleed:[12,31],poison:[12,31],burn:[12,31],smash:[12,31]};
+ const ranges={atk:[2,5],hp:[10,27],haste:[3,7],leech:[1,2],crit:[2,5],cdr:[2,5],armor:[1,3],amp:[4,9],speed:[3,6],bleed:[12,31],poison:[12,31],burn:[12,31],smash:[12,31],frost:[10,28],beast:[10,28],curse:[10,28],elite:[6,16],thunder:[10,28],astral:[10,28]};
  const pool=Object.keys(ranges).filter(k=>k!==base && (!['bleed','burn','poison','smash'].includes(k)||k===H.element));
  for(let j=0;j<i.grade;j++){
   const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
@@ -81,18 +80,20 @@ function rollStats(i){
  return stats;
 }
 function item(minGrade=0,slot=Math.floor(rand(0,4)),forceGrade=null){
- const v=Math.random()+Math.min(.09,S.cycle*.025)+(typeof metaLuck==='function'?metaLuck():0),grade=forceGrade??Math.max(minGrade,v>.973?3:v>.82?2:v>.49?1:0);
- const relic=grade===3?slot+4*Math.floor(Math.random()*4):-1;
+ const v=Math.random()+Math.min(.09,S.cycle*.025),grade=forceGrade??Math.max(minGrade,v>.973?3:v>.82?2:v>.49?1:0);
+ const relic=grade===3?slot+4*Math.floor(Math.random()*(relics.length/4)):-1;
  const base=[H.weapon,'찰갑','가락지','목걸이'][slot];
  const name=grade===3?(relics[relic][0]||H.epic):pick([['떠돌이의','정찰병의','수호의'],['서리 맺힌','비에 젖은','청동의'],['달을 삼킨','망각의','불멸의']][grade])+' '+base;
  const i={uid:++S.serial,name,slot,grade,relic,lv:1+S.zone*2+S.cycle*12+Math.floor(Math.random()*2),up:0,icon:slot?slot*4+grade:S.id};
- i.stats=rollStats(i);return i;
+ i.stats=rollStats(i);return series4(i);
 }
 const legendary=['기술 적중 시 18% 확률로 120% 추가 피해','회피할 때 최대 생명력의 5% 회복','치명타 적중 시 기술 대기 0.18초 단축','물약 사용 시 모든 기술 대기 4초 단축'];
-function equipImage(i){return i.grade===3?['legendary',i.slot*4+Math.floor(relicId(i)/4)]:['items',i.icon]}
+function equipImage(i){
+ if(relicId(i)>=16&&relicId(i)<32)return ['vault',relicId(i)-16];
+ return i.grade===3?['legendary',i.slot*4+Math.floor(relicId(i)/4)]:['items',i.icon]}
 function hasLeg(k){return wornPower(k)}
 function dismantleValue(i){return [2,4,9,22][i.grade]+i.up*2}
 function upgradeCost(i){return (i.up+1)*(3+i.grade)}
-function reforgeCost(i){return 3+i.grade*2}
+function reforgeCost(i){return 3+i.grade*2+(i.keep?4:0)}
 function fmtS(s){return s.toFixed(1).replace(/\.0$/,'')+'초'}
 

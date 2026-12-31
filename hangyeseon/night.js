@@ -85,9 +85,9 @@ function resumeV2(id,jump=false){
 function tier(c){return c===0?'보통':c===1?'악몽':'심연 '+(c-1)+'단계'}
 function tradePrice(){return 16}
 function trialItem(slot){
- const r=Math.random(),grade=S.dry>=4||r<.24+metaLuck()*.5?3:r<.90?2:1;
- const it=item(grade,slot,grade);S.draws++;S.dry=grade===3?0:S.dry+1;
- if(grade===3){S.legends++;metaLegend(it)}
+ const r=Math.random(),grade=S.dry>=4||r<.24?3:r<.90?2:1;
+ const it=item(grade,slot,grade);if(grade>=2&&S.focusSet!=null)imprint4(it,S.focusSet);S.draws++;S.dry=grade===3?0:S.dry+1;
+ if(grade===3)S.legends++;
  return it
 }
 
@@ -119,7 +119,7 @@ function lightUp(l){
  if(l.t>90&&l.rank>=2)return say('불빛이 가장 밝게 타오릅니다.');
  if(S.flint>0)S.flint--;else if(S.ore>=3)S.ore-=3;else return say('적을 처치해 부싯돌을 모으세요.');
  l.rank=l.t>0?Math.min(2,l.rank+1):0;l.t=Math.min(115,l.t+43+10*talent(8));
- const recovered=Math.floor(Math.min(18,100-S.mind));S.lit++;S.mind=Math.min(100,S.mind+18);P.lit=true;G.glare=.65;G.shadeCD=8;
+ const recovered=Math.floor(Math.min(18,100-S.mind));S.lit++;if(wornPower(29)){heal(A.hp*.25,true);P.guard=Math.max(P.guard,3)}S.mind=Math.min(100,S.mind+18);P.lit=true;G.glare=.65;G.shadeCD=8;
  spark(l,'#ffb049',45,152);effect(l,7,radius(l)*2,.69,0,true);sound.play('ignite');
  say((l.rank?'화력 강화':'불씨 점화')+(recovered?'  ·  정신력 +'+recovered:'')+'  ·  '+Math.ceil(l.t)+'초 유지');save()
 }
@@ -144,7 +144,7 @@ function nightTick(dt){
  G.siphon=Math.min(A.hp*.14,G.siphon+dt*A.hp*(S.zone<3?.089:.062));
  const lit=inLight(P);P.lit=!!lit;
  if(!G.cleared){
-  const loss=(2.55+S.zone*.27+Math.min(1,S.cycle*.17))*Math.pow(.8,talent(9))*(opts.relax?.32:1);
+  const loss=(wornPower(25)?.6:1)*(hasSeal(7)?1.32:1)*(2.55+S.zone*.27+Math.min(1,S.cycle*.17))*Math.pow(.8,talent(9))*(opts.relax?.32:1);
   S.mind=clamp(S.mind+(lit?9*(1+.25*talent(9)):-loss)*dt,0,100);
   if(lit&&G.active)heal(A.hp*(R?(lit.permanent?.002:.006+lit.rank*.003):lit.permanent?.009:0)*dt);
  }
@@ -163,7 +163,7 @@ function rampage(){return G.haunt?(opts.relax?1.08:1.31):1}
 function attachCast(k){
  let r=S.runes[k].filter(i=>gradeOf(i)>0),rank=S.stars.slice(),up=i=>rank[i]-1;
  const cast={k,r,rank,luminous:!!inLight(P),once:false,sz:r.includes(2)?1.38+.12*up(2):1};
- rankBurst(cast,P);
+ rankBurst(cast,P);cast4(cast);
  if(r.includes(10)){G.wind=3+up(10);G.windBoost=.30+.08*up(10);P.cd[4]=Math.max(0,P.cd[4]-.8-.3*up(10));ghost()}
  if(r.includes(13)){P.guard=Math.max(P.guard,1.5+.6*up(13));effect(P,7,181,.63,0,true)}
  if(r.includes(7))effect(P,7,105,.48,0,true);
@@ -181,6 +181,7 @@ function runeDamage(e,x,m){
  if(r.includes(8)&&e.hp<=e.max*.35){factor*=1.7+.25*up(8);effect(e,1,215+28*up(8))}
  if(r.includes(14)&&cast.luminous)x.sun=40+15*up(14);
  if(r.includes(15)&&!cast.luminous)factor*=S.mind<35?1.65+.20*up(15):1.3+.10*up(15);
+ factor*=strikeRune4(cast,e,x);
  if(!cast.once){
   cast.once=true;
   if(r.includes(9)){
@@ -200,7 +201,7 @@ function runeDamage(e,x,m){
     const s=from;list.push(t);from=t;later(.067*i,()=>{
      if(t.dead)t=near(t,211)||t;
      G.fx.push({id:10,blue:true,x:s.x,y:s.y,x2:t.x,y2:t.y,t:.28,life:.28});
-     if(t.dead)return;strike(t,(1.05+(r.includes(1)?.25*up(1):0))*(wornPower(6)?1.7:1),{skill:true,echo:true});spark(t,'#9edfff')
+     if(t.dead)return;strike(t,(1.05+(r.includes(1)?.25*up(1):0))*(wornPower(6)?1.7:1),{skill:true,echo:true,tag:1});spark(t,'#9edfff')
     })
    }
   }

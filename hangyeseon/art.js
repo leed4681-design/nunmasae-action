@@ -13,11 +13,13 @@ const regions={
  [0,833,391,421],[397,861,282,376],[682,883,266,332],[953,824,301,430]]
 };
 function source(key,i){
+ if(key==='runes'&&i>=16){key='stones';i-=16}
  if(regions[key])return regions[key][i];
- const m=pics[key],nx=['magic','utility'].includes(key)?3:4,ny=['magic','utility','enemy','lunge','fiends','raid'].includes(key)?3:4,w=m.width/nx,h=m.height/ny;
+ const m=pics[key],nx=key==='newfoes'?5:['magic','utility'].includes(key)?3:4,ny=['magic','utility','enemy','lunge','fiends','raid'].includes(key)?3:4,w=m.width/nx,h=m.height/ny;
  return [Math.floor(i%nx*w+1),Math.floor(Math.floor(i/nx)*h+1),Math.floor(w-2),Math.floor(h-2)]
 }
 function cell(k,i,x,y,w,h,flip=false,anchor=.5,rot=0){
+ if(k==='runes'&&i>=16){k='stones';i-=16}
  const q=source(k,i);h=h||w*q[3]/q[2];
  c.save();c.translate(x,y);if(flip)c.scale(-1,1);if(rot)c.rotate(rot);
  c.drawImage(pics[k],...q,-w/2,-h*anchor,w,h);c.restore()
@@ -148,6 +150,7 @@ function drawMob(e,dead=false){
  let k=b?'boss':attack?'lunge':'enemy',i=b?S.zone*3+(e.wind>0||e.transition>0?1:attack?2:0):S.zone*4+e.kind;
  if(S.zone>2){k=b?'titans':attack?'raid':'fiends';i-=b?9:12}
  if(e.shade){k='relics';i=10}
+ else if(e.role4!=null||e.runner){k='newfoes';i=e.runner?18:e.role4}
  let w=e.size,h=w*source(k,i)[3]/source(k,i)[2];
  if(!b)h*=attack?.87:.91;
  let bob=e.running?Math.abs(Math.sin(e.walk))*4:Math.sin(G.t*3.6+e.uid)*1.8;
@@ -155,6 +158,7 @@ function drawMob(e,dead=false){
  c.save();
  if(dead){c.globalAlpha=Math.min(.58,e.t*.66);c.translate(x,y);c.rotate(e.right?1.38:-1.38);cell(k,i,0,0,w*.91,h*.88,e.right,.62);c.restore();return}
  if(R&&!e.elite&&!b)fastShadow(x,y,w);else shadow(x,y,w*.6);
+ aura4(e,x,y,h);
  if(e.hoard)glow(x,y-35,123,'255,198,72',.7,.72);
  if(e.mutant)glow(x,y-52,132,'164,41,227',.7);
  if(e.shade){glow(x,y-49,120,'119,114,252',.71);c.globalAlpha=.81}
@@ -273,7 +277,7 @@ function render(){
  }
  const s=opts.shake?G.shake:0;
  c.save();c.translate(width/2+rand(-s,s),height/2+rand(-s,s));c.scale(cam.zoom,cam.zoom);c.translate(-cam.x,-cam.y);
- ground();lightGround();if(R)drawArena();
+ ground();lightGround();if(R)drawArena();paintPlace4();
  for(const o of G.corpses)drawMob(o,true);
  for(const f of G.fields){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.75;cell('magic',6,f.x,f.y*ISO,f.r*2.2,f.r*2.2*ISO);glow(f.x,f.y*ISO,f.r,'255,97,5',.57,.65);c.restore()}
  for(const f of G.fx)if(f.ground)renderFX(f);
@@ -284,7 +288,7 @@ function render(){
  order.sort((a,b)=>a.y-b.y);
  for(let o of order){if(R&&Math.abs(o.y*ISO-cam.y)>height*.5/cam.zoom+295)continue;if(Math.abs(o.x-cam.x)>width*.5/cam.zoom+254)continue;
   if(o===P)drawHero(o);else if(o.hp!==undefined)drawMob(o);else drawProp(o)}
- if(R)drawSpells();
+ if(R)drawSpells();paintMagic4();
  for(const b of G.shots){
   glow(b.x,b.y*ISO-33,49,b.friendly?'255,124,18':'255,48,18',.87);
   c.save();c.globalCompositeOperation='lighter';cell('magic',b.friendly?3:6,b.x,b.y*ISO-33,b.friendly?81:34,b.friendly?81:34);c.restore()

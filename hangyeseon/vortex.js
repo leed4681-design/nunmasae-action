@@ -110,7 +110,7 @@ function drawSpells(){
 }
 function drawCompass(){
  if(G.cleared)return;
- const target=G.boss||G.enemies.find(e=>e.hoard)||G.souls.find(o=>o.type==='magnet'&&!o.pull);
+ const point=activePoint(),target=G.boss||point||G.enemies.find(e=>e.hoard)||G.souls.find(o=>o.type==='magnet'&&!o.pull);
  if(!target)return;
  const q=screenAt(target);
  const edge=small?38:63,top=portrait?176:small?79:123,bot=height-(small?115:142);
@@ -120,5 +120,5 @@ function drawCompass(){
  const col=target.boss?'#ff9975':target.hoard?'#ffd686':'#dab0ff';
  glow(0,0,27,target.type?'170,109,252':'255,129,43',.36);
  c.save();c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(22,0);c.lineTo(12,-5);c.lineTo(12,5);c.fill();c.restore();
- txt(target.boss?'수문장':target.hoard?'정예':'자석',0,0,small?11:13,col);c.restore()
+ txt(target===point?'돌발':target.boss?'수문장':target.hoard?'정예':'자석',0,0,small?11:13,col);c.restore()
 }
