@@ -1180,18 +1180,18 @@ storyLoad();
  if(baseMag)metaMagnet=function(){return baseMag.apply(this,arguments)+storyBondRank('2-3')*8};
 })();
 
-// ── 표시 버전(4.4.0) — 표시 판 번호만 올린다(컷씬 자산 캐시 STORY_CUT_VER=4.2.3은 그대로) ──
+// ── 표시 버전(4.5.0) — 표시 판 번호만 올린다(컷씬 자산 캐시 STORY_CUT_VER=4.2.3은 그대로) ──
 (function storyVersionLayer(){
  try{
   if(typeof title==='function'){
    const base=title;
-   title=function(){const r=base.apply(this,arguments);try{const v=document.querySelector('.version');if(v)v.textContent='4.4.0'}catch(e){}return r};
+   title=function(){const r=base.apply(this,arguments);try{const v=document.querySelector('.version');if(v)v.textContent='4.5.0'}catch(e){}return r};
   }
  }catch(e){}
  try{
   let api;
   Object.defineProperty(window,'HangyeseonV4',{configurable:true,enumerable:true,
    get(){return api},
-   set(v){api=(v&&typeof v==='object')?Object.freeze(Object.assign({},v,{version:'4.4.0'})):v}});
+   set(v){api=(v&&typeof v==='object')?Object.freeze(Object.assign({},v,{version:'4.5.0'})):v}});
  }catch(e){}
 })();
