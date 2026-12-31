@@ -25,7 +25,7 @@
 .compact #storyTracker{display:none}
 
 /* ── 스토리 리본 (전투를 멈추지 않는 짧은 한 줄기) ── */
-#storyRibbon{position:fixed;left:50%;top:33%;transform:translate(-50%,6px);z-index:3;text-align:center;pointer-events:none;
+#storyRibbon{position:fixed;left:50%;top:34.5%;transform:translate(-50%,6px);z-index:3;text-align:center;pointer-events:none;
  max-width:min(640px,88vw);padding:9px 34px 11px;opacity:0;transition:opacity .38s,transform .38s;
  background:linear-gradient(90deg,transparent,#07090bd9 10%,#13100ddb 50%,#07090bd9 90%,transparent);
  border-top:1px solid #c99a5540;border-bottom:1px solid #c99a5540;
