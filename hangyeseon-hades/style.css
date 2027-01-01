@@ -370,3 +370,22 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   box-shadow:0 8px 22px rgba(0,0,0,.5);
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── v1.1.0 은총 테마 수목 인장 아이콘 (hades-doors.webp 5×1 아이콘 셀) ── */
+.artIcon{
+  background-image:url('./assets/art/hades-doors.webp')!important;
+  background-repeat:no-repeat!important;
+  background-size:501.96% 501.96%!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  border:0!important;
+  color:transparent!important;
+  font-size:0!important;
+  filter:drop-shadow(0 3px 7px rgba(0,0,0,.5));
+}
+.artIcon[data-icon="fire"]{background-position:.244% 100%!important}
+.artIcon[data-icon="thunder"]{background-position:25.122% 100%!important}
+.artIcon[data-icon="frost"]{background-position:50% 100%!important}
+.artIcon[data-icon="bloodwind"]{background-position:74.878% 100%!important}
+.artIcon[data-icon="recovery"]{background-position:99.756% 100%!important}
+

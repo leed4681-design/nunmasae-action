@@ -49,14 +49,102 @@
   const IMG = {};
   const whiteCache = {};
   let loaded = 0;
+  const ART_BASE = './assets/art/';
+
+  function resolveImgSrc(p) {
+    return p.indexOf('v11:') === 0 ? ART_BASE + p.slice(4) : ASSET + p;
+  }
 
   function loadImages() {
     return Promise.all(IMAGE_LIST.map((p) => new Promise((res) => {
       const im = new Image();
       im.onload = () => { IMG[p] = im; loaded++; updateLoadMsg(); res(); };
       im.onerror = () => { loaded++; updateLoadMsg(); res(); };
-      im.src = ASSET + p;
+      im.src = resolveImgSrc(p);
     })));
+  }
+
+  /* ── v1.1.0 수묵 아트 메타: hades-vfx.json의 셀 좌표·anchor·권장 크기 ── */
+  const ART = {};
+  let artMetaSource = 'none';
+
+  function normalizeArtRef(sheet, ref) {
+    if (!ref) return null;
+    if (ref.lengthPx !== undefined) return { len: ref.lengthPx, w: ref.widthPx };
+    if (ref.angleDeg !== undefined) return { radius: ref.radiusPx, half: ref.angleDeg * Math.PI / 360 };
+    if (ref.radiusPx !== undefined) return { radius: ref.radiusPx };
+    if (ref.len !== undefined || ref.radius !== undefined) return ref;
+    return null;
+  }
+  function installArtMeta(json) {
+    for (const sheet of Object.keys(json.sheets || {})) {
+      const map = {};
+      for (const f of (json.sheets[sheet].frames || [])) {
+        map[f.id] = {
+          sheet: sheet, id: f.id, x: f.x, y: f.y, w: f.w, h: f.h,
+          ax: f.anchor ? f.anchor.x : 0.5, ay: f.anchor ? f.anchor.y : 0.5,
+          rw: f.recommendedSize ? f.recommendedSize.width : f.w,
+          rh: f.recommendedSize ? f.recommendedSize.height : f.h,
+          ref: normalizeArtRef(sheet, f.reference)
+        };
+      }
+      ART[sheet] = map;
+    }
+  }
+  function installFallbackArt() {
+    for (const sheet of Object.keys(ART_FRAMES_FALLBACK)) {
+      const map = {};
+      for (const id of Object.keys(ART_FRAMES_FALLBACK[sheet])) {
+        const a = ART_FRAMES_FALLBACK[sheet][id];
+        map[id] = { sheet: sheet, id: id, x: a[0], y: a[1], w: a[2], h: a[3], ax: a[4], ay: a[5], rw: a[6], rh: a[7], ref: a[8] || null };
+      }
+      ART[sheet] = map;
+    }
+  }
+  function loadArtMeta() {
+    installFallbackArt();
+    artMetaSource = 'fallback';
+    if (typeof fetch !== 'function') return Promise.resolve();
+    return fetch('assets/art/hades-vfx.json', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (j && j.sheets) { installArtMeta(j); artMetaSource = 'json'; } })
+      .catch(() => { /* 폴백 유지 */ });
+  }
+  function artFrame(sheet, id) {
+    const s = ART[sheet];
+    return s ? s[id] : null;
+  }
+  function artReady(sheet) {
+    const key = HADES_ART[sheet];
+    return !!(key && IMG[key] && ART[sheet]);
+  }
+  /* 셀을 anchor 기준으로 그린다. opt: rot, scale(권장 크기 배율), sx·sy(추가 배율), w·h(셀의 CSS 크기 직접 지정), alpha, flipX, flipY, light */
+  function artDraw(c, sheet, id, x, y, opt) {
+    opt = opt || {};
+    const f = artFrame(sheet, id);
+    if (!f) return false;
+    const img = IMG[HADES_ART[sheet]];
+    if (!img) return false;
+    const k = (opt.scale !== undefined ? opt.scale : 1) * S;
+    const dw = opt.w !== undefined ? opt.w : f.rw * k;
+    const dh = opt.h !== undefined ? opt.h : f.rh * k;
+    const sx = opt.sx !== undefined ? opt.sx : 1;
+    const sy = opt.sy !== undefined ? opt.sy : 1;
+    c.save();
+    c.translate(x, y);
+    if (opt.rot) c.rotate(opt.rot);
+    if (sx !== 1 || sy !== 1) c.scale(sx, sy);
+    if (opt.flipX || opt.flipY) c.scale(opt.flipX ? -1 : 1, opt.flipY ? -1 : 1);
+    if (opt.light) c.globalCompositeOperation = 'lighter';
+    const prevA = c.globalAlpha;
+    if (opt.alpha !== undefined) c.globalAlpha = prevA * opt.alpha;
+    c.drawImage(img, f.x, f.y, f.w, f.h, -f.ax * dw, -f.ay * dh, dw, dh);
+    c.globalAlpha = prevA;
+    c.restore();
+    return true;
+  }
+  function artSlash(sheet, id, x, y, opt) {
+    slashes.push(Object.assign({ kind: 'art', sheet: sheet, id: id, x: x, y: y, t: 0, dur: 0.24, rot: 0 }, opt || {}));
   }
   function updateLoadMsg() {
     const el = $('loadMsg');
@@ -611,8 +699,9 @@
 
   function onRoomCleared() {
     roomPhase = 'cleared';
-    clearSeal = { t: 0, dur: 1.55 };
-    doorDelay = 0.55;
+    // v1.1.0: 인장은 상단 안전 구역에 0.9초만 찍히고, 문은 인장이 사라진 뒤(0.95초) 열려 이름표가 가려지지 않는다
+    clearSeal = { t: 0, dur: 0.9 };
+    doorDelay = 0.95;
     doors = [];
     slowT = Math.max(slowT, TUNING.SLOWMO_ROOMCLEAR_T);
     slowScale = TUNING.SLOWMO_ROOMCLEAR_SCALE;
@@ -646,7 +735,7 @@
         kind: p.kind, theme: p.theme, name: th.name, glyph: th.glyph, color: th.color,
         side: top ? 'top' : 'right', x: dx, y: dy, tx: dx, ty: dy, tr: 42 * S, age: 0, used: false,
         tapRect: top
-          ? { x: arena.cx - 120 * S, y: arena.y - 12, w: 240 * S, h: 225 * S }
+          ? { x: arena.cx - 138 * S, y: arena.y - 12, w: 276 * S, h: 248 * S }
           : { x: arena.right - 215 * S, y: arena.cy - 86 * S, w: 225 * S, h: 172 * S }
       };
     });
@@ -717,20 +806,24 @@
   function renderBoonCards() {
     const th = THEMES[boonDoor.theme];
     const g = $('boonThemeGlyph');
-    g.textContent = th.glyph; g.style.background = th.color;
+    const hIcon = THEME_ICON[th.key] || null;
+    g.textContent = hIcon ? '' : th.glyph;
+    if (hIcon) { g.classList.add('artIcon'); g.setAttribute('data-icon', hIcon); g.style.background = ''; }
+    else { g.classList.remove('artIcon'); g.removeAttribute('data-icon'); g.style.background = th.color; }
     $('boonTitle').textContent = th.name;
     const wrap = $('boonCards');
     wrap.innerHTML = '';
     boonOptions.forEach((id, i) => {
       const b = BOON_BY_ID[id];
       const t = THEMES[b.theme];
+      const icon = THEME_ICON[t.key] || null;
       const btn = document.createElement('button');
       btn.className = 'boonCard'; btn.type = 'button';
       btn.style.setProperty('--tc', t.color);
       btn.style.animationDelay = (i * 0.06) + 's';
       btn.innerHTML =
         '<span class="bIndex">' + (i + 1) + '</span>' +
-        '<span class="bSeal" style="background:' + t.color + '">' + b.glyph + '</span>' +
+        '<span class="bSeal' + (icon ? ' artIcon' : '') + '"' + (icon ? ' data-icon="' + icon + '"' : ' style="background:' + t.color + '"') + '>' + (icon ? '' : b.glyph) + '</span>' +
         '<h4>' + b.name + '</h4><p>' + b.desc + '</p>' +
         '<span class="bTheme">' + t.name + '</span>';
       btn.addEventListener('click', () => {
@@ -808,7 +901,8 @@
     $('resultBoons').innerHTML = P.boonList.length
       ? P.boonList.map((id) => {
           const b = BOON_BY_ID[id], t = THEMES[b.theme];
-          return '<span class="boonChip" style="--tc:' + t.color + '"><i>' + b.glyph + '</i>' + b.name + '</span>';
+          const ic = THEME_ICON[t.key] || null;
+          return '<span class="boonChip" style="--tc:' + t.color + '"><i' + (ic ? ' class="artIcon" data-icon="' + ic + '"' : '') + '>' + (ic ? '' : b.glyph) + '</i>' + b.name + '</span>';
         }).join('')
       : '<span class="noBoon">고른 은총 없음</span>';
   }
@@ -978,19 +1072,41 @@
     }
     gainSigil(def.heavy ? 9 : 5);
 
-    // ── 타격 연출
+    // ── 타격 연출 (v1.1.0 수묵 시트: hades-slashes 16프레임)
     const col = hero.color;
+    const hid = hero.id, step = a.step;
+    const fx = P.x + Math.cos(a.angle) * range * 0.46;
+    const fy = P.y + Math.sin(a.angle) * range * 0.46;
     if (def.slam) {
+      artSlash('slashes', 'ureuk-wave', slamX, slamY, { scale: clamp(slamR / (118 * S), 0.9, 1.5), dur: 0.36, grow: 0.22, fade: 2.4 });
+      artSlash('slashes', 'ureuk-smash', slamX, slamY, { scale: clamp(slamR / (112 * S), 0.85, 1.4), dur: 0.32, fade: 2.2 });
+      artSlash('slashes', 'fissure', slamX, slamY, { scale: clamp(slamR / (150 * S), 0.9, 1.6), dur: 0.62, rot: rand(0, TAU), fade: 1.2, alpha: 0.85 });
       slashes.push({ kind: 'ring', x: slamX, y: slamY, r: slamR, t: 0, dur: 0.34, color: 'ivory', width: 8, heavy: true });
-      slashes.push({ kind: 'blast', x: slamX, y: slamY, r: slamR * 0.72, t: 0, dur: 0.3, color: 'dust' });
       addCrack(slamX, slamY, slamR);
       Sound.sfx('slam'); shake = Math.max(shake, 9);
+    } else if (hid === 'seoyeon') {
+        const id = step === 0 ? 'seoyeon-1' : step === 1 ? 'seoyeon-2' : 'seoyeon-3';
+      artSlash('slashes', id, P.x + Math.cos(a.angle) * 10 * S, P.y - 16 * S + Math.sin(a.angle) * 4 * S, {
+        rot: a.angle + (step === 1 ? -0.22 : step === 2 ? 0 : 0.12), scale: (step === 2 ? 1.04 : 0.98) * (P.rangeMul > 1 ? 1.08 : 1),
+        dur: def.heavy ? 0.34 : 0.2, flipY: Math.cos(a.angle) < 0, grow: 0.1
+      });
+      if (step === 2) artSlash('slashes', 'shards', fx, fy, { scale: 0.9, dur: 0.36, rot: rand(0, TAU), alpha: 0.9, grow: 0.5 });
+    } else if (hid === 'uryuk') {
+      artSlash('slashes', 'ureuk-smash', fx, fy, { scale: step === 0 ? 0.92 : 1.15, dur: def.heavy ? 0.34 : 0.26, rot: a.angle, grow: 0.12 });
+      if (def.heavy) artSlash('slashes', 'fissure', fx, fy, { scale: 0.9, dur: 0.5, rot: rand(0, TAU), alpha: 0.8, fade: 1.4 });
+    } else if (hid === 'deulbul') {
+      artSlash('slashes', 'deulbul-burst', fx, fy - 6 * S, { scale: def.heavy ? 1.15 : 0.78, dur: def.heavy ? 0.34 : 0.24, rot: a.angle + 0.25, grow: 0.25, alpha: 0.95 });
+    } else if (hid === 'saya') {
+      artSlash('slashes', 'saya-cross', fx, fy - 10 * S, { scale: def.heavy ? 1.35 : 1.02, dur: def.heavy ? 0.28 : 0.16, rot: a.angle + (step % 2 ? -0.35 : 0.35) + (step === 3 ? 0.6 : 0), grow: 0.14 });
+      if (def.heavy) artSlash('slashes', 'splash', fx, fy, { scale: 1.0, dur: 0.34, rot: a.angle + 1.1, alpha: 0.9, grow: 0.3 });
     } else {
       slashes.push({ kind: 'arc', x: P.x, y: P.y, angle: a.angle, arc: def.arc || 1.2, radius: range * 0.96, t: 0, dur: def.heavy ? 0.3 : 0.17, color: col, width: def.heavy ? 17 : 8, heavy: !!def.heavy, crit });
-      if (def.heavy) slashes.push({ kind: 'arc', x: P.x, y: P.y, angle: a.angle + 0.28, arc: def.arc * 0.55, radius: range * 0.8, t: 0.03, dur: 0.24, color: 'blood', width: 8 });
     }
     if (anyHit) {
       const heavy = !!def.heavy;
+      const hx = P.x + Math.cos(a.angle) * range * 0.62, hy = P.y + Math.sin(a.angle) * range * 0.62;
+      artSlash('slashes', 'strike', hx, hy - 8 * S, { scale: (heavy ? 1.5 : 1.0) * (crit ? 1.25 : 1), dur: heavy ? 0.22 : 0.16, rot: rand(0, TAU), fade: 2.6 });
+      if (heavy) artSlash('slashes', 'shards', hx, hy - 4 * S, { scale: 0.85, dur: 0.38, rot: rand(0, TAU), grow: 0.7, fade: 1.3, alpha: 0.9 });
       hitstop = Math.max(hitstop, heavy ? TUNING.HITSTOP_HEAVY : TUNING.HITSTOP_LIGHT);
       shake = Math.max(shake, heavy ? 10 : 1.2);
       Sound.sfx(heavy ? 'heavy' : 'hit');
@@ -1171,9 +1287,9 @@
           damageEnemy(e, sg.dmg * bmul, { angle: ang, knock: sg.knock, heavy: true, guardBreak: true });
         }
       }
-      slashes.push({ kind: 'beam', x: P.x, y: P.y, angle: ang, len: range, w: 46 * S, t: 0, dur: 0.32, color: 'blood' });
-      slashes.push({ kind: 'arc', x: P.x, y: P.y, angle: ang, arc, radius: range * 0.98, t: 0, dur: 0.46, color: 'blood', width: 28, heavy: true });
-      slashes.push({ kind: 'arc', x: P.x, y: P.y, angle: ang - 0.1, arc: arc * 0.78, radius: range * 0.74, t: 0.03, dur: 0.4, color: 'ivory', width: 5, heavy: true });
+      artSlash('slashes', 'seoyeon-seal', P.x + Math.cos(ang) * 34 * S, P.y - 20 * S + Math.sin(ang) * 10 * S, { rot: ang, scale: clamp(range / (300 * S), 1.0, 1.7), dur: 0.54, fade: 1.5, grow: 0.16 });
+      artSlash('slashes', 'seoyeon-wave', P.x + Math.cos(ang) * range * 0.42, P.y - 14 * S + Math.sin(ang) * range * 0.42, { rot: ang, scale: clamp(range * 1.9 / (234 * S), 1.0, 1.9), dur: 0.42, fade: 1.8, grow: 0.35 });
+      artSlash('slashes', 'strike', P.x + Math.cos(ang) * range * 0.72, P.y - 10 * S + Math.sin(ang) * range * 0.72, { scale: 2.2, rot: ang, dur: 0.3, fade: 2.4 });
       addCrack(P.x + Math.cos(ang) * range * 0.5, P.y + Math.sin(ang) * range * 0.5, 70 * S);
       addBlot(P.x + Math.cos(ang) * range * 0.55, P.y + Math.sin(ang) * range * 0.55, 70 * S, 0.45);
       spawnBurst(P.x + Math.cos(ang) * 70 * S, P.y + Math.sin(ang) * 70 * S, 'spark', 18, 420 * S);
@@ -1188,9 +1304,8 @@
         }
       }
       vfx.push({ seq: 'eliteRing', x: P.x, y: P.y, t: 0, dur: 0.42, size: r * 2 * (320 / 272) });
-      slashes.push({ kind: 'ring', x: P.x, y: P.y, r, t: 0, dur: 0.5, color: 'ivory', width: 16, heavy: true });
-      slashes.push({ kind: 'ring', x: P.x, y: P.y, r: r * 0.7, t: 0.04, dur: 0.45, color: 'blood', width: 10 });
-      slashes.push({ kind: 'blast', x: P.x, y: P.y, r: r * 0.72, t: 0, dur: 0.4, color: 'dust' });
+      artSlash('slashes', 'ureuk-seal', P.x, P.y - 12 * S, { scale: clamp(r / (172 * S), 1.0, 2.0), dur: 0.56, fade: 1.6, grow: 0.14 });
+      artSlash('slashes', 'ureuk-wave', P.x, P.y, { scale: clamp(r / (118 * S), 1.0, 2.0), dur: 0.48, fade: 1.8, grow: 0.18 });
       addCrack(P.x, P.y, r * 0.9); addBlot(P.x, P.y, r * 0.6, 0.5);
       spawnDust(P.x, P.y);
       shake = Math.max(shake, 24); hitstop = Math.max(hitstop, 0.085);
@@ -1209,21 +1324,23 @@
         y: clamp(P.y + Math.sin(ang + i * 1.57) * 150 * S, arena.y + 46, arena.bottom - 46)
       }));
       pts.forEach((p) => explosion(p.x, p.y, 96 * S, 30 * bmul, { burn: true, color: 'flame', knock: 160 }));
-      slashes.push({ kind: 'ring', x: P.x, y: P.y, r: 156 * S, t: 0, dur: 0.42, color: 'flame', width: 12 });
+      artSlash('slashes', 'deulbul-seal', P.x, P.y - 14 * S, { scale: 1.12, dur: 0.58, fade: 1.5, grow: 0.16 });
       shake = Math.max(shake, 14);
     } else if (kind === 'shadow') {
       const alive = enemies.filter((e) => !e.dead).sort((a, b) => dist(P.x, P.y, a.x, a.y) - dist(P.x, P.y, b.x, b.y));
       const targets = alive.slice(0, sg.hits);
       let prev = { x: P.x, y: P.y };
+      artSlash('slashes', 'saya-seal', P.x, P.y - 16 * S, { scale: 1.08, dur: 0.56, fade: 1.5, grow: 0.12, spin: 0.6 });
       if (targets.length === 0) {
         for (let i = 0; i < 6; i++) {
           const a = ang + i * (TAU / 6);
-          slashes.push({ kind: 'beam', x: prev.x, y: prev.y, angle: a, len: 190 * S, w: 18 * S, t: 0, dur: 0.3, color: 'blood' });
+          artSlash('slashes', 'saya-cross', P.x + Math.cos(a) * 110 * S, P.y + Math.sin(a) * 110 * S - 10 * S, { rot: a + 0.5, scale: 1.0, dur: 0.34, grow: 0.3 });
         }
       } else {
         for (const e of targets) {
           const a = Math.atan2(e.y - prev.y, e.x - prev.x);
-          slashes.push({ kind: 'beam', x: prev.x, y: prev.y, angle: a, len: dist(prev.x, prev.y, e.x, e.y) + 30 * S, w: 20 * S, t: 0, dur: 0.32, color: 'blood' });
+          artSlash('slashes', 'saya-cross', e.x, e.y - 22 * S, { rot: a + 0.6, scale: 1.25, dur: 0.32, grow: 0.25 });
+          artSlash('slashes', 'splash', e.x, e.y, { rot: a + 1.2, scale: 1.0, dur: 0.34, alpha: 0.9, grow: 0.35 });
           vfx.push({ seq: 'justDash', x: e.x, y: e.y, angle: a, t: 0, size: 170 * S });
           addBlot(e.x, e.y, 40 * S, 0.4);
           spawnBurst(e.x, e.y, 'ink', 9, 250 * S);
@@ -1501,7 +1618,7 @@
     if (!a) { e.state = 'approach'; return; }
     if (a.kind === 'sector') {
       if (sectorHit(P.x, P.y, e.x, e.y, a.angle, a.halfArc, a.radius, P.r * 0.35)) tryHitPlayer(a.dmg, e.x, e.y);
-      slashes.push({ kind: 'arc', x: e.x, y: e.y, angle: a.angle, arc: a.halfArc, radius: a.radius, t: 0, dur: 0.22, color: 'enemy', width: 9 });
+      artSlash('slashes', 'saya-cross', e.x + Math.cos(a.angle) * a.radius * 0.5, e.y - 16 * S + Math.sin(a.angle) * a.radius * 0.5, { rot: a.angle + 0.45, scale: clamp(a.radius / (86 * S), 0.9, 1.6) * 1.05, dur: 0.24, grow: 0.22 });
       Sound.sfx('enemySlash');
       e.state = 'recover'; e.t = 0; e.dur = a.recover;
     } else if (a.kind === 'circle') {
@@ -1623,14 +1740,17 @@
       e.state = 'recover'; e.t = 0; e.dur = a.recover;
     } else if (a.kind === 'sector') {
       if (sectorHit(P.x, P.y, e.x, e.y, a.angle, a.halfArc, a.radius, P.r * 0.35)) tryHitPlayer(a.dmg, e.x, e.y);
-      slashes.push({ kind: 'arc', x: e.x, y: e.y, angle: a.angle, arc: a.halfArc, radius: a.radius, t: 0, dur: 0.3, color: 'enemy', width: 18, heavy: true });
+      artSlash('slashes', 'seoyeon-3', e.x + Math.cos(a.angle) * a.radius * 0.48, e.y - 30 * S + Math.sin(a.angle) * a.radius * 0.48, { rot: a.angle, scale: clamp(a.radius / (105 * S), 1.2, 2.4), dur: 0.4, grow: 0.25, fade: 1.8 });
+      artSlash('slashes', 'splash', e.x + Math.cos(a.angle) * a.radius * 0.6, e.y - 10 * S + Math.sin(a.angle) * a.radius * 0.6, { rot: a.angle + 0.9, scale: 1.7, dur: 0.38, grow: 0.4 });
       addCrack(e.x + Math.cos(a.angle) * a.radius * 0.6, e.y + Math.sin(a.angle) * a.radius * 0.6, 80 * S);
       Sound.sfx('heavy'); shake = Math.max(shake, 10);
       e.state = 'recover'; e.t = 0; e.dur = a.recover;
     } else if (a.kind === 'lines') {
       let hitAny = false;
       for (const ang of a.angles) {
-        slashes.push({ kind: 'beam', x: e.x, y: e.y, angle: ang, len: a.len * 0.5, w: a.w, t: 0, dur: 0.34, color: 'blood', centered: true });
+        artSlash('slashes', 'seoyeon-wave', e.x, e.y - 20 * S, {
+          rot: ang, sx: (a.len * 1.02) / ((292 / 320) * 234 * S), sy: (a.w * 2.2) / ((139 / 320) * 234 * S), dur: 0.4, fade: 1.8, grow: 0.06
+        });
         if (!hitAny && lineHit(P.x, P.y, e.x, e.y, ang, a.len, a.w, true, P.r * 0.4)) { tryHitPlayer(a.dmg, e.x, e.y); hitAny = true; }
       }
       Sound.sfx('swingHeavy'); shake = Math.max(shake, 12);
@@ -1776,6 +1896,8 @@
     }
     spawnBurst(e.x, e.y - e.h * 0.35, 'ink', 14, 270 * S);
     spawnBurst(e.x, e.y - e.h * 0.35, 'spark', 5, 190 * S);
+    artSlash('slashes', 'shards', e.x, e.y - e.h * 0.35, { scale: 1.0, dur: 0.42, rot: rand(0, TAU), grow: 0.8, fade: 1.3, alpha: 0.92 });
+    artSlash('slashes', 'splash', e.x, e.y, { scale: 1.1, dur: 0.4, rot: rand(0, TAU), grow: 0.4, alpha: 0.9 });
     addBlot(e.x, e.y, 34 * S, 0.42);
     Sound.sfx('die');
     if (has('soulHarvest')) { healPlayer(P.maxHp * 0.06, true); gainSigil(18); }
@@ -1793,6 +1915,7 @@
   function explosion(x, y, r, dmg, opt) {
     opt = opt || {};
     slashes.push({ kind: 'blast', x, y, r, t: 0, dur: 0.32, color: opt.color || 'flame' });
+    artSlash('slashes', 'deulbul-burst', x, y, { scale: clamp(r / (78 * S), 0.9, 2.0), dur: 0.34, grow: 0.3, fade: 2.0, rot: rand(-0.3, 0.3) });
     addBlot(x, y, r * 0.62, 0.38);
     for (const e of enemies) {
       if (e.dead) continue;
@@ -1805,7 +1928,9 @@
     Sound.sfx('boom');
   }
   function explosionVisual(x, y, r, color) {
-    slashes.push({ kind: 'blast', x, y, r, t: 0, dur: 0.32, color });
+    artSlash('slashes', 'ureuk-smash', x, y, { scale: clamp(r / (86 * S), 0.9, 2.2), dur: 0.32, grow: 0.2, fade: 2.2 });
+    artSlash('slashes', 'fissure', x, y, { scale: clamp(r / (120 * S), 0.8, 1.8), dur: 0.5, rot: rand(0, TAU), alpha: 0.75, fade: 1.4 });
+    slashes.push({ kind: 'blast', x, y, r, t: 0, dur: 0.3, color });
     addBlot(x, y, r * 0.7, 0.42);
   }
 
@@ -2062,12 +2187,14 @@
     c.fillStyle = 'rgba(120,20,14,' + (0.16 + 0.05 * Math.sin(clock * 2.2)).toFixed(3) + ')';
     c.fillRect(arena.x, arena.y, arena.w, arena.h);
     const cx = arena.cx, cy = arena.y + arena.h * 0.2 + bob, r = 96 * S;
-    c.fillStyle = 'rgba(10,8,8,0.9)';
-    c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill();
-    c.strokeStyle = 'rgba(208,75,56,0.75)'; c.lineWidth = 3 * S;
-    c.beginPath(); c.arc(cx, cy, r + 5 * S, 0, TAU); c.stroke();
-    c.strokeStyle = 'rgba(208,75,56,0.22)'; c.lineWidth = 16 * S;
-    c.beginPath(); c.arc(cx, cy, r + 16 * S, 0, TAU); c.stroke();
+    if (!artDraw(c, 'telegraph', 'eclipse', cx, cy, { scale: 1.28, rot: clock * 0.15, alpha: 0.95 })) {
+      c.fillStyle = 'rgba(10,8,8,0.9)';
+      c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(208,75,56,0.75)'; c.lineWidth = 3 * S;
+      c.beginPath(); c.arc(cx, cy, r + 5 * S, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(208,75,56,0.22)'; c.lineWidth = 16 * S;
+      c.beginPath(); c.arc(cx, cy, r + 16 * S, 0, TAU); c.stroke();
+    }
     c.restore();
   }
 
@@ -2121,11 +2248,72 @@
       if (e.dead || !e.atk || !e.atk.tg) continue;
       if (e.state !== 'windup') continue;
       const u = clamp(e.t / e.dur, 0, 1);
-      for (const tg of e.atk.tg) drawTelegraph(c, tg, u);
+      for (const tg of e.atk.tg) drawTelegraph(c, tg, u, e);
     }
   }
 
-  function drawTelegraph(c, tg, u) {
+  function drawTelegraph(c, tg, u, e) {
+    if (drawTelegraphArt(c, tg, u, e)) return;
+    drawTelegraphLegacy(c, tg, u);
+  }
+
+  /* v1.1.0: hades-telegraph 4셀(돌진→charge, 부채꼴→cleave, 원형→slam, 보스 2페 일식→eclipse).
+     진행도(u)는 같은 그림을 마스크로 채워 넣어 보여 준다. */
+  function drawTelegraphArt(c, tg, u, e) {
+    if (!artReady('telegraph')) return false;
+    let id = null;
+    if (tg.shape === 'sector') id = 'cleave';
+    else if (tg.shape === 'circle') id = (e && e.isBoss && e.phase === 2 && e.atk && e.atk.kind === 'circles') ? 'eclipse' : 'slam';
+    else if (tg.shape === 'line') id = 'charge';
+    if (!id) return false;
+    const f = artFrame('telegraph', id);
+    if (!f) return false;
+    const fadeIn = clamp(u / 0.16, 0, 1);
+    const hot = u > 0.78 ? (0.5 + 0.5 * Math.sin(clock * 42)) : 0;
+    const baseA = (0.34 + 0.14 * u) * fadeIn;
+    const fillA = (0.88 + 0.12 * hot) * fadeIn;
+    const px = (f.rw * S) / f.w;   // 셀 1px → CSS px (권장 크기 기준)
+    if (tg.shape === 'line') {
+      const ref = f.ref || { len: 467, w: 110 };
+      const sx = tg.len / (ref.len * px);
+      const sy = tg.w / (ref.w * (f.rh * S / f.h));
+      c.save();
+      c.translate(tg.x, tg.y);
+      c.rotate(tg.angle);
+      if (tg.centered) c.translate(-tg.len / 2, 0);
+      artDraw(c, 'telegraph', id, 0, 0, { sx: sx, sy: sy, alpha: baseA });
+      const fillLen = Math.max(1, tg.len * easeOut(u));
+      c.save();
+      c.beginPath(); c.rect(0, -tg.w * 1.4, fillLen, tg.w * 2.8); c.clip();
+      artDraw(c, 'telegraph', id, 0, 0, { sx: sx, sy: sy, alpha: fillA });
+      c.restore();
+      c.restore();
+      return true;
+    }
+    if (tg.shape === 'circle') {
+      const ref = f.ref || { radius: 229 };
+      const k = tg.r / (ref.radius * px);
+      artDraw(c, 'telegraph', id, tg.x, tg.y, { scale: k, alpha: baseA });
+      const rp = Math.max(1, tg.r * easeOut(u));
+      c.save();
+      c.beginPath(); c.arc(tg.x, tg.y, rp, 0, TAU); c.clip();
+      artDraw(c, 'telegraph', id, tg.x, tg.y, { scale: k, alpha: fillA });
+      c.restore();
+      return true;
+    }
+    const ref = f.ref || { radius: 432, half: 0.6283 };
+    const k = tg.radius / (ref.radius * px);
+    const angK = clamp(Math.sin(Math.min(Math.PI / 2, tg.halfArc)) / Math.sin(ref.half || 0.6283), 0.7, 2.3);
+    artDraw(c, 'telegraph', id, tg.x, tg.y, { rot: tg.angle, scale: k, sy: angK, alpha: baseA });
+    const rp = Math.max(1, tg.radius * easeOut(u));
+    c.save();
+    c.beginPath(); c.moveTo(tg.x, tg.y); c.arc(tg.x, tg.y, rp, tg.angle - tg.halfArc, tg.angle + tg.halfArc); c.closePath(); c.clip();
+    artDraw(c, 'telegraph', id, tg.x, tg.y, { rot: tg.angle, scale: k, sy: angK, alpha: fillA });
+    c.restore();
+    return true;
+  }
+
+  function drawTelegraphLegacy(c, tg, u) {
     const pulse = u > 0.78 ? (0.35 + 0.35 * Math.sin(clock * 42)) : 0;
     const vfxImg = IMG['art/ink-combat-vfx.webp'];
     if (tg.shape === 'sector') {
@@ -2214,16 +2402,74 @@
     const pulse = 0.5 + 0.5 * Math.sin(clock * 4.2);
     const openP = clamp(d.age / 0.38, 0, 1);
     const isTop = d.side === 'top';
-    c.save();
-    if (isTop) {
-      const w = 106 * S, h = 120 * S, x = arena.cx - w / 2, y = arena.y - 6 * S;
-      drawArch(c, x, y, w, h, d, pulse, openP);
-      drawDoorPlate(c, arena.cx, y + h + 26 * S, d, pulse, true);
-    } else {
-      const w = 96 * S, h = 128 * S, x = arena.right - 44 * S - w / 2, y = arena.cy - h / 2;
-      drawArch(c, x, y, w, h, d, pulse, openP);
-      drawDoorPlate(c, x - 10 * S, arena.cy, d, pulse, false);
+    const frameId = d.kind === 'boss' ? 'eclipse-gate' : (isTop ? 'north' : 'east');
+    const themeKey = d.theme || (d.kind === 'heal' ? 'heal' : d.kind === 'boss' ? 'boss' : null);
+    const iconId = (typeof THEME_ICON !== 'undefined' && THEME_ICON[themeKey]) || null;
+    // ── 폴백: 아트가 없으면 기존 도형 아치
+    if (!artReady('doors') || !artFrame('doors', frameId)) {
+      c.save();
+      if (isTop) {
+        const w = 106 * S, h = 120 * S, x = arena.cx - w / 2, y = arena.y - 6 * S;
+        drawArch(c, x, y, w, h, d, pulse, openP);
+        drawDoorPlate(c, arena.cx, y + h + 26 * S, d, pulse, true);
+      } else {
+        const w = 96 * S, h = 128 * S, x = arena.right - 44 * S - w / 2, y = arena.cy - h / 2;
+        drawArch(c, x, y, w, h, d, pulse, openP);
+        drawDoorPlate(c, x - 10 * S, arena.cy, d, pulse, false);
+      }
+      c.restore();
+      return;
     }
+    const f = artFrame('doors', frameId);
+    const dw = f.rw * S, dh = f.rh * S;
+    const ppcX = dw / f.w, ppcY = dh / f.h;
+    let ax, ay, iconX, iconY, plateX, plateY, plateCentered;
+    if (isTop) {
+      const base = arena.y + (d.kind === 'boss' ? 176 : 150) * S;
+      ax = arena.cx; ay = base;
+      iconX = (256 - f.ax * f.w) * ppcX;
+      iconY = ((d.kind === 'boss' ? 246 : 236) - f.ay * f.h) * ppcY;
+      plateX = arena.cx; plateY = base + 28 * S; plateCentered = true;
+    } else {
+      ax = arena.right - 66 * S; ay = arena.cy + 46 * S;
+      iconX = (322 - f.ax * f.w) * ppcX;
+      iconY = (206 - f.ay * f.h) * ppcY;
+      plateX = ax - 124 * S; plateY = arena.cy + 10 * S; plateCentered = false;
+    }
+    const gx = ax + iconX, gy = ay + iconY;
+    c.save();
+    // 문 안쪽 은은한 빛
+    const glow = stampGlow[themeKey === 'frost' ? 'frost' : themeKey === 'thunder' ? 'thunder' : themeKey === 'flame' ? 'flame' : themeKey === 'blood' ? 'red' : 'ivory'] || stampGlow.ivory;
+    const gs = (isTop ? 176 : 144) * S;
+    c.save();
+    c.globalAlpha = 0.30 + 0.2 * pulse + 0.25 * openP;
+    c.drawImage(glow, gx - gs / 2, gy - gs / 2, gs, gs);
+    c.restore();
+    // 수목 석문 아치 (열리면 살짝 차오르며 밝아진다)
+    const sc = 0.93 + 0.07 * easeOut(openP);
+    artDraw(c, 'doors', frameId, ax, ay, { scale: sc, alpha: 0.82 + 0.18 * openP });
+    if (openP > 0) artDraw(c, 'doors', frameId, ax, ay, { scale: sc, alpha: 0.22 * openP, light: true });
+    // 다음 방 보상: 문 안쪽에 뜨는 은총 테마 인장
+    const iconSize = (isTop ? 46 : 40) * S;
+    drawThemeIcon(c, gx, gy + Math.sin(clock * 2.6 + (isTop ? 0 : 1.2)) * 2.4 * S, iconId, d, iconSize, 0.86 + 0.14 * pulse);
+    drawDoorPlate(c, plateX, plateY, d, pulse, plateCentered, iconId);
+    c.restore();
+  }
+
+  function drawThemeIcon(c, x, y, iconId, d, size, alpha) {
+    if (iconId && artReady('doors')) {
+      if (artDraw(c, 'doors', iconId, x, y, { w: size, h: size, alpha: alpha })) return;
+    }
+    // 글자 인장 폴백 (질풍·보스 등 전용 아이콘이 없는 테마)
+    c.save();
+    c.globalAlpha = alpha;
+    c.fillStyle = d.color || '#b23a2c';
+    c.beginPath(); c.arc(x, y, size * 0.46, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(245,238,223,0.85)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#f8f1e4';
+    c.font = '700 ' + Math.round(size * 0.5) + 'px ' + SERIF;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(d.glyph, x, y + size * 0.02);
     c.restore();
   }
 
@@ -2255,7 +2501,7 @@
     c.beginPath(); c.moveTo(x + 4 * S, y + h - 3 * S); c.lineTo(x + w - 4 * S, y + h - 3 * S); c.stroke();
   }
 
-  function drawDoorPlate(c, px, py, d, pulse, centered) {
+  function drawDoorPlate(c, px, py, d, pulse, centered, iconId) {
     const fs = Math.max(13, 15 * S);
     c.font = '700 ' + Math.round(fs) + 'px ' + SERIF;
     const tw = c.measureText(d.name).width;
@@ -2271,14 +2517,16 @@
     roundRectPath(c, x, y, plateW, plateH, 3 * S); c.fill();
     c.strokeStyle = hexA(d.color, 0.72 + 0.28 * pulse); c.lineWidth = 2 * S;
     roundRectPath(c, x + 3 * S, y + 3 * S, plateW - 6 * S, plateH - 6 * S, 2 * S); c.stroke();
-    // 인장 원
+    // 인장 원 (아트 아이콘 우선, 없으면 글자 인장)
     const gx = x + 19 * S, gy = y + plateH / 2;
-    c.fillStyle = d.color;
-    c.beginPath(); c.arc(gx, gy, 12.5 * S, 0, TAU); c.fill();
-    c.fillStyle = '#f8f1e4';
-    c.font = '700 ' + Math.round(13.5 * S) + 'px ' + SERIF;
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(d.glyph, gx, gy + 1);
+    if (!(iconId && artReady('doors') && artDraw(c, 'doors', iconId, gx, gy, { w: 26 * S, h: 26 * S }))) {
+      c.fillStyle = d.color;
+      c.beginPath(); c.arc(gx, gy, 12.5 * S, 0, TAU); c.fill();
+      c.fillStyle = '#f8f1e4';
+      c.font = '700 ' + Math.round(13.5 * S) + 'px ' + SERIF;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(d.glyph, gx, gy + 1);
+    }
     // 이름
     c.fillStyle = '#171512';
     c.font = '700 ' + Math.round(fs) + 'px ' + SERIF;
@@ -2437,20 +2685,26 @@
   function drawProjectiles(c) {
     for (const p of projectiles) {
       if (p.kind === 'wave') {
-        c.save(); c.translate(p.x, p.y); c.rotate(p.angle);
-        c.lineCap = 'round';
-        c.strokeStyle = 'rgba(200,72,58,0.8)'; c.lineWidth = 11 * S;
-        c.beginPath(); c.arc(-22 * S, 0, 30 * S, -0.95, 0.95); c.stroke();
-        c.strokeStyle = 'rgba(245,238,223,0.95)'; c.lineWidth = 4 * S;
-        c.beginPath(); c.arc(-22 * S, 0, 30 * S, -0.9, 0.9); c.stroke();
-        c.restore();
+        const drawn = artDraw(c, 'slashes', 'seoyeon-wave', p.x, p.y, { rot: p.angle, scale: clamp((p.w || 56 * S) / (62 * S), 0.8, 1.4), alpha: 0.96 });
+        if (!drawn) {
+          c.save(); c.translate(p.x, p.y); c.rotate(p.angle);
+          c.lineCap = 'round';
+          c.strokeStyle = 'rgba(200,72,58,0.8)'; c.lineWidth = 11 * S;
+          c.beginPath(); c.arc(-22 * S, 0, 30 * S, -0.95, 0.95); c.stroke();
+          c.strokeStyle = 'rgba(245,238,223,0.95)'; c.lineWidth = 4 * S;
+          c.beginPath(); c.arc(-22 * S, 0, 30 * S, -0.9, 0.9); c.stroke();
+          c.restore();
+        }
       } else if (p.kind === 'goblin') {
         c.save(); c.globalAlpha = 0.85;
         c.drawImage(stampGlow.flame, p.x - p.r * 3.6, p.y - p.r * 3.6, p.r * 7.2, p.r * 7.2);
-        c.globalAlpha = 1;
-        c.fillStyle = '#f6d7a8'; c.beginPath(); c.arc(p.x, p.y, p.r * 0.52, 0, TAU); c.fill();
-        c.fillStyle = '#e07a3a'; c.beginPath(); c.arc(p.x, p.y, p.r * 0.86, 0, TAU); c.globalAlpha = 0.5; c.fill();
         c.restore();
+        if (!artDraw(c, 'slashes', 'deulbul-burst', p.x, p.y, { rot: p.angle + Math.PI / 2, scale: 0.5, alpha: 0.95 })) {
+          c.save(); c.globalAlpha = 1;
+          c.fillStyle = '#f6d7a8'; c.beginPath(); c.arc(p.x, p.y, p.r * 0.52, 0, TAU); c.fill();
+          c.fillStyle = '#e07a3a'; c.beginPath(); c.arc(p.x, p.y, p.r * 0.86, 0, TAU); c.globalAlpha = 0.5; c.fill();
+          c.restore();
+        }
       } else if (p.kind === 'red' || p.kind === 'orb') {
         c.save();
         c.globalAlpha = 0.9;
@@ -2476,6 +2730,22 @@
       const p = clamp(s.t / s.dur, 0, 1);
       const e = easeOut(p);
       const col = COLORS[s.color] || s.color || COLORS.ivory;
+      if (s.kind === 'art') {
+        const alpha = (s.alpha !== undefined ? s.alpha : 1) * (s.hold ? (p < 0.6 ? 1 : clamp(1 - (p - 0.6) / 0.4, 0, 1)) : Math.max(0, 1 - Math.pow(p, s.fade || 2)));
+        const sc = (s.scale !== undefined ? s.scale : 1) * (1 + (s.grow || 0) * e);
+        const ok = artDraw(c, s.sheet || 'slashes', s.id, s.x, s.y, {
+          rot: (s.rot || 0) + (s.spin || 0) * e, scale: sc, sx: s.sx, sy: s.sy, w: s.w, h: s.h,
+          alpha: alpha, flipX: s.flipX, flipY: s.flipY
+        });
+        if (!ok) {
+          // 이미지 로딩 실패 폴백: 최소한의 수묵 링
+          c.save(); c.globalAlpha = alpha * 0.8;
+          c.strokeStyle = col; c.lineWidth = 4 * S;
+          c.beginPath(); c.arc(s.x, s.y, 36 * S * sc, 0, TAU); c.stroke();
+          c.restore();
+        }
+        continue;
+      }
       if (s.kind === 'arc') {
         const alpha = Math.max(0, 1 - p * p);
         const a0 = s.angle - s.arc;
@@ -2642,26 +2912,45 @@
   function drawClearSeal(c) {
     const t = clearSeal.t, dur = clearSeal.dur;
     const p = clamp(t / dur, 0, 1);
-    const inP = clamp(t / 0.16, 0, 1);
-    const sc = 1.6 - 0.6 * easeOut(inP);
-    const alpha = (p > 0.78 ? clamp(1 - (p - 0.78) / 0.22, 0, 1) : clamp(t / 0.07, 0, 1)) * 0.96;
-    const size = Math.min(arena.w, arena.h) * 0.38;
+    const inP = clamp(t / 0.13, 0, 1);
+    const sc = 1.75 - 0.75 * easeOut(inP);
+    const alpha = (p > 0.68 ? clamp(1 - (p - 0.68) / 0.32, 0, 1) : clamp(t / 0.045, 0, 1)) * 0.98;
+    // v1.1.0: 문 이름표와 겹치지 않게 상단 안전 구역에 찍힌다 (문은 인장이 사라진 뒤 열린다)
+    const size = Math.min(arena.w, arena.h) * 0.32;
+    const cx = arena.cx, cy = arena.y + arena.h * 0.25;
     c.save();
-    c.translate(arena.cx, arena.cy);
+    c.translate(cx, cy);
     c.globalAlpha = alpha;
     c.rotate(-0.07);
     c.scale(sc, sc);
-    c.globalAlpha = alpha * 0.82;
-    c.drawImage(stampBlot, -size * 1.02, -size * 1.02, size * 2.04, size * 2.04);
+    c.globalAlpha = alpha * 0.7;
+    c.drawImage(stampBlot, -size * 0.95, -size * 0.78, size * 1.9, size * 1.56);
     c.globalAlpha = alpha;
-    c.fillStyle = '#b23a2c';
-    roundRectPath(c, -size / 2, -size / 2, size, size, 8); c.fill();
-    c.strokeStyle = 'rgba(245,238,223,0.92)'; c.lineWidth = Math.max(3, size * 0.03);
-    roundRectPath(c, -size / 2 + size * 0.07, -size / 2 + size * 0.07, size * 0.86, size * 0.86, 4); c.stroke();
-    c.fillStyle = '#f7f0e3';
-    c.font = '700 ' + Math.round(size * 0.36) + 'px ' + SERIF;
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('파훼', 0, size * 0.02);
+    const artOk = artReady('doors') && artDraw(c, 'doors', 'clear', 0, 0, { w: size, h: size * (410 / 512) });
+    if (artOk) {
+      // 빈 전각 베이스(테두리·한지 크랙 유지) 위에 정확한 '파훼'를 명조로 얹는다
+      const fs = Math.round(size * 0.325);
+      c.font = '700 ' + fs + 'px ' + SERIF;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineJoin = 'round';
+      const ty = size * 0.014;
+      c.fillStyle = 'rgba(66,14,10,0.55)';
+      c.fillText('파훼', 0, ty + Math.max(1.5, size * 0.012));
+      c.strokeStyle = 'rgba(84,20,14,0.45)';
+      c.lineWidth = Math.max(1.5, size * 0.012);
+      c.strokeText('파훼', 0, ty);
+      c.fillStyle = '#f5eedd';
+      c.fillText('파훼', 0, ty);
+    } else {
+      c.fillStyle = '#b23a2c';
+      roundRectPath(c, -size / 2, -size / 2, size, size, 8); c.fill();
+      c.strokeStyle = 'rgba(245,238,223,0.92)'; c.lineWidth = Math.max(3, size * 0.03);
+      roundRectPath(c, -size / 2 + size * 0.07, -size / 2 + size * 0.07, size * 0.86, size * 0.86, 4); c.stroke();
+      c.fillStyle = '#f7f0e3';
+      c.font = '700 ' + Math.round(size * 0.36) + 'px ' + SERIF;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('파훼', 0, size * 0.02);
+    }
     c.restore();
   }
 
@@ -2806,7 +3095,7 @@
     bindKeys();
     bindUI();
     requestAnimationFrame(frame);
-    loadImages().then(() => {
+    Promise.all([loadImages(), loadArtMeta()]).then(() => {
       updateLoadMsg();
       $('loading').hidden = true;
       goTitle();
@@ -2829,9 +3118,17 @@
         doors: doors.map((d) => ({ kind: d.kind, theme: d.theme, name: d.name, x: Math.round(d.tx), y: Math.round(d.ty) })),
         boss: boss ? { state: boss.state, hp: Math.round(boss.hp), maxHp: boss.maxHp, phase: boss.phase, atk: boss.atk ? boss.atk.kind : null, pat: boss.atk ? boss.atk.pat : null, rem: boss.state === 'windup' ? Math.round((boss.dur - boss.t) * 1000) / 1000 : null } : null,
         arena: { x: arena.x, y: arena.y, w: arena.w, h: arena.h },
-        boonOptions: boonOptions.slice()
+        boonOptions: boonOptions.slice(),
+        art: { meta: artMetaSource, sheets: { slashes: artReady('slashes'), doors: artReady('doors'), telegraph: artReady('telegraph') } },
+        clearSeal: clearSeal ? { t: Math.round(clearSeal.t * 1000) / 1000, dur: clearSeal.dur } : null,
+        doorDelay: Math.round(doorDelay * 1000) / 1000,
+        doorAges: doors.map((d) => Math.round(d.age * 100) / 100)
       };
     },
+    // 검증용 스테이징 훅 (기존 규칙·함수만 호출한다)
+    windup(i) { const e = enemies[i]; if (e && !e.dead && e.state !== 'windup') { if (e.isBoss) { e.state = 'idle'; e.cd = 0; bossStartNext(e); } else { e.cd = 0; enemyStartWindup(e); } return true; } return false; },
+    pickDoor(i) { if (doors[i]) { chooseDoor(doors[i]); return true; } return false; },
+    forceEclipse(e) { if (boss) { boss.phase = 2; eclipse = 1; boss.state = 'idle'; boss.cd = 0; boss.patternIdx = 0; bossStartNext(boss); return true; } return false; },
     hurt(n) { if (P) { P.invuln = 0; P.dash = null; P.castT = 0; hurtPlayer(n === undefined ? 10 : n, P.x + 40, P.y); } },
     killRoom() { enemies.forEach((e) => { if (!e.dead && !e.isBoss) killEnemy(e, {}); }); },
     damageBoss(n) { if (boss && boss.state !== 'die' && boss.state !== 'intro' && boss.state !== 'roar') damageEnemy(boss, n, {}); },

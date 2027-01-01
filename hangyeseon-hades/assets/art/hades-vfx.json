@@ -1,0 +1,948 @@
+{
+  "version": "1.1.0",
+  "basePath": "assets/art/",
+  "indexBase": 0,
+  "coordinates": "top-left",
+  "units": {
+    "x_y_w_h": "sheet pixels",
+    "anchor": "normalized, relative to cell",
+    "pivotPx": "cell pixels",
+    "recommendedSize": "full cell in CSS pixels at reference scale",
+    "bounds": "alpha bounds in cell pixels"
+  },
+  "pixelFormat": "RGBA8",
+  "encoding": "WebP lossless",
+  "blendMode": "source-over",
+  "palette": {
+    "ink": "#141311",
+    "hanji": "#e8e2d4",
+    "vermilion": "#b23a2c"
+  },
+  "sheets": {
+    "slashes": {
+      "image": "hades-slashes.webp",
+      "width": 1280,
+      "height": 1280,
+      "frames": [
+        {
+          "index": 0,
+          "id": "seoyeon-1",
+          "usage": "서연 · 환도 1타",
+          "row": 0,
+          "col": 0,
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.2625,
+            "y": 0.496875
+          },
+          "pivotPx": {
+            "x": 84,
+            "y": 159
+          },
+          "recommendedSize": {
+            "width": 172,
+            "height": 172
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 81,
+            "y": 14,
+            "w": 159,
+            "h": 292
+          }
+        },
+        {
+          "index": 1,
+          "id": "seoyeon-2",
+          "usage": "서연 · 환도 2타",
+          "row": 0,
+          "col": 1,
+          "x": 320,
+          "y": 0,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.50625,
+            "y": 0.496875
+          },
+          "pivotPx": {
+            "x": 162,
+            "y": 159
+          },
+          "recommendedSize": {
+            "width": 200,
+            "height": 200
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 21,
+            "w": 292,
+            "h": 278
+          }
+        },
+        {
+          "index": 2,
+          "id": "seoyeon-3",
+          "usage": "서연 · 환도 3타",
+          "row": 0,
+          "col": 2,
+          "x": 640,
+          "y": 0,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.496875,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 159,
+            "y": 160
+          },
+          "recommendedSize": {
+            "width": 228,
+            "height": 228
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 21,
+            "w": 292,
+            "h": 279
+          }
+        },
+        {
+          "index": 3,
+          "id": "seoyeon-wave",
+          "usage": "서연 · 관통 검기",
+          "row": 0,
+          "col": 3,
+          "x": 960,
+          "y": 0,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.515625,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 165,
+            "y": 160
+          },
+          "recommendedSize": {
+            "width": 234,
+            "height": 234
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 91,
+            "w": 292,
+            "h": 139
+          }
+        },
+        {
+          "index": 4,
+          "id": "ureuk-smash",
+          "usage": "우륵 · 철퇴 분쇄",
+          "row": 1,
+          "col": 0,
+          "x": 0,
+          "y": 320,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.496875,
+            "y": 0.778125
+          },
+          "pivotPx": {
+            "x": 159,
+            "y": 249
+          },
+          "recommendedSize": {
+            "width": 176,
+            "height": 176
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 20,
+            "w": 292,
+            "h": 280
+          }
+        },
+        {
+          "index": 5,
+          "id": "ureuk-wave",
+          "usage": "우륵 · 지면 충격파",
+          "row": 1,
+          "col": 1,
+          "x": 320,
+          "y": 320,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.496875,
+            "y": 0.7375
+          },
+          "pivotPx": {
+            "x": 159,
+            "y": 236
+          },
+          "recommendedSize": {
+            "width": 252,
+            "height": 252
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 29,
+            "w": 292,
+            "h": 262
+          }
+        },
+        {
+          "index": 6,
+          "id": "deulbul-burst",
+          "usage": "들불 · 도깨비불 폭발",
+          "row": 1,
+          "col": 2,
+          "x": 640,
+          "y": 320,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5875
+          },
+          "pivotPx": {
+            "x": 160,
+            "y": 188
+          },
+          "recommendedSize": {
+            "width": 180,
+            "height": 180
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 22,
+            "y": 14,
+            "w": 276,
+            "h": 292
+          }
+        },
+        {
+          "index": 7,
+          "id": "saya-cross",
+          "usage": "사야 · 쌍옥단검 교차 베기",
+          "row": 1,
+          "col": 3,
+          "x": 960,
+          "y": 320,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.509375,
+            "y": 0.43125
+          },
+          "pivotPx": {
+            "x": 163,
+            "y": 138
+          },
+          "recommendedSize": {
+            "width": 168,
+            "height": 168
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 26,
+            "w": 292,
+            "h": 269
+          }
+        },
+        {
+          "index": 8,
+          "id": "strike",
+          "usage": "타격 섬광",
+          "row": 2,
+          "col": 0,
+          "x": 0,
+          "y": 640,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.50625,
+            "y": 0.490625
+          },
+          "pivotPx": {
+            "x": 162,
+            "y": 157
+          },
+          "recommendedSize": {
+            "width": 72,
+            "height": 72
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 27,
+            "y": 14,
+            "w": 266,
+            "h": 292
+          }
+        },
+        {
+          "index": 9,
+          "id": "shards",
+          "usage": "한지 파편",
+          "row": 2,
+          "col": 1,
+          "x": 320,
+          "y": 640,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.49375,
+            "y": 0.503125
+          },
+          "pivotPx": {
+            "x": 158,
+            "y": 161
+          },
+          "recommendedSize": {
+            "width": 94,
+            "height": 94
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 26,
+            "w": 292,
+            "h": 268
+          }
+        },
+        {
+          "index": 10,
+          "id": "splash",
+          "usage": "먹물 튐",
+          "row": 2,
+          "col": 2,
+          "x": 640,
+          "y": 640,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.225,
+            "y": 0.665625
+          },
+          "pivotPx": {
+            "x": 72,
+            "y": 213
+          },
+          "recommendedSize": {
+            "width": 106,
+            "height": 106
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 20,
+            "w": 292,
+            "h": 280
+          }
+        },
+        {
+          "index": 11,
+          "id": "fissure",
+          "usage": "피격 균열",
+          "row": 2,
+          "col": 3,
+          "x": 960,
+          "y": 640,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.496875,
+            "y": 0.4875
+          },
+          "pivotPx": {
+            "x": 159,
+            "y": 156
+          },
+          "recommendedSize": {
+            "width": 148,
+            "height": 148
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 18,
+            "w": 292,
+            "h": 285
+          }
+        },
+        {
+          "index": 12,
+          "id": "seoyeon-seal",
+          "usage": "서연 · 일섬",
+          "row": 3,
+          "col": 0,
+          "x": 0,
+          "y": 960,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.4625,
+            "y": 0.528125
+          },
+          "pivotPx": {
+            "x": 148,
+            "y": 169
+          },
+          "recommendedSize": {
+            "width": 384,
+            "height": 384
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 57,
+            "w": 292,
+            "h": 207
+          }
+        },
+        {
+          "index": 13,
+          "id": "ureuk-seal",
+          "usage": "우륵 · 대지 파쇄",
+          "row": 3,
+          "col": 1,
+          "x": 320,
+          "y": 960,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.503125,
+            "y": 0.665625
+          },
+          "pivotPx": {
+            "x": 161,
+            "y": 213
+          },
+          "recommendedSize": {
+            "width": 350,
+            "height": 350
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 25,
+            "w": 292,
+            "h": 271
+          }
+        },
+        {
+          "index": 14,
+          "id": "deulbul-seal",
+          "usage": "들불 · 불새 파동",
+          "row": 3,
+          "col": 2,
+          "x": 640,
+          "y": 960,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.496875,
+            "y": 0.50625
+          },
+          "pivotPx": {
+            "x": 159,
+            "y": 162
+          },
+          "recommendedSize": {
+            "width": 338,
+            "height": 338
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 22,
+            "w": 292,
+            "h": 277
+          }
+        },
+        {
+          "index": 15,
+          "id": "saya-seal",
+          "usage": "사야 · 쌍날 회오리",
+          "row": 3,
+          "col": 3,
+          "x": 960,
+          "y": 960,
+          "w": 320,
+          "h": 320,
+          "anchor": {
+            "x": 0.496875,
+            "y": 0.496875
+          },
+          "pivotPx": {
+            "x": 159,
+            "y": 159
+          },
+          "recommendedSize": {
+            "width": 328,
+            "height": 328
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 14,
+            "y": 27,
+            "w": 292,
+            "h": 266
+          }
+        }
+      ],
+      "cols": 4,
+      "rows": 4,
+      "cellHeight": 320,
+      "cellWidth": 320
+    },
+    "doors": {
+      "image": "hades-doors.webp",
+      "width": 1024,
+      "height": 1024,
+      "frames": [
+        {
+          "index": 0,
+          "id": "north",
+          "usage": "상단 석문",
+          "row": 0,
+          "col": 0,
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 410,
+          "anchor": {
+            "x": 0.498047,
+            "y": 0.870732
+          },
+          "pivotPx": {
+            "x": 255,
+            "y": 357
+          },
+          "recommendedSize": {
+            "width": 224,
+            "height": 179
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 69,
+            "y": 12,
+            "w": 375,
+            "h": 386
+          }
+        },
+        {
+          "index": 1,
+          "id": "east",
+          "usage": "우측 석문",
+          "row": 0,
+          "col": 1,
+          "x": 512,
+          "y": 0,
+          "w": 512,
+          "h": 410,
+          "anchor": {
+            "x": 0.638672,
+            "y": 0.780488
+          },
+          "pivotPx": {
+            "x": 327,
+            "y": 320
+          },
+          "recommendedSize": {
+            "width": 196,
+            "height": 156
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 112,
+            "y": 12,
+            "w": 289,
+            "h": 386
+          }
+        },
+        {
+          "index": 2,
+          "id": "eclipse-gate",
+          "usage": "보스 일식문",
+          "row": 1,
+          "col": 0,
+          "x": 0,
+          "y": 410,
+          "w": 512,
+          "h": 410,
+          "anchor": {
+            "x": 0.498047,
+            "y": 0.868293
+          },
+          "pivotPx": {
+            "x": 255,
+            "y": 356
+          },
+          "recommendedSize": {
+            "width": 264,
+            "height": 210
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 74,
+            "y": 12,
+            "w": 364,
+            "h": 386
+          }
+        },
+        {
+          "index": 3,
+          "id": "clear",
+          "usage": "방 클리어 · 파훼",
+          "row": 1,
+          "col": 1,
+          "x": 512,
+          "y": 410,
+          "w": 512,
+          "h": 410,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 256,
+            "y": 205
+          },
+          "recommendedSize": {
+            "width": 272,
+            "height": 217
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 42,
+            "y": 12,
+            "w": 428,
+            "h": 386
+          }
+        },
+        {
+          "index": 4,
+          "id": "fire",
+          "usage": "화염",
+          "row": 2,
+          "col": 0,
+          "x": 2,
+          "y": 820,
+          "w": 204,
+          "h": 204,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 102,
+            "y": 102
+          },
+          "recommendedSize": {
+            "width": 58,
+            "height": 58
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 10,
+            "y": 9,
+            "w": 184,
+            "h": 186
+          }
+        },
+        {
+          "index": 5,
+          "id": "thunder",
+          "usage": "뇌전",
+          "row": 2,
+          "col": 1,
+          "x": 206,
+          "y": 820,
+          "w": 204,
+          "h": 204,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 102,
+            "y": 102
+          },
+          "recommendedSize": {
+            "width": 58,
+            "height": 58
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 10,
+            "y": 9,
+            "w": 185,
+            "h": 186
+          }
+        },
+        {
+          "index": 6,
+          "id": "frost",
+          "usage": "서리",
+          "row": 2,
+          "col": 2,
+          "x": 410,
+          "y": 820,
+          "w": 204,
+          "h": 204,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 102,
+            "y": 102
+          },
+          "recommendedSize": {
+            "width": 58,
+            "height": 58
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 13,
+            "y": 9,
+            "w": 179,
+            "h": 186
+          }
+        },
+        {
+          "index": 7,
+          "id": "bloodwind",
+          "usage": "혈풍",
+          "row": 2,
+          "col": 3,
+          "x": 614,
+          "y": 820,
+          "w": 204,
+          "h": 204,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 102,
+            "y": 102
+          },
+          "recommendedSize": {
+            "width": 58,
+            "height": 58
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 12,
+            "y": 9,
+            "w": 180,
+            "h": 186
+          }
+        },
+        {
+          "index": 8,
+          "id": "recovery",
+          "usage": "회복",
+          "row": 2,
+          "col": 4,
+          "x": 818,
+          "y": 820,
+          "w": 204,
+          "h": 204,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 102,
+            "y": 102
+          },
+          "recommendedSize": {
+            "width": 58,
+            "height": 58
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 10,
+            "y": 9,
+            "w": 185,
+            "h": 186
+          }
+        }
+      ],
+      "layout": "0–3 · 512×410, 2×2 / 4–8 · 204×204, 5×1",
+      "note": "석문은 진입 문턱, 파훼와 은총 인장은 중앙 정렬"
+    },
+    "telegraph": {
+      "image": "hades-telegraph.webp",
+      "width": 1024,
+      "height": 1024,
+      "frames": [
+        {
+          "index": 0,
+          "id": "charge",
+          "usage": "직선 돌진·탄막",
+          "row": 0,
+          "col": 0,
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512,
+          "anchor": {
+            "x": 0.052734,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 27,
+            "y": 256
+          },
+          "recommendedSize": {
+            "width": 328,
+            "height": 328
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 18,
+            "y": 194,
+            "w": 477,
+            "h": 124
+          },
+          "layer": "ground",
+          "reference": {
+            "direction": "+x",
+            "lengthPx": 467,
+            "widthPx": 110
+          },
+          "note": "왼쪽 꼬리에서 오른쪽 끝으로 진행. 폭과 길이는 각각 조절합니다."
+        },
+        {
+          "index": 1,
+          "id": "cleave",
+          "usage": "부채꼴 참격",
+          "row": 0,
+          "col": 1,
+          "x": 512,
+          "y": 0,
+          "w": 512,
+          "h": 512,
+          "anchor": {
+            "x": 0.074219,
+            "y": 0.519531
+          },
+          "pivotPx": {
+            "x": 38,
+            "y": 266
+          },
+          "recommendedSize": {
+            "width": 236,
+            "height": 236
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 36,
+            "y": 17,
+            "w": 441,
+            "h": 478
+          },
+          "layer": "ground",
+          "reference": {
+            "direction": "+x",
+            "angleDeg": 72,
+            "radiusPx": 432
+          },
+          "note": "왼쪽 꼭짓점에서 오른쪽으로 펼쳐집니다."
+        },
+        {
+          "index": 2,
+          "id": "slam",
+          "usage": "원형 강타·폭발",
+          "row": 1,
+          "col": 0,
+          "x": 0,
+          "y": 512,
+          "w": 512,
+          "h": 512,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 256,
+            "y": 256
+          },
+          "recommendedSize": {
+            "width": 232,
+            "height": 232
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 20,
+            "y": 23,
+            "w": 475,
+            "h": 466
+          },
+          "layer": "ground",
+          "reference": {
+            "radiusPx": 229
+          },
+          "note": "중심 기준, 바닥 원근에 따라 세로를 압축합니다."
+        },
+        {
+          "index": 3,
+          "id": "eclipse",
+          "usage": "해를 가린 왕 · 2페이즈 일식 장판",
+          "row": 1,
+          "col": 1,
+          "x": 512,
+          "y": 512,
+          "w": 512,
+          "h": 512,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "pivotPx": {
+            "x": 256,
+            "y": 256
+          },
+          "recommendedSize": {
+            "width": 348,
+            "height": 348
+          },
+          "blendMode": "source-over",
+          "bounds": {
+            "x": 17,
+            "y": 18,
+            "w": 478,
+            "h": 467
+          },
+          "layer": "ground",
+          "reference": {
+            "radiusPx": 235
+          },
+          "note": "태양 중심 기준, 암흑 장판의 바깥 붓결까지 포함합니다."
+        }
+      ],
+      "cols": 2,
+      "rows": 2,
+      "cellHeight": 512,
+      "cellWidth": 512
+    }
+  }
+}

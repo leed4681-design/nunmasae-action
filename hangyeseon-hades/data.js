@@ -20,12 +20,63 @@ const VFX_SEQ = {
   reward:   { frames: [12, 13, 14, 15],      durs: [65, 100, 145, 210], ax: 0.50, ay: 0.8625 }
 };
 
+/* ── v1.1.0 수묵 아트 시트 (hangyeseon-hades/assets/art/, 'v11:' 접두는 로컬 경로) ── */
+const HADES_ART = {
+  slashes:   'v11:hades-slashes.webp',
+  doors:     'v11:hades-doors.webp',
+  telegraph: 'v11:hades-telegraph.webp'
+};
+
 const IMAGE_LIST = [
   'art/hero.webp', 'art/enemy.webp', 'art/fiends.webp', 'art/boss.webp', 'art/ink-combat-vfx.webp',
   'art/hero-select-0.webp', 'art/hero-select-1.webp', 'art/hero-select-2.webp', 'art/hero-select-3.webp',
   'art/zones/marsh.webp', 'art/zones/belfry.webp', 'art/zones/fort.webp',
-  'art/zones/cloister.webp', 'art/zones/heart.webp', 'art/zones/altar.webp', 'art/zones/canopy.webp'
+  'art/zones/cloister.webp', 'art/zones/heart.webp', 'art/zones/altar.webp', 'art/zones/canopy.webp',
+  HADES_ART.slashes, HADES_ART.doors, HADES_ART.telegraph
 ];
+
+/* hades-vfx.json 로딩 실패 시 폴백 (좌표·anchor·권장 크기는 JSON과 동일)
+   각 항목: [x, y, w, h, anchorX, anchorY, recW, recH, ref?] */
+const ART_FRAMES_FALLBACK = {
+  slashes: {
+    'seoyeon-1': [0, 0, 320, 320, 0.2625, 0.496875, 172, 172],
+    'seoyeon-2': [320, 0, 320, 320, 0.50625, 0.496875, 200, 200],
+    'seoyeon-3': [640, 0, 320, 320, 0.496875, 0.5, 228, 228],
+    'seoyeon-wave': [960, 0, 320, 320, 0.515625, 0.5, 234, 234],
+    'ureuk-smash': [0, 320, 320, 320, 0.496875, 0.778125, 176, 176],
+    'ureuk-wave': [320, 320, 320, 320, 0.496875, 0.7375, 252, 252],
+    'deulbul-burst': [640, 320, 320, 320, 0.5, 0.5875, 180, 180],
+    'saya-cross': [960, 320, 320, 320, 0.509375, 0.43125, 168, 168],
+    'strike': [0, 640, 320, 320, 0.50625, 0.490625, 72, 72],
+    'shards': [320, 640, 320, 320, 0.49375, 0.503125, 94, 94],
+    'splash': [640, 640, 320, 320, 0.225, 0.665625, 106, 106],
+    'fissure': [960, 640, 320, 320, 0.496875, 0.4875, 148, 148],
+    'seoyeon-seal': [0, 960, 320, 320, 0.4625, 0.528125, 384, 384],
+    'ureuk-seal': [320, 960, 320, 320, 0.503125, 0.665625, 350, 350],
+    'deulbul-seal': [640, 960, 320, 320, 0.496875, 0.50625, 338, 338],
+    'saya-seal': [960, 960, 320, 320, 0.496875, 0.496875, 328, 328]
+  },
+  doors: {
+    'north': [0, 0, 512, 410, 0.498047, 0.870732, 224, 179],
+    'east': [512, 0, 512, 410, 0.638672, 0.780488, 196, 156],
+    'eclipse-gate': [0, 410, 512, 410, 0.498047, 0.868293, 264, 210],
+    'clear': [512, 410, 512, 410, 0.5, 0.5, 272, 217],
+    'fire': [2, 820, 204, 204, 0.5, 0.5, 58, 58],
+    'thunder': [206, 820, 204, 204, 0.5, 0.5, 58, 58],
+    'frost': [410, 820, 204, 204, 0.5, 0.5, 58, 58],
+    'bloodwind': [614, 820, 204, 204, 0.5, 0.5, 58, 58],
+    'recovery': [818, 820, 204, 204, 0.5, 0.5, 58, 58]
+  },
+  telegraph: {
+    'charge': [0, 0, 512, 512, 0.052734, 0.5, 328, 328, { len: 467, w: 110 }],
+    'cleave': [512, 0, 512, 512, 0.074219, 0.519531, 236, 236, { radius: 432, half: 0.6283 }],
+    'slam': [0, 512, 512, 512, 0.5, 0.5, 232, 232, { radius: 229 }],
+    'eclipse': [512, 512, 512, 512, 0.5, 0.5, 348, 348, { radius: 235 }]
+  }
+};
+
+/* 은총 테마 → doors 시트의 인장 아이콘 id (없는 테마는 글자 인장 폴백) */
+const THEME_ICON = { flame: 'fire', thunder: 'thunder', frost: 'frost', blood: 'bloodwind', heal: 'recovery' };
 
 /* ── 4인 플레이어블 ─────────────────────────────────────────── */
 const HEROES = [
